@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CountLab — Gambling Math &amp; Counting Lab</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="casino.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">♠</div>
+      <div>
+        <h1>CountLab</h1>
+        <p>Counting &amp; gambling math lab</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Trainer sections">
+      <button data-tab="table" class="active">Table Play</button>
+      <button data-tab="basic">Basic Strategy</button>
+      <button data-tab="learn">Learn</button>
+      <button data-tab="sprint">Value Sprint</button>
+      <button data-tab="count">Count Drill</button>
+      <button data-tab="truecount">True Count</button>
+      <button data-tab="baccarat">Baccarat</button>
+      <button data-tab="craps">Crapless Craps</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ TABLE PLAY ============ -->
+    <section id="tab-table" class="tab active mode-count">
+      <div class="table-layout">
+      <div class="panel table-panel">
+        <div class="panel-head table-intro">
+          <div>
+            <p class="eyebrow" id="tableEyebrow">Table Play</p>
+            <h2 id="tableTitle">Blackjack, from your seat</h2>
+            <p class="muted" id="tableLead">A real 4–6 deck shoe, 1–5 players, and no deck counter on the felt. Count every card, read the discard tray, call your own hands, and stay off the pit's radar.</p>
+          </div>
+        </div>
+
+        <!-- One-screen game console: actions + stats + suspicion stay in view with the table -->
+        <div class="table-console">
+          <div class="mp-bar" id="mpBar" hidden>
+            <span class="mp-chip">Room <b id="mpRoomCode">····</b></span>
+            <span class="mp-chip mp-chip-you">You: <b id="mpMeName">—</b></span>
+            <button id="mpCopyBtn" class="btn ghost small" type="button" title="Copy the room code">Copy</button>
+            <button id="mpIronBtn" class="btn ghost small" type="button" aria-pressed="false" title="Iron Man: live running count, true-count equations and +1 / 0 / −1 tags on every face-up card">Iron: Off</button>
+            <button id="mpSoundBtn" class="btn ghost small" type="button" aria-pressed="true" title="Table sound effects">Sound: On</button>
+            <button id="mpSetupBtn" class="btn ghost small" type="button" aria-expanded="false" aria-controls="mpSetupCard" title="Table settings (host) and your Play/Auto mode">Setup</button>
+            <button id="mpLeaveBtn" class="btn ghost small" type="button" title="Leave the room and return to solo play">Leave</button>
+          </div>
+          <div class="head-actions">
+            <button id="tableSettings" class="btn ghost small" type="button" aria-expanded="false" aria-controls="tableSetupCard" title="Shoe size, cut card, players, seat, you, pace and cut depth">Table setup</button>
+            <button id="tableFriends" class="btn ghost small" type="button" title="Host or join a room and play with friends">Play with friends</button>
+            <button id="tableIron" class="btn ghost small" type="button" aria-pressed="false" title="Training aid: live running count, true-count equations, and +1 / 0 / −1 tags on every face-up card">Iron Man: Off</button>
+            <button id="tableSound" class="btn ghost small" type="button" aria-pressed="true" title="Table sound effects">Sound: On</button>
+            <button id="tableNewShoe" class="btn ghost" type="button" hidden>New shoe</button>
+            <button id="tableStart" class="btn primary" type="button">Start playing</button>
+          </div>
+          <div class="hud table-hud">
+            <div><span>Bankroll</span><b id="tbBank">$1,000</b></div>
+            <div><span>Round</span><b id="tbRound">0</b></div>
+            <div data-count-only><span>Count acc.</span><b id="tbAcc">—</b></div>
+            <div data-count-only><span>Tray acc.</span><b id="tbEstAcc">—</b></div>
+            <div data-count-only><span>Streak</span><b id="tbStreak">0</b></div>
+            <div data-book-only><span>Book acc.</span><b id="bbAcc">—</b></div>
+            <div data-book-only><span>Book streak</span><b id="bbStreak">0</b></div>
+          </div>
+          <div class="heat" id="heatBox">
+            <div class="heat-head">
+              <span class="heat-title">Suspicion</span>
+              <span class="heat-pct" id="tbHeatPct">0%</span>
+              <b id="tbHeatLabel">Cool</b>
+            </div>
+            <div class="heatbar"><div id="tbHeatBar"></div></div>
+          </div>
+        </div>
+
+        <div class="table-setup-card" id="tableSetupCard">
+        <div class="controls table-setup">
+          <div class="ctrl">
+            <span class="ctrl-label">Shoe</span>
+            <div class="seg" id="tableDecksCtl">
+              <button data-decks="4">4 decks</button>
+              <button data-decks="5">5 decks</button>
+              <button data-decks="6" class="on">6 decks</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Cut card</span>
+            <div class="seg" id="tableCutCtl" title="How deep the dealer cuts the shoe: Early leaves more cards in the shoe (shorter play), Standard is a typical cut, Deep cuts near the end (longer play before the reshuffle)">
+              <button data-cut="early">Early</button>
+              <button data-cut="standard" class="on">Standard</button>
+              <button data-cut="deep">Deep</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Players</span>
+            <div class="seg" id="tablePlayersCtl">
+              <button data-players="1">1</button>
+              <button data-players="2">2</button>
+              <button data-players="3">3</button>
+              <button data-players="4">4</button>
+              <button data-players="5">5</button>
+              <button data-players="random" class="on">Random</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Your seat</span>
+            <div class="seg" id="tableSeatCtl" title="Where you sit in the deal and action order. Random changes between shoes; the felt is first-person so you stay bottom-centre.">
+              <button data-seat="random" class="on">Random</button>
+              <button data-seat="first">First</button>
+              <button data-seat="middle">Middle</button>
+              <button data-seat="last">Last</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Start</span>
+            <div class="seg" id="tableJoinCtl" title="Fresh shoe: full shoe, empty tray. Join mid-shoe: walk up to a table already in play with random cards already in the discard tray; your count starts at 0 from arrival and there is no true full-shoe count until the next shuffle. Applies when you press Start playing.">
+              <button data-join="fresh" class="on">Fresh shoe</button>
+              <button data-join="mid">Join mid-shoe</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">You</span>
+            <div class="seg" id="tableYouCtl">
+              <button data-you="play" class="on" title="Call every hit, stand, double and split yourself">Play</button>
+              <button data-you="auto" title="Let basic strategy play your hands">Auto</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Pace</span>
+            <div class="seg" id="tablePaceCtl">
+              <button data-pace="slow" title="Very slow dealer — about 1.15 s per card">Slow</button>
+              <button data-pace="relaxed" title="Relaxed dealer — about 0.85 s per card">Relaxed</button>
+              <button data-pace="realistic" class="on" title="Typical casino rhythm — about 0.58 s per card">Realistic</button>
+              <button data-pace="brisk">Brisk</button>
+              <button data-pace="fast">Fast</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-cut-row">
+          <span class="cut-mini" aria-hidden="true"><i id="tbCutMini"></i></span>
+          <span class="small table-cut-note" id="tableCutNote"></span>
+        </div>
+        </div>
+
+        <!-- Multiplayer settings sheet (replaces the solo setup card while in a room) -->
+        <div class="table-setup-card mp-setup-card" id="mpSetupCard" hidden></div>
+
+        <div id="ironHud" class="iron-hud" hidden aria-live="polite">
+          <div class="iron-tag"><span class="iron-dot" aria-hidden="true"></span><b>Iron Man</b><em>live training HUD</em></div>
+          <div class="iron-cell">
+            <span>Running count</span>
+            <b id="ironRc">0</b>
+            <em id="ironRcEq">0 low − 0 high = 0</em>
+          </div>
+          <div class="iron-cell">
+            <span>Decks left</span>
+            <b id="ironDecks">6.0</b>
+            <em id="ironDecksEq">6 − 0.0 dealt = 6.0</em>
+          </div>
+          <div class="iron-cell wide">
+            <span>True count</span>
+            <b id="ironTc">0.0</b>
+            <em id="ironTcEq">TC = RC ÷ decks left = 0 ÷ 6.0 = 0 (whole number) · whole-deck: 0 ÷ 6 = 0</em>
+          </div>
+          <div class="iron-cell">
+            <span>Bet ramp</span>
+            <b id="ironBet">$10 (1u)</b>
+            <em id="ironBetEq">Insurance: No · edge −0.5%</em>
+          </div>
+        </div>
+
+        <div class="felt" id="tableFelt">
+          <!-- room backdrop: wall, carpet, chandelier, cashier, art -->
+          <svg class="room-art" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="rmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2119"/><stop offset=".55" stop-color="#201811"/><stop offset="1" stop-color="#120d0a"/></linearGradient>
+              <linearGradient id="rmFloorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1013"/><stop offset="1" stop-color="#090607"/></linearGradient>
+              <radialGradient id="rmGlow" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="#ffd58c" stop-opacity=".62"/><stop offset=".5" stop-color="#f0a24a" stop-opacity=".16"/><stop offset="1" stop-color="#f0a24a" stop-opacity="0"/></radialGradient>
+              <radialGradient id="rmFloorGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".2"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+              <radialGradient id="rmSconce" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".8"/><stop offset=".4" stop-color="#ffb85c" stop-opacity=".25"/><stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>
+              <linearGradient id="rmBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4da98"/><stop offset=".5" stop-color="#cf9f44"/><stop offset="1" stop-color="#866021"/></linearGradient>
+              <linearGradient id="rmCashier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c978"/><stop offset="1" stop-color="#8d5a27"/></linearGradient>
+              <pattern id="rmCarpet" width="84" height="84" patternUnits="userSpaceOnUse">
+                <rect width="84" height="84" fill="#1b1014"/>
+                <path d="M42 4 L80 42 L42 80 L4 42 Z" fill="none" stroke="#3d2029" stroke-width="2"/>
+                <path d="M42 24 L60 42 L42 60 L24 42 Z" fill="#28151c" stroke="#6b4a2e" stroke-width="1.4"/>
+                <circle cx="42" cy="42" r="4" fill="#8a652f" opacity=".5"/>
+                <circle cx="0" cy="0" r="6" fill="#3d2029"/><circle cx="84" cy="0" r="6" fill="#3d2029"/>
+                <circle cx="0" cy="84" r="6" fill="#3d2029"/><circle cx="84" cy="84" r="6" fill="#3d2029"/>
+              </pattern>
+            </defs>
+            <!-- wall -->
+            <rect width="1000" height="420" fill="url(#rmWall)"/>
+            <rect width="1000" height="26" fill="#0b0806"/>
+            <rect y="24" width="1000" height="8" fill="url(#rmBrass)" opacity=".5"/>
+            <rect y="32" width="1000" height="5" fill="#0c0806" opacity=".75"/>
+            <!-- wall panel moldings -->
+            <g stroke="#3e2c1e" stroke-width="2" opacity=".55" fill="none">
+              <rect x="28" y="62" width="118" height="286" rx="4"/>
+              <rect x="164" y="62" width="146" height="286" rx="4"/>
+              <rect x="328" y="62" width="138" height="286" rx="4"/>
+              <rect x="534" y="62" width="138" height="286" rx="4"/>
+              <rect x="690" y="62" width="146" height="286" rx="4"/>
+              <rect x="854" y="62" width="118" height="286" rx="4"/>
+            </g>
+            <g stroke="#0f0b08" stroke-width="2" opacity=".55">
+              <line x1="155" y1="46" x2="155" y2="360"/><line x1="478" y1="46" x2="478" y2="360"/><line x1="838" y1="46" x2="838" y2="360"/>
+            </g>
+            <rect y="352" width="1000" height="10" fill="url(#rmBrass)" opacity=".26"/>
+            <rect y="360" width="1000" height="28" fill="#150e0a"/>
+            <!-- carpet -->
+            <rect y="388" width="1000" height="412" fill="url(#rmCarpet)"/>
+            <rect y="388" width="1000" height="412" fill="url(#rmFloorShade)" opacity=".42"/>
+            <ellipse cx="500" cy="535" rx="450" ry="230" fill="url(#rmFloorGlow)"/>
+            <line x1="0" y1="388" x2="1000" y2="388" stroke="#070504" stroke-width="4"/>
+
+            <!-- cashier cage (back left) -->
+            <g>
+              <rect x="36" y="142" width="128" height="180" rx="7" fill="#120d0a" stroke="url(#rmBrass)" stroke-width="3"/>
+              <rect x="46" y="156" width="108" height="92" rx="3" fill="url(#rmCashier)" opacity=".72"/>
+              <rect x="46" y="156" width="108" height="16" fill="#f8e1ad" opacity=".35"/>
+              <g stroke="#c69a4a" stroke-width="2.2" opacity=".62">
+                <line x1="68" y1="156" x2="68" y2="248"/><line x1="89" y1="156" x2="89" y2="248"/>
+                <line x1="110" y1="156" x2="110" y2="248"/><line x1="131" y1="156" x2="131" y2="248"/>
+              </g>
+              <rect x="46" y="258" width="108" height="13" fill="#2a1a10"/>
+              <rect x="46" y="280" width="108" height="28" rx="2" fill="#1e140e" stroke="#5d4325" stroke-width="1.5"/>
+              <text x="100" y="132" text-anchor="middle" font-size="13" letter-spacing="2.4" fill="#e9c477" font-family="Georgia,serif" font-weight="700">CASHIER</text>
+              <ellipse cx="100" cy="206" rx="90" ry="80" fill="url(#rmSconce)" opacity=".35"/>
+            </g>
+
+            <!-- framed 21 art -->
+            <g transform="translate(198,104)">
+              <rect width="116" height="144" rx="3" fill="#140d08" stroke="url(#rmBrass)" stroke-width="5"/>
+              <rect x="9" y="9" width="98" height="126" fill="#201812"/>
+              <text x="58" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="700" fill="#d8ad58">21</text>
+              <text x="58" y="114" text-anchor="middle" font-size="24" fill="#d8ad58">♠ ♥</text>
+            </g>
+
+            <!-- wall sconces -->
+            <g>
+              <ellipse cx="366" cy="158" rx="78" ry="96" fill="url(#rmSconce)" opacity=".42"/>
+              <rect x="362" y="138" width="8" height="34" rx="3" fill="url(#rmBrass)"/>
+              <path d="M346 140 Q366 118 386 140 L382 158 Q366 146 350 158 Z" fill="#f8d792"/>
+              <ellipse cx="656" cy="158" rx="78" ry="96" fill="url(#rmSconce)" opacity=".42"/>
+              <rect x="652" y="138" width="8" height="34" rx="3" fill="url(#rmBrass)"/>
+              <path d="M636 140 Q656 118 676 140 L672 158 Q656 146 640 158 Z" fill="#f8d792"/>
+            </g>
+
+            <!-- chandelier + warm pool of light -->
+            <ellipse cx="500" cy="42" rx="310" ry="160" fill="url(#rmGlow)"/>
+            <line x1="500" y1="0" x2="500" y2="30" stroke="#c79a4a" stroke-width="4"/>
+            <path d="M500 30 C462 30 440 48 420 58 M500 30 C538 30 560 48 580 58 M500 30 C486 38 474 48 470 62 M500 30 C514 38 526 48 530 62" fill="none" stroke="#c79a4a" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#ffe8b0">
+              <circle cx="420" cy="58" r="5"/><circle cx="470" cy="64" r="4.5"/><circle cx="500" cy="42" r="6"/><circle cx="530" cy="64" r="4.5"/><circle cx="580" cy="58" r="5"/>
+            </g>
+            <g fill="#f3d287" opacity=".8">
+              <path d="M416 66 l4 12 l4 -12 Z"/><path d="M494 50 l6 16 l6 -16 Z"/><path d="M576 66 l4 12 l4 -12 Z"/><path d="M466 72 l4 10 l4 -10 Z"/><path d="M526 72 l4 10 l4 -10 Z"/>
+            </g>
+            <!-- ceiling camera -->
+            <g opacity=".7">
+              <rect x="42" y="40" width="28" height="9" rx="4" fill="#0d0b0a"/>
+              <path d="M48 49 Q56 62 64 49 Z" fill="#171412"/>
+              <circle cx="56" cy="54" r="2" fill="#d64b4b"/>
+            </g>
+          </svg>
+
+          <div class="felt-scene" id="feltScene">
+          <!-- pit (background, behind the table rail) -->
+          <div class="pit-stand" aria-hidden="true">
+            <div class="pit-stand-top"></div>
+            <div class="pit-stand-front"><span>PIT</span></div>
+          </div>
+
+          <div class="pit-boss" id="pitBoss" aria-hidden="true">
+            <svg viewBox="0 0 96 190" role="presentation">
+              <ellipse cx="48" cy="184" rx="25" ry="5" fill="rgba(0,0,0,.35)"/>
+              <path d="M32 116 L40 180 L49 180 L48 122 Z" fill="#1b1f27"/>
+              <path d="M64 116 L56 180 L47 180 L48 122 Z" fill="#14171d"/>
+              <rect x="37" y="177" width="17" height="7" rx="3" fill="#09090b"/>
+              <rect x="42" y="177" width="17" height="7" rx="3" fill="#09090b"/>
+              <path d="M20 64 C20 51 31 45 48 45 C65 45 76 51 76 64 L74 124 C74 131 68 135 60 135 L36 135 C28 135 22 131 22 124 Z" fill="#252b35"/>
+              <path d="M48 47 L38 62 L43 134 L48 134 Z" fill="#313947"/>
+              <path d="M48 47 L58 62 L53 134 L48 134 Z" fill="#1b2029"/>
+              <path d="M39 47 L48 64 L57 47 L52 43 L48 50 L44 43 Z" fill="#efebe3"/>
+              <path d="M48 62 L44 80 L48 111 L52 80 Z" fill="#7f2530"/>
+              <circle cx="48" cy="116" r="2" fill="#d7b05c"/>
+              <path d="M24 59 C13 70 12 93 18 112 L27 113 C24 96 26 80 33 69 Z" fill="#1a1e26"/>
+              <path d="M72 59 C85 67 89 84 82 99 L72 95 C77 85 74 74 64 67 Z" fill="#1a1e26"/>
+              <rect x="72" y="88" width="12" height="19" rx="3" fill="#0e1014" stroke="#8a94a2" stroke-width="1.5"/>
+              <line x1="79" y1="88" x2="81" y2="76" stroke="#aab3c0" stroke-width="2"/>
+              <path d="M72 91 C68 92 68 99 71 102 L73 96 Z" fill="#dba27b"/>
+              <rect x="42" y="37" width="12" height="12" fill="#c58e68"/>
+              <ellipse cx="48" cy="29" rx="15" ry="17" fill="#dba27b"/>
+              <path d="M33 28 C32 11 40 5 48 5 C57 5 64 12 63 28 C60 20 55 16 48 16 C41 16 36 20 33 28 Z" fill="#5f5d61"/>
+              <ellipse cx="41.5" cy="29" rx="1.8" ry="2.1" fill="#1c1410"/><ellipse cx="54.5" cy="29" rx="1.8" ry="2.1" fill="#1c1410"/>
+              <path d="M37.5 24.5 Q41.5 22.5 45.5 24.5 M50.5 24.5 Q54.5 22.5 58.5 24.5" stroke="#3f3c3f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M43 37 Q48 40.5 53 37" stroke="#7a4d35" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+              <path d="M61 24 Q67 28 63 36" stroke="#111" stroke-width="1.6" fill="none"/>
+              <circle cx="63" cy="36" r="1.8" fill="#111"/>
+            </svg>
+          </div>
+
+          <div class="callout dealer-call" id="dealerCall" aria-hidden="true">Pit boss, may I see you?</div>
+          <div class="callout pit-reply" id="pitReply" aria-hidden="true">On my way.</div>
+
+          <!-- dealer body: stands behind the far rail, table covers the waist -->
+          <div class="dealer-zone" id="dealerZone" aria-hidden="true">
+            <svg class="dealer-svg" viewBox="0 0 300 360" role="presentation">
+              <defs>
+                <linearGradient id="dlVest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#353d4b"/><stop offset="1" stop-color="#171b22"/></linearGradient>
+                <linearGradient id="dlSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c6a2"/><stop offset="1" stop-color="#d79d77"/></linearGradient>
+              </defs>
+              <!-- shirt torso -->
+              <path d="M42 362 C46 270 82 212 118 201 L150 218 L182 201 C218 212 254 270 258 362 Z" fill="#f3efe7"/>
+              <path d="M46 362 C50 282 76 226 112 206 L120 362 Z" fill="#d9d3c7" opacity=".55"/>
+              <!-- vest -->
+              <path d="M42 362 C46 276 78 218 112 204 L133 252 L126 362 Z" fill="url(#dlVest)"/>
+              <path d="M258 362 C254 276 222 218 188 204 L167 252 L174 362 Z" fill="url(#dlVest)"/>
+              <path d="M112 204 L133 252 L126 362" fill="none" stroke="#0d1116" stroke-width="2.4" opacity=".7"/>
+              <path d="M188 204 L167 252 L174 362" fill="none" stroke="#0d1116" stroke-width="2.4" opacity=".7"/>
+              <path d="M132 300 L132 350 M168 300 L168 350" stroke="#0f1318" stroke-width="1.6" opacity=".55"/>
+              <!-- pocket, buttons, name badge -->
+              <circle cx="150" cy="278" r="2.6" fill="#d7b05c"/><circle cx="150" cy="300" r="2.6" fill="#d7b05c"/><circle cx="150" cy="322" r="2.6" fill="#d7b05c"/>
+              <rect x="188" y="268" width="34" height="13" rx="2.5" fill="#e3bd68"/>
+              <rect x="194" y="272" width="22" height="2" fill="#7b5a21"/><rect x="196" y="276.5" width="12" height="1.6" fill="#7b5a21"/>
+              <path d="M74 300 L110 300 L110 304 L74 304 Z" fill="#0f1318" opacity=".5"/>
+              <!-- collar + bow tie -->
+              <path d="M114 202 L150 250 L186 202 L172 193 L150 216 L128 193 Z" fill="#fbf8f2"/>
+              <path d="M140 224 L116 210 Q107 224 116 238 Z" fill="#94283a"/>
+              <path d="M160 224 L184 210 Q193 224 184 238 Z" fill="#94283a"/>
+              <circle cx="150" cy="224" r="6.4" fill="#741c2b"/>
+              <!-- neck -->
+              <path d="M130 166 L170 166 L175 207 Q150 224 125 207 Z" fill="#d49a74"/>
+              <path d="M130 178 Q150 192 170 178 L171 190 Q150 202 129 190 Z" fill="#b77f5c" opacity=".55"/>
+              <!-- ears -->
+              <ellipse cx="102" cy="132" rx="8" ry="12" fill="#e3ad87"/>
+              <ellipse cx="198" cy="132" rx="8" ry="12" fill="#e3ad87"/>
+              <!-- head -->
+              <ellipse cx="150" cy="128" rx="48" ry="54" fill="url(#dlSkin)"/>
+              <!-- hair -->
+              <path d="M100 134 C92 76 118 52 150 52 C184 52 208 78 200 136 C195 104 178 88 150 88 C124 88 107 104 100 134 Z" fill="#2b1b15"/>
+              <path d="M114 80 C132 62 172 60 188 82 C168 72 138 72 114 80 Z" fill="#4a3124" opacity=".85"/>
+              <path d="M103 113 C112 88 132 79 154 82 C176 85 191 99 196 116 C180 98 160 93 140 97 C124 100 111 105 103 113 Z" fill="#3a241b"/>
+              <!-- brows -->
+              <path d="M120 118 Q131 112 143 117 M157 117 Q169 112 180 118" stroke="#38231a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <!-- eyes -->
+              <ellipse cx="132" cy="130" rx="5.8" ry="6.6" fill="#fff"/><ellipse cx="168" cy="130" rx="5.8" ry="6.6" fill="#fff"/>
+              <circle cx="133" cy="130.6" r="3.2" fill="#4a2f22"/><circle cx="169" cy="130.6" r="3.2" fill="#4a2f22"/>
+              <circle cx="134" cy="129.3" r="1" fill="#fff"/><circle cx="170" cy="129.3" r="1" fill="#fff"/>
+              <path d="M125.5 127.5 Q132 123.5 138.5 127.5 M161.5 127.5 Q168 123.5 174.5 127.5" stroke="#2a1b17" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- nose, smile, cheeks -->
+              <path d="M150 135 Q146 146 152 149" stroke="#b97c58" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <path d="M132 157 Q150 168 168 157" stroke="#96453f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+              <path d="M142 162 Q150 166 158 162" stroke="#c77d72" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+              <ellipse cx="121" cy="148" rx="9" ry="5" fill="#d98d7e" opacity=".28"/><ellipse cx="179" cy="148" rx="9" ry="5" fill="#d98d7e" opacity=".28"/>
+              <ellipse cx="152" cy="147" rx="2" ry="1.4" fill="#b97c58" opacity=".55"/>
+            </svg>
+          </div>
+
+          <!-- other players sit behind the far rail; figures are injected by seatFigures -->
+          <div class="seat-figures" id="seatFigures" aria-hidden="true"></div>
+
+          <!-- dealer arms + hands overlay: resting on felt, dealing, shuffling, sweeping, calling the pit -->
+          <div class="dealer-arms" id="dealerArms" aria-hidden="true">
+            <svg class="dealer-arms-svg" viewBox="0 0 300 360" role="presentation">
+              <!-- left resting arm (screen left) -->
+              <g class="d-arm d-arm-l"><g class="arm-inner" transform="translate(0 28)">
+                <path d="M46 216 C30 246 28 272 42 294 L70 286 C60 266 60 246 74 224 Z" fill="#232a35"/>
+                <path d="M46 220 C52 208 72 210 82 222 L76 240 C66 234 56 234 48 240 Z" fill="#2c3442"/>
+                <rect x="40" y="281" width="31" height="12" rx="5" transform="rotate(-16 56 287)" fill="#f7f3ea"/>
+                <path d="M60 279 C76 269 98 271 110 280 C119 286 117 297 106 301 C91 306 71 303 60 295 Z" fill="#e7b28b"/>
+                <path d="M105 279 Q121 284 125 291 Q117 297 106 295 Z" fill="#e7b28b"/>
+                <path d="M70 285 Q84 282 96 286 M68 292 Q82 290 94 294" stroke="#c98f6b" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+              </g></g>
+              <!-- right resting arm (screen right, shoe side) -->
+              <g class="d-arm d-arm-r"><g class="arm-inner" transform="translate(0 28)">
+                <path d="M254 216 C270 246 272 272 258 294 L230 286 C240 266 240 246 226 224 Z" fill="#232a35"/>
+                <path d="M254 220 C248 208 228 210 218 222 L224 240 C234 234 244 234 252 240 Z" fill="#2c3442"/>
+                <rect x="229" y="281" width="31" height="12" rx="5" transform="rotate(16 244 287)" fill="#f7f3ea"/>
+                <path d="M240 279 C224 269 202 271 190 280 C181 286 183 297 194 301 C209 306 229 303 240 295 Z" fill="#e7b28b"/>
+                <path d="M195 279 Q179 284 175 291 Q183 297 194 295 Z" fill="#e7b28b"/>
+                <path d="M230 285 Q216 282 204 286 M232 292 Q218 290 206 294" stroke="#c98f6b" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+              </g></g>
+              <!-- raised calling arm -->
+              <g class="dealer-arm-call">
+                <path d="M236 224 C260 206 272 174 272 140 L296 144 C296 184 278 226 250 250 Z" fill="#232a35"/>
+                <path d="M259 152 L283 157 L278 168 L254 163 Z" fill="#f7f3ea"/>
+                <path d="M272 140 C268 128 273 114 280 108 C283 101 290 104 290 113 L295 106 C299 99 306 104 302 114 L307 111 C312 106 317 112 313 120 C319 125 317 137 310 143 C302 152 288 154 280 149 Z" fill="#e7b28b"/>
+                <path d="M287 112 L288 124 M296 109 L297 121 M304 113 L304 123" stroke="#c98f6b" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- blackjack table -->
+          <div class="table-stage" aria-hidden="true">
+            <div class="table-rim"></div>
+            <div class="table-surface"></div>
+            <div class="chip-tray">
+              <div class="ct-row">
+                <i class="tc c10"></i><i class="tc c10"></i><i class="tc c25"></i><i class="tc c25"></i><i class="tc c25"></i><i class="tc c50"></i><i class="tc c50"></i><i class="tc c100"></i><i class="tc c100"></i><i class="tc c100"></i><i class="tc c100"></i><i class="tc c500"></i>
+              </div>
+              <div class="ct-row">
+                <i class="tc c10"></i><i class="tc c10"></i><i class="tc c10"></i><i class="tc c25"></i><i class="tc c25"></i><i class="tc c25"></i><i class="tc c50"></i><i class="tc c50"></i><i class="tc c100"></i><i class="tc c100"></i><i class="tc c500"></i><i class="tc c500"></i>
+              </div>
+            </div>
+            <svg class="felt-print" viewBox="0 0 560 106" aria-hidden="true">
+              <defs>
+                <path id="printArc" d="M46 86 Q280 22 514 86"/>
+                <path id="printArcSub" d="M104 102 Q280 54 456 102"/>
+              </defs>
+              <text class="fp-main"><textPath href="#printArc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>
+              <text class="fp-sub"><textPath href="#printArcSub" startOffset="50%" text-anchor="middle">DEALER MUST DRAW TO 16 AND STAND ON ALL 17s</textPath></text>
+            </svg>
+          </div>
+
+          <!-- shoe -->
+          <div class="tray tray-shoe" id="tbShoe" title="Shoe — cards still to be dealt">
+            <span class="tray-label">Shoe</span>
+            <div class="tray-shell">
+              <div class="tray-box shoe-box">
+                <div class="tray-cards" id="tbShoeStack"></div>
+                <div class="cut-marker" id="tbCutMarker" aria-hidden="true"></div>
+                <div class="shoe-lip"></div>
+                <span class="cut-flag" title="Cut card">Cut</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- discard tray (the deck-estimation instrument) -->
+          <div class="tray tray-discard" id="tbDiscard" title="Discard tray — eyeball how many decks are stacked here">
+            <span class="tray-label">Discard</span>
+            <div class="tray-shell">
+              <div class="tray-box discard-box">
+                <div class="tray-cards" id="tbDiscardStack"></div>
+                <div class="tray-glass"></div>
+              </div>
+              <div class="tray-guide" id="tbDiscardGuide" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <button class="scene-chip" id="trayGuideBtn" type="button" aria-pressed="true" title="Show or hide the deck marks on the discard tray">Tray guide: On</button>
+          <button class="scene-chip scene-chip-lost" id="tableLostBtn" type="button" title="Lost the count? Restart at 0 from the next card. You will report the count since this reset until the next shuffle.">Lost count? Reset</button>
+          <div class="scene-chip book-chip" id="bookChip" data-book-only>Book: play by the chart</div>
+
+          <!-- live layer: dealer hand, other players, your seat, action controls -->
+          <div id="tableLive" hidden>
+            <div class="dealer-hand-wrap">
+              <div class="hand" id="tbDealerHand"></div>
+              <div class="seat-total" id="tbDealerTotal">—</div>
+            </div>
+            <div class="seats" id="tableSeats"></div>
+            <div class="you-area" id="tbYou" hidden>
+              <div class="you-head">
+                <span class="you-tag">You</span>
+                <span class="you-seat" id="tbYouSeat"></span>
+                <span class="you-net" id="tbNet"></span>
+              </div>
+              <div class="you-hands" id="tbYouHands"></div>
+              <div class="floatnet" id="tbFloat" aria-hidden="true"></div>
+            </div>
+            <div class="scene-bottom">
+              <div class="table-status" id="tableStatus"></div>
+              <div class="action-row">
+                <div class="turn-badge" id="tbTurn" hidden><span class="turn-dot"></span>Your move</div>
+                <div class="action-bar" id="tableActions" hidden aria-label="Your action">
+                  <button class="act hit" type="button" data-act="hit"><span class="act-name">Hit</span><kbd>H</kbd></button>
+                  <button class="act stand" type="button" data-act="stand"><span class="act-name">Stand</span><kbd>S</kbd></button>
+                  <button class="act double" type="button" data-act="double"><span class="act-name">Double</span><kbd>D</kbd></button>
+                  <button class="act split" type="button" data-act="split"><span class="act-name">Split</span><kbd>P</kbd></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- dealer shuffle animation (fresh decks) -->
+          <div class="shuffle-layer" id="shuffleLayer" aria-hidden="true"></div>
+
+          <!-- animated sweep ghosts -->
+          <div class="sweep-layer" id="sweepLayer" aria-hidden="true"></div>
+          <div class="backoff-shade" aria-hidden="true"></div>
+          <div class="callout pit-verdict" id="pitVerdict" aria-hidden="true"><b>Pit boss</b><span>That's enough. You're backed off.</span></div>
+          <div class="backoff-stamp" aria-hidden="true">Backed off</div>
+
+          <!-- welcome overlay -->
+          <div id="tableEmpty" class="table-empty">
+            <div class="welcome-card empty-count" data-count-only>
+              <div class="empty-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
+              <div class="welcome-tag">Welcome to the table</div>
+              <h3 class="empty-title">Your seat is ready</h3>
+              <p class="empty-lead">Press <b>Start playing</b> for a $1,000 buy-in. The dealer opens and shuffles a <b>fresh shoe</b>, so the running count starts at <b>0</b>.</p>
+              <ol class="first-steps">
+                <li><b><span>1</span>Count the easy way — cancel pairs</b><em>2–6 are +1 · 7–9 are 0 · 10–A are −1. Cancel a low card against a high card and forget them — only the leftovers change the count. Other seats and the dealer's upcard count too; the hole card counts when it flips.</em></li>
+                <li><b><span>2</span>Read the tray in whole decks</b><em>There is no deck counter on the felt. Read the <strong>discard tray</strong> to the nearest full deck (1, 2, 3…), subtract from the starting shoe, and skip half-decks completely.</em></li>
+                <li><b><span>3</span>Play your hand</b><em>On your turn call Hit, Stand, Double or Split (keys H · S · D · P). Every other seat plays basic strategy while the dealer slides cards from the shoe.</em></li>
+                <li><b><span>4</span>Report count + tray read</b><em>TC = RC ÷ whole decks left. Shortcut: 1 deck → RC unchanged · 2 → halve · 3 → thirds · 4 → quarters · 5 → double, then ÷10. Example: RC +9 with 3 decks left → 9 ÷ 3 = +3. Not sure? Ask the coach.</em></li>
+              </ol>
+              <p class="small">Dealer stands on all 17s · Blackjack pays 3:2 · $10 minimum · Split up to 4 hands · At 70% suspicion the dealer calls the pit boss; at 100% you're backed off.<br><b>Cut card</b> sets how deep the shoe is cut (Early / Standard / Deep). Choose <b>Join mid-shoe</b> before Start to practise walking up to a table already in play — the tray already has cards in it and your count starts at 0 from arrival.</p>
+            </div>
+            <div class="welcome-card empty-book" data-book-only>
+              <div class="empty-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
+              <div class="welcome-tag">Normal blackjack · house rules</div>
+              <h3 class="empty-title">Play by the book</h3>
+              <p class="empty-lead">Normal blackjack, graded by basic strategy — with the same <b>counting tools</b> and <b>suspicion meter</b> as Table Play. Count on your own; there's no count quiz here. Press <b>Start playing</b> for a $1,000 buy-in.</p>
+              <ol class="book-steps">
+                <li><b><span>1</span>Read your hand + the dealer's upcard</b><em>Hard totals, soft totals (an Ace counted as 11), or a pair. Make the book play on every decision.</em></li>
+                <li><b><span>2</span>Call Hit / Stand / Double / Split</b><em>Keys H · S · D · P. Your decision is graded immediately against the basic-strategy chart, and every decision is reviewed after the hand. There is no count-entry checkpoint at the bottom in this mode.</em></li>
+                <li><b><span>3</span>Count on your own + stay under the radar</b><em>Iron Man, Tray guide and Lost count? Reset work just like Table Play. The same <b>suspicion meter</b> is live: $10–$20 action stays cool, $30–$40 earns a tiny glance at high counts, and $50+ action draws real heat. At 70% the pit is called; at 100% you're backed off.</em></li>
+                <li><b><span>4</span>Real seat order</b><em>You are not always first. Pick Random, First, Middle or Last base in "Your seat" — the dealer deals and players act from first base around to third base. The view stays first-person, centred on you.</em></li>
+              </ol>
+              <p class="small">Dealer stands on all 17s · Blackjack pays 3:2 · $10 minimum · Double any two cards · Double after split · Split up to 4 hands · Split aces one card · No surrender. Book review only — no count or tray-read quiz on this tab.</p>
+            </div>
+          </div>
+          </div><!-- /felt-scene -->
+        </div>
+
+        <div class="betbar" id="tableBetBar" hidden>
+          <div class="bet-chips" id="betChips">
+            <button class="chip c10" type="button" data-chip="10">$10</button>
+            <button class="chip c25" type="button" data-chip="25">$25</button>
+            <button class="chip c50" type="button" data-chip="50">$50</button>
+            <button class="chip c100" type="button" data-chip="100">$100</button>
+          </div>
+          <div class="bet-amount"><span>Your bet</span><b id="tbBet">$0</b></div>
+          <button class="btn ghost small" id="betClear" type="button">Clear</button>
+          <button class="btn primary" id="betDeal" type="button">Deal <kbd>Enter</kbd></button>
+        </div>
+
+      </div>
+
+      <aside class="panel cheatsheet" id="tableLearn" data-count-only aria-label="Hi-Lo cheat sheet">
+        <p class="eyebrow">Cheat sheet</p>
+        <h3>Hi-Lo values</h3>
+        <div class="cs-rows">
+          <div class="cs-row plus"><b>+1</b><span>2 · 3 · 4 · 5 · 6</span></div>
+          <div class="cs-row zero"><b>0</b><span>7 · 8 · 9</span></div>
+          <div class="cs-row minus"><b>−1</b><span>10 · J · Q · K · A</span></div>
+        </div>
+        <div class="cs-block">
+          <h4>Easiest count <span>cancel pairs</span></h4>
+          <p class="small"><b>7–9 are invisible.</b> A low card (2–6, +1) cancels a high card (10–A, −1). Cross out pairs; only leftovers change the count.</p>
+          <p class="small"><b>Example:</b> 5 (+1) + K (−1) → cancel → 0 · 2 + 4 + Q → one low left → <b>+1</b>. Keep one running total.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Decks left &amp; TC <span>whole decks only</span></h4>
+          <p class="small"><b>Decks left = shoe − tray.</b> Read the discard tray to the nearest <b>whole deck</b> (3, 4, 5…). Then <b>TC = RC ÷ that whole number</b> — no .5 math. Drop the fraction: <b>true count is always a whole number</b> (+9 ÷ 6 = 1.5 → +1).</p>
+          <table class="ramp mini-ramp shortcut-table">
+            <tr><th>Decks left</th><th>Do this</th><th>Example</th></tr>
+            <tr><td>1</td><td>RC stays</td><td>+5 ÷ 1 = +5</td></tr>
+            <tr><td>2</td><td>halve</td><td>+6 ÷ 2 = +3</td></tr>
+            <tr><td>3</td><td>thirds</td><td>+9 ÷ 3 = +3</td></tr>
+            <tr><td>4</td><td>quarters</td><td>+8 ÷ 4 = +2</td></tr>
+            <tr><td>5</td><td>×2, then ÷10</td><td>+8 ÷ 5 = 1.6 → +1</td></tr>
+            <tr><td>6</td><td>halve, then ÷3</td><td>+9 ÷ 6 = 1.5 → +1</td></tr>
+          </table>
+          <p class="small"><b>Example:</b> tray ≈ 3 decks in a 6-deck shoe → 6 − 3 = <b>3</b> left. RC +9 → 9 ÷ 3 = <b>+3</b>. With RC +1 and 6 left → 1 ÷ 6 = 0.2 → drop the fraction → <b>0</b> (bet the minimum).</p>
+          <p class="small"><b>Optional half-deck precision:</b> double the RC, then divide by 2 × decks — 2.5 left → ÷5, 3.5 left → ÷7, 1.5 left → ÷3. Example: RC +8, 2.5 left → 16 ÷ 5 = 3.2 → drop the fraction → <b>+3</b>.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Before your first hand</h4>
+          <p class="small"><b>Fresh shoe = count 0.</b> The count carries from round to round until the dealer reshuffles, then it resets to 0.</p>
+          <p class="small">Walked up mid-shoe? You can't know the count yet. Wait for the shuffle, or back-count from a fresh shoe. Here every session starts fresh at 0.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Your move</h4>
+          <div class="cs-keys">
+            <span class="k-hit"><b>Hit</b><kbd>H</kbd></span>
+            <span class="k-stand"><b>Stand</b><kbd>S</kbd></span>
+            <span class="k-double"><b>Double</b><kbd>D</kbd></span>
+            <span class="k-split"><b>Split</b><kbd>P</kbd></span>
+          </div>
+          <p class="small">Double takes one more card and doubles your wager. Split turns a pair into two hands with a second wager — split aces get one card each. Up to 4 hands.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Bet ramp <span>1 unit = $10</span></h4>
+          <table class="ramp mini-ramp">
+            <tr><th>TC</th><th>Bet</th><th>Ins.</th></tr>
+            <tr><td>≤ +1</td><td>$10</td><td>No</td></tr>
+            <tr><td>+2</td><td>$20</td><td>No</td></tr>
+            <tr><td>+3</td><td>$30</td><td>Yes</td></tr>
+            <tr><td>+4+</td><td>$40+</td><td>Yes</td></tr>
+          </table>
+        </div>
+        <div class="cs-block">
+          <h4>Your turn = freeze <span>never lose the count</span></h4>
+          <p class="small"><b>Before you act, lock the count.</b> Decide Hit/Stand from your hand vs the dealer's upcard. Add only your hit card, then count the rest. All cards stay on the felt until the sweep — recount by seat to check.</p>
+          <p class="small"><b>Lost it? Reset:</b> start again at <b>0 from the next card</b> — never guess. Keep playing basic strategy; big bets wait for the shuffle. Use <b>Reveal answer</b> to see where you drifted.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Stay under the radar</h4>
+          <p class="small">Small bets ($10–$40) are barely noticed, and $10 bets cool you down. Real heat comes from <b>$50+ action</b> — especially big bets that track a high count (the classic counter tell). At 70%+ the dealer calls the pit boss; hit 100% and he walks down and backs you off.</p>
+        </div>
+      </aside>
+
+      <aside class="panel cheatsheet basic-cheat" id="basicCheat" data-book-only aria-label="Basic strategy chart">
+        <p class="eyebrow">House rules</p>
+        <h3>Basic strategy — by the book</h3>
+        <p class="small">6-deck shoe · dealer stands on all 17s · BJ pays 3:2 · double any first two cards · double after split · split up to 4 hands · split aces one card · no surrender.</p>
+        <div class="cs-block">
+          <h4>Hard totals <span>H hit · S stand · D double, else hit</span></h4>
+          <div class="strategy-scroll">
+            <table class="ramp mini-ramp strat-table">
+              <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
+              <tr><td>17+</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+              <tr><td>13–16</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>12</td><td class="h">H</td><td class="h">H</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>11</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td></tr>
+              <tr><td>10</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>9</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>≤ 8</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="cs-block">
+          <h4>Soft totals <span>Ace counted as 11</span></h4>
+          <div class="strategy-scroll">
+            <table class="ramp mini-ramp strat-table">
+              <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
+              <tr><td>A,9 · 20</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+              <tr><td>A,8 · 19</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+              <tr><td>A,7 · 18</td><td class="s">S</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="s">S</td><td class="s">S</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>A,6 · 17</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>A,5 · 16</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>A,4 · 15</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>A,3 · 14</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>A,2 · 13</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="cs-block">
+          <h4>Pairs <span>P split · otherwise play the total</span></h4>
+          <div class="strategy-scroll">
+            <table class="ramp mini-ramp strat-table">
+              <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
+              <tr><td>A,A</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
+              <tr><td>10,10</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+              <tr><td>9,9</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="s">S</td></tr>
+              <tr><td>8,8</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
+              <tr><td>7,7</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>6,6</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>5,5</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>4,4</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>3,3</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              <tr><td>2,2</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="cs-block">
+          <h4>Count on your own here <span>same Hi-Lo values + suspicion as Table Play</span></h4>
+          <div class="cs-rows">
+            <div class="cs-row plus"><b>+1</b><span>2 · 3 · 4 · 5 · 6</span></div>
+            <div class="cs-row zero"><b>0</b><span>7 · 8 · 9</span></div>
+            <div class="cs-row minus"><b>−1</b><span>10 · J · Q · K · A</span></div>
+          </div>
+          <p class="small"><b>Iron Man</b> shows the live RC, TC equation and card tags. <b>Tray guide</b> marks whole decks on the discard tray. <b>Lost count? Reset</b> restarts at 0 from the next card. There is <b>no count-entry checkpoint</b> in Basic Strategy — just count on your own and review your book plays after each hand.</p>
+          <p class="small"><b>Suspicion:</b> $10–$20 action never adds heat; $30–$40 adds only +1.5 at TC 2+; <b>$50+ action</b> is real heat (more when it tracks a high count). At 70% the dealer calls the pit boss, at 100% you're backed off.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Your seat <span>first-person view</span></h4>
+          <p class="small">The felt is always centred on you, but your <b>seat position is real</b>. <b>Random</b> picks a new seat between shoes; <b>First</b>, <b>Middle</b> or <b>Last</b> fixes it. The dealer deals and players act from first base around to third base, so you are not always first.</p>
+        </div>
+      </aside>
+      </div>
+    </section>
+    <!-- ============ LEARN ============ -->
+    <section id="tab-learn" class="tab">
+      <div class="panel learn-top">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Learn</p>
+            <h2>Everything you need, one step at a time</h2>
+            <p class="muted">Five short lessons. Pick one, practise it with the buttons, then come back. Nothing to cram.</p>
+          </div>
+        </div>
+        <nav class="learn-nav" id="learnNav" aria-label="Learn sections">
+          <button type="button" data-learn="count" class="on" aria-pressed="true">1 · Count</button>
+          <button type="button" data-learn="truecount" aria-pressed="false">2 · True count</button>
+          <button type="button" data-learn="play" aria-pressed="false">3 · Play &amp; recover</button>
+          <button type="button" data-learn="drill" aria-pressed="false">4 · Freeze drill</button>
+          <button type="button" data-learn="plan" aria-pressed="false">5 · 24h plan</button>
+        </nav>
+      </div>
+
+      <!-- ============ LEARN · 1 COUNT ============ -->
+      <div class="learn-pane active" data-pane="count">
+        <div class="panel">
+          <div class="eyebrow">Hi-Lo system</div>
+          <h2>The whole count in 10 seconds</h2>
+          <p class="muted">Only two kinds of cards matter. 7–9 are invisible.</p>
+          <div class="valuegrid">
+            <div class="vcard plus">
+              <div class="vnum">+1</div>
+              <div class="vranks">2 · 3 · 4 · 5 · 6</div>
+              <div class="vdesc">Low card → <b>add 1</b></div>
+            </div>
+            <div class="vcard zero">
+              <div class="vnum">0</div>
+              <div class="vranks">7 · 8 · 9</div>
+              <div class="vdesc">Invisible → <b>ignore it</b></div>
+            </div>
+            <div class="vcard minus">
+              <div class="vnum">−1</div>
+              <div class="vranks">10 · J · Q · K · A</div>
+              <div class="vdesc">High card → <b>subtract 1</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Count — cancel pairs</h3>
+          <p><b>Only two groups matter:</b> lows (2–6 = +1) and highs (10–A = −1). 7–9 are invisible.</p>
+          <ol class="steps">
+            <li><b>Cancel first.</b> Every low card cancels one high card. Cross out both — they make <b>0</b>.</li>
+            <li><b>Count only leftovers.</b> Each uncancelled low is <b>+1</b>; each uncancelled high is <b>−1</b>.</li>
+            <li><b>Say one word per leftover</b> — “plus”, “minus”, or “zero” — and keep one running total. That is your <b>running count (RC)</b>.</li>
+          </ol>
+          <div class="example"><b>Cancelling in action</b><br>5 (+1) + K (−1) → cancel → 0<br>2 (+1) + 4 (+1) + Q (−1) → one low left → <b>+1</b><br>10 (−1) + 6 (+1) + 8 (0) → cancel → 0</div>
+          <p class="small">Count every card you can see: your cards, every other player's cards, the dealer's upcard, and the hole card the moment it flips. Never count suits.</p>
+
+          <h3>Three tricks to remember</h3>
+          <div class="tricks">
+            <div><b>1 · Cancel first</b><span>Low + high = 0. Only count what is left over.</span></div>
+            <div><b>2 · One-glance division</b><span>Round decks left to a whole number: 1 deck: no math · 2: halve · 3: thirds · 4: quarters · 5: ×2 then ÷10 · 6: halve then ÷3. No .5 math.</span></div>
+            <div><b>3 · Sanity check</b><span>RC bigger than decks left? Your edge is better than +1. RC +6 with 3 decks left → +2.</span></div>
+          </div>
+          <h3>Negative counts: think “in the hole”</h3>
+          <p>Below zero, stop doing signed math. Drop the minus and track the size of the <b>hole</b> — how far below zero you are. The hole is a positive number; you never say “minus”.</p>
+          <div class="tricks">
+            <div><b>High card (10–A)</b><span>Digs 1 deeper. At “4 in the hole”, a 10 adds 1 to the hole → “5 in the hole” (−5).</span></div>
+            <div><b>Low card (2–6)</b><span>Pays off 1. At “4 in the hole”, a 5 removes 1 from the hole → “3 in the hole” (−3).</span></div>
+            <div><b>Reach 0 → “even”</b><span>Start fresh. For true count, divide the hole by whole decks, drop the fraction and keep the minus: 4 in the hole ÷ 2 = −2.</span></div>
+          </div>
+          <div class="callout-box"><b>Why this fixes the 10s:</b> a high card always makes the hole <b>bigger</b> (4 → 5), so your instinct to “add” is right — you are adding 1 to the hole size. A low card always makes the hole <b>smaller</b> (4 → 3). Only the hole size stays in your head; the minus sign comes back only for the true count.</div>
+          <div class="pane-cta">
+            <button class="btn primary small" data-goto="sprint">Practise: Value Sprint</button>
+            <button class="btn small" data-goto="count" data-preset="beginner">Count Drill — 10 cards</button>
+            <button class="btn small" data-goto="count" data-preset="negative">Count Drill — start at −6</button>
+            <button class="btn ghost small" data-learn-goto="truecount">Next: True count →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ LEARN · 2 TRUE COUNT ============ -->
+      <div class="learn-pane" data-pane="truecount" hidden>
+        <div class="learn-two">
+          <div class="panel">
+            <h3>② Divide — RC ÷ whole decks left</h3>
+            <p><b>True count (TC) = running count ÷ decks left.</b> You never see decks left on a real table, so estimate it from the discard tray — <b>round to the nearest whole deck</b> (3, 4, 5…) and forget half-decks. <b>Decks left = shoe size − tray.</b> After dividing, <b>drop the fraction</b>: true count is always a whole number.</p>
+            <div class="callout-box"><b>The 2-second rule:</b> round the tray to a whole deck → subtract from the shoe → use the row for that whole number → drop any fraction. That is the whole calculation.</div>
+            <table class="ramp shortcut-table">
+              <tr><th>Decks left</th><th>Easiest way</th><th>Example</th></tr>
+              <tr><td>1</td><td>RC stays the same</td><td>+5 ÷ 1 = +5</td></tr>
+              <tr><td>2</td><td>Halve the RC</td><td>+6 ÷ 2 = +3</td></tr>
+              <tr><td>3</td><td>Thirds: ask “3 × what = RC?” (3→1, 6→2, 9→3, 12→4)</td><td>+9 ÷ 3 = +3</td></tr>
+              <tr><td>4</td><td>Quarters: halve twice</td><td>+8 ÷ 4 = +2</td></tr>
+              <tr><td>5</td><td>Double the RC, then ÷10</td><td>+8 ÷ 5 = 1.6 → +1</td></tr>
+              <tr><td>6</td><td>Halve the RC, then ÷3</td><td>+9 ÷ 6 = 1.5 → +1</td></tr>
+            </table>
+            <div class="example"><b>Whole-deck examples</b><br>
+              6-deck shoe, tray ≈ 1 deck → 6 − 1 = <b>5</b> left. RC +8 → double to 16, ÷10 = 1.6 → drop the fraction = <b>+1</b> → bet 1 unit.<br>
+              4-deck shoe, tray ≈ 1 deck → 4 − 1 = <b>3</b> left. RC +6 → thirds → <b>+2</b> → bet 2 units.<br>
+              6-deck shoe, tray ≈ 4 decks → 6 − 4 = <b>2</b> left. RC −6 → halve → <b>−3</b> → bet the minimum.<br>
+              6-deck shoe, tray ≈ 0–0.4 deck → still <b>6</b> left. RC +1 → 1 ÷ 6 = 0.2 → drop the fraction = <b>0</b> → bet the minimum.</div>
+            <details class="more-math">
+              <summary>Optional: want half-deck precision? Use the ×2 trick</summary>
+              <p><b>Double the RC and double the decks, then divide by that whole number.</b> Every half-deck becomes an easy whole number — then drop the fraction:</p>
+              <ul>
+                <li><b>1.5 decks left</b> → double both → <b>÷3</b>. Example: RC −9 → −18 ÷ 3 = <b>−6</b>.</li>
+                <li><b>2.5 decks left</b> → double both → <b>÷5</b>. Example: RC +8 → 16 ÷ 5 = 3.2 → <b>+3</b>.</li>
+                <li><b>3.5 decks left</b> → double both → <b>÷7</b>. Example: RC +7 → 14 ÷ 7 = <b>+2</b>.</li>
+                <li><b>5.5 decks left</b> → double both → <b>÷11</b>. Example: RC +1 → 2 ÷ 11 = 0.2 → <b>0</b>. With a count that small and 5.5 decks left, just call it zero and bet the minimum — never do long division at the table.</li>
+              </ul>
+              <p class="small">Most players never need this: whole-deck rounding gives the same bet almost every time and is far faster. Use half-decks only when you are comfortable.</p>
+            </details>
+            <div class="pane-cta">
+              <button class="btn primary small" data-goto="truecount">Practise: True Count</button>
+              <button class="btn ghost small" data-learn-goto="play">Next: Play &amp; recover →</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>③ Bet — keep it simple</h3>
+            <table class="ramp">
+              <tr><th>True count</th><th>Bet</th><th>Insurance</th></tr>
+              <tr><td>≤ +1</td><td>1 unit ($10) — table minimum</td><td>No</td></tr>
+              <tr><td>+2</td><td>2 units ($20)</td><td>No</td></tr>
+              <tr><td>+3</td><td>3 units ($30)</td><td>Yes</td></tr>
+              <tr><td>+4 or more</td><td>4+ units ($40+)</td><td>Yes</td></tr>
+            </table>
+            <p class="small"><b>Quick memory:</b> ≤ +1 → minimum · +2 → 2 units · +3 → 3 units · +4+ → 4+ units. Rough edge is about +0.5% per true count point, starting near −0.5%, so your edge begins around TC +1 to +2.</p>
+            <div class="callout-box"><b>True count is always a whole number.</b> Decks left are whole (1–5), and after dividing you drop the fraction — keep the whole-number part and the sign: +9 ÷ 6 = 1.5 → <b>+1</b>, +4 ÷ 3 = 1.3 → <b>+1</b>, +8 ÷ 5 = 1.6 → <b>+1</b>, −9 ÷ 6 = −1.5 → <b>−1</b>. Nobody plays a decimal true count at the table.</div>
+            <p class="small">In Table Play, keep bets at $10–$40 to stay under the radar. Real heat only builds from $50+ action — especially big bets at high counts.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ LEARN · 3 PLAY & RECOVER ============ -->
+      <div class="learn-pane" data-pane="play" hidden>
+        <div class="panel routine-panel" id="countRoutine">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">The pro routine</p>
+              <h2>Never lose the count — even on your own turn</h2>
+              <p class="muted">New counters rarely fail at +1 / −1. They lose the count while deciding what to do with their own hand, or when the table gets busy. Use these four habits every single round.</p>
+            </div>
+          </div>
+          <div class="routine-grid">
+            <div class="routine-card hot">
+              <span class="rc-num">1</span>
+              <b>Your turn: Freeze &amp; Count</b>
+              <p><strong>Before you click Hit or Stand, lock the count in your head:</strong> say “count is +3 — frozen.”</p>
+              <ul>
+                <li>Basic strategy only needs <b>your hand + the dealer's upcard</b> — it does not need the count.</li>
+                <li>If you <b>hit</b>, add only that one new card to your frozen number.</li>
+                <li>After you stand, pick the count back up with the rest of the table.</li>
+              </ul>
+            </div>
+            <div class="routine-card">
+              <span class="rc-num">2</span>
+              <b>Count to the felt — by seat or by pass</b>
+              <p>Don't chase cards in the air. Add each card the moment it <strong>lands on the felt</strong>.</p>
+              <ul>
+                <li><b>By pass:</b> count the first card to every seat + dealer upcard as pass 1, then second cards + hole as pass 2.</li>
+                <li><b>By seat:</b> after the deal, tally each player's two-card hand as a group, then the dealer. All cards stay visible until the sweep.</li>
+              </ul>
+            </div>
+            <div class="routine-card">
+              <span class="rc-num">3</span>
+              <b>Lost the count? Reset — never guess</b>
+              <p>It happens to every counter. The recovery is a rule, not a guess:</p>
+              <ol>
+                <li>Start again at <b>0 from the very next card</b>.</li>
+                <li>Keep playing basic strategy exactly the same.</li>
+                <li>Treat the rest of this shoe as practice — <b>big bets wait for the shuffle</b>.</li>
+                <li>In Table Play, click <b>Lost count? Reset</b> (top-left of the felt) or press <b>Reveal answer</b> to see the exact breakdown.</li>
+              </ol>
+            </div>
+            <div class="routine-card">
+              <span class="rc-num">4</span>
+              <b>Joining mid-shoe: back-count to assume the count</b>
+              <p>Never guess the count of a shoe you haven't seen.</p>
+              <ul>
+                <li>Stand behind the table and start your count at <b>0 when you arrive</b> — that is your “count from arrival.”</li>
+                <li>Count every face-up card and the hole card as it flips. Ignore everything dealt before you arrived.</li>
+                <li>Your true count is only complete once you've watched from the start of a shoe or after the shuffle — until then, keep bets small or wait for the shuffle.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout-box"><b>Walked up to a half-dealt shoe?</b> That's normal — most casino tables are mid-shoe when you arrive. You have three options: <b>(1) wait for the shuffle</b> and start your count at 0 (best for a clean full-shoe count); <b>(2) back-count from the rail</b> and only join if the count turns favorable (if the casino allows mid-shoe entry); or <b>(3) if you sit now, start counting at 0 from the moment you arrive</b> and treat it as a partial count — there is no real true count for that shoe until the next shuffle. Never guess the values of the cards already in the tray. In Table Play, choose <b>Join mid-shoe</b> before Start (and pick a <b>Cut card</b> depth) to practise this exact situation.</div>
+        </div>
+
+        <div class="panel" id="midCountPanel">
+          <p class="eyebrow">The interruption fix</p>
+          <h2>Someone hits while you're still counting? Count in layers.</h2>
+          <p class="muted">This is the #1 way new counters lose it: you're scanning the table seat by seat, a player hits, the dealer sweeps, and you never finished. Stop scanning card by card. Count in <b>three layers</b> and keep a place-marker.</p>
+          <div class="layer-steps">
+            <div class="layer-card">
+              <span>Layer 1 · Initial deal</span>
+              <b>Count each two-card hand once</b>
+              <p>Count your own two cards first (easy), then the dealer's upcard, then everyone else's two-card hands. Tally each hand as a group — 10 + 6 cancels to 0; 5 + 5 is +2. Then <b>freeze</b> that total.</p>
+            </div>
+            <div class="layer-card">
+              <span>Layer 2 · Action cards</span>
+              <b>A hit is just one new card</b>
+              <p>When someone hits or doubles, add only that <b>new card</b> (+1 / 0 / −1) the moment it lands. The player's first two cards were already counted in Layer 1 — never recount the whole hand.</p>
+            </div>
+            <div class="layer-card">
+              <span>Layer 3 · Dealer</span>
+              <b>Hole card + dealer hits last</b>
+              <p>Add the hole card the moment it flips, then add each dealer hit as it lands. The sweep only moves cards you have already counted.</p>
+            </div>
+          </div>
+          <div class="callout-box"><b>If someone hits mid-scan:</b> stop scanning → <b>add the hit card now</b> → go back to your place-marker (“I finished Player 2, next is Player 3”). The running count is only a total, so the order you add cards does not matter.</div>
+          <div class="example"><b>Example — a hit interrupts you</b><br>
+            You counted your hand and Player 2 (total so far +1). Player 3's first card is a 5, and before you see the second card Player 2 hits with a 10.<br>
+            1. Add the hit: 10 = <b>−1</b> → +1 − 1 = <b>0</b>.<br>
+            2. Go back to Player 3 where you left off: second card 8 = 0, then Player 4's two cards, then the dealer's upcard.<br>
+            3. All cards stay on the felt until the sweep — there is nothing to rush.</div>
+          <div class="pane-cta">
+            <button class="btn primary small" data-learn-goto="drill">Practise this in the Freeze Drill</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ LEARN · 4 FREEZE DRILL ============ -->
+      <div class="learn-pane" data-pane="drill" hidden>
+        <div class="panel freeze-panel" id="freezePanel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Freeze drill</p>
+              <h2>Count while you make your move</h2>
+              <p class="muted">A mini round: Player 2 and you vs the dealer. Count the deal, choose <b>Hit</b> or <b>Stand</b> by basic strategy on your turn, then keep the count through your card, Player 2's hits, the hole card and the dealer's draw — then report the running count.</p>
+            </div>
+            <button id="freezeStart" class="btn primary" type="button">Deal a round</button>
+          </div>
+          <div class="hud freeze-hud">
+            <div><span>Rounds</span><b id="fzRounds">0</b></div>
+            <div><span>Count acc.</span><b id="fzAcc">—</b></div>
+            <div><span>Moves by the book</span><b id="fzMoves">—</b></div>
+            <div><span>Streak</span><b id="fzStreak">0</b></div>
+          </div>
+          <div class="fz-table" id="fzTable">
+            <div class="fz-seat">
+              <div class="fz-label">Player 2 <span id="fzPTotal"></span></div>
+              <div class="fz-hand" id="fzP2"></div>
+            </div>
+            <div class="fz-seat fz-dealer">
+              <div class="fz-label">Dealer <span id="fzDTotal"></span></div>
+              <div class="fz-hand" id="fzDealer"></div>
+            </div>
+            <div class="fz-seat fz-you">
+              <div class="fz-label">You <span id="fzYTotal"></span></div>
+              <div class="fz-hand" id="fzYou"></div>
+            </div>
+          </div>
+          <div class="fz-bar">
+            <div class="fz-prompt" id="freezePrompt">Press <b>Deal a round</b> to start.</div>
+            <div class="fz-actions" id="freezeActions" hidden>
+              <button class="btn small" id="freezeHit" type="button">Hit</button>
+              <button class="btn small" id="freezeStand" type="button">Stand</button>
+            </div>
+            <form class="fz-form" id="freezeForm" autocomplete="off" hidden>
+              <input id="freezeInput" class="num-input" type="text" inputmode="numeric" placeholder="e.g. -3" aria-label="Running count">
+              <button class="btn primary" type="submit">Check</button>
+            </form>
+            <button class="linkbtn fz-lost" id="freezeLost" type="button" hidden>Lost the count? Show the reset rule</button>
+          </div>
+          <div id="freezeFeedback" class="freeze-feedback" hidden></div>
+        </div>
+      </div>
+
+      <!-- ============ LEARN · 5 24H PLAN ============ -->
+      <div class="learn-pane" data-pane="plan" hidden>
+        <div class="panel path-panel" id="path24">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">The 24-hour path</p>
+              <h2>From brand new to confident counter in a day</h2>
+              <p class="muted">Six focused blocks. Do them in order, take short breaks, and never practice tired — sloppy reps build sloppy habits.</p>
+            </div>
+          </div>
+          <div class="path-grid">
+            <div class="path-step">
+              <span class="ps-time">Hour 0–1</span>
+              <b>Learn the three numbers</b>
+              <p>2–6 = +1 · 7–9 = 0 · 10–A = −1. Cancel low + high pairs and count only leftovers. Run Value Sprint 5 times slowly.</p>
+              <div class="ps-actions"><button class="btn small" data-goto="sprint">Value Sprint</button></div>
+            </div>
+            <div class="path-step">
+              <span class="ps-time">Hour 1–3</span>
+              <b>Make values automatic</b>
+              <p>Value Sprint until you score 45+ in 60 seconds. Then Count Drill 10 cards on self-paced, ten rounds in a row.</p>
+              <div class="ps-actions"><button class="btn small" data-goto="sprint">Sprint</button><button class="btn small" data-goto="count" data-preset="beginner">Count Drill</button></div>
+            </div>
+            <div class="path-step">
+              <span class="ps-time">Hour 3–5</span>
+              <b>Keep the count through your move</b>
+              <p>Play the <b>Freeze Drill</b> ten rounds. Say “frozen” before every Hit/Stand. When you can report the count after every move, move on.</p>
+              <div class="ps-actions"><button class="btn small" data-freeze-start="1">Freeze Drill</button></div>
+            </div>
+            <div class="path-step">
+              <span class="ps-time">Hour 5–7</span>
+              <b>Read the tray + divide in one glance</b>
+              <p>Read the discard tray in <b>whole decks</b> (1, 2, 3…) and memorise the shortcut table (halve, thirds, quarters, ×2 ÷10, half then ÷3). Do True Count questions, then read the real tray in Table Play each round.</p>
+              <div class="ps-actions"><button class="btn small" data-goto="truecount">True Count</button><button class="btn small" data-goto="table">Table Play</button></div>
+            </div>
+            <div class="path-step">
+              <span class="ps-time">Hour 7–12</span>
+              <b>Full shoes, no pressure</b>
+              <p>Table Play with 1–2 players on Brisk. Count silently, call your hands, and report count + tray read. Use <b>Lost count? Reset</b> or <b>Reveal answer</b> any time you drift — no shame.</p>
+              <div class="ps-actions"><button class="btn small" data-goto="table">Table Play</button></div>
+            </div>
+            <div class="path-step">
+              <span class="ps-time">Hour 12–24</span>
+              <b>Add speed and stay under the radar</b>
+              <p>Count Drill 20–52 cards at Medium/Fast. Play 5-player Table Play on Realistic, keeping bets $10–$40 to stay cool. Only step up to $50+ when you can hold the count through your own move and the dealer's draw.</p>
+              <div class="ps-actions"><button class="btn small" data-goto="count" data-preset="fast">Count Drill</button><button class="btn small" data-goto="table">Table Play</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>Your 6-step crash course</h3>
+            <p class="muted">Short sessions, in this order.</p>
+            <ol class="plan">
+              <li>
+                <div><b>0:00 · Value Sprint</b><span>60 seconds to make +1 / 0 / −1 automatic.</span></div>
+                <button class="btn small" data-goto="sprint">Go</button>
+              </li>
+              <li>
+                <div><b>0:20 · Count Drill — 10 cards, self-paced</b><span>Cancel plus and minus cards, keep one total.</span></div>
+                <button class="btn small" data-goto="count" data-preset="beginner">Go</button>
+              </li>
+              <li>
+                <div><b>0:50 · Count Drill — 20 cards, medium speed</b><span>Same trick, faster cards.</span></div>
+                <button class="btn small" data-goto="count" data-preset="medium">Go</button>
+              </li>
+              <li>
+                <div><b>1:40 · True Count — 10 questions</b><span>Whole-deck division only: halve, thirds, quarters, ×2 ÷10 — drop the fraction, answers are whole numbers.</span></div>
+                <button class="btn small" data-goto="truecount">Go</button>
+              </li>
+              <li>
+                <div><b>2:30 · Count Drill — 26 cards, fast</b><span>Half a shoe. This is the real thing.</span></div>
+                <button class="btn small" data-goto="count" data-preset="fast">Go</button>
+              </li>
+              <li>
+                <div><b>3:00 · Table Play — a real table</b><span>1–5 players, real hands, read the discard tray, count every round.</span></div>
+                <button class="btn small" data-goto="table">Go</button>
+              </li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h3>Session stats</h3>
+            <div class="minigrid four">
+              <div class="stat"><span>Sprint best</span><b id="lrnSprintBest">0</b></div>
+              <div class="stat"><span>Table count</span><b id="lrnTableAcc">—</b></div>
+              <div class="stat"><span>Count drill</span><b id="lrnCountAcc">—</b></div>
+              <div class="stat"><span>True count</span><b id="lrnTcAcc">—</b></div>
+            </div>
+            <h3>How to practise</h3>
+            <div class="tricks">
+              <div><b>Short and often beats long and tired</b><span>10–15 focused minutes, then a break. Stop when your accuracy drops.</span></div>
+              <div><b>Accuracy first, speed second</b><span>Get the count right slowly, then raise the pace a notch.</span></div>
+              <div><b>Habit beats speed</b><span>Cancel first, then say “plus”, “minus”, or “zero” only for the leftovers. Don't track suits or pairs.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VALUE SPRINT ============ -->
+    <section id="tab-sprint" class="tab">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">60-second drill</p>
+            <h2>Value Sprint</h2>
+            <p class="muted">A card flashes — hit its Hi-Lo value before the clock runs out. Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> work too.</p>
+          </div>
+          <button id="sprintStart" class="btn primary">Start 60s sprint</button>
+        </div>
+        <div class="hud">
+          <div><span>Time</span><b id="spTime">60.0</b></div>
+          <div><span>Score</span><b id="spScore">0</b></div>
+          <div><span>Streak</span><b id="spStreak">0</b></div>
+          <div><span>Accuracy</span><b id="spAcc">—</b></div>
+          <div><span>Best</span><b id="spBest">0</b></div>
+        </div>
+        <div class="timebar"><div id="spBar"></div></div>
+
+        <div class="stage">
+          <div id="sprintIdle" class="stage-state">
+            <div class="card back"><div class="backmark">♠</div></div>
+            <p class="muted">60 seconds · score as many correct as you can</p>
+          </div>
+          <div id="sprintPlay" class="stage-state" hidden>
+            <div id="sprintCard"></div>
+            <div id="sprintFlash" class="flash"></div>
+          </div>
+          <div id="sprintDone" class="stage-state" hidden>
+            <div class="result">
+              <div class="bigscore" id="srScore">0</div>
+              <div class="result-label">correct in 60 seconds</div>
+              <div class="minigrid">
+                <div class="stat"><span>Accuracy</span><b id="srAcc">—</b></div>
+                <div class="stat"><span>Best streak</span><b id="srStreak">0</b></div>
+                <div class="stat"><span>Personal best</span><b id="srBest">0</b></div>
+              </div>
+              <div id="srMsg" class="pill"></div>
+              <button id="sprintAgain" class="btn primary">Go again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="answers off" id="sprintAnswers">
+          <button class="ans plus" data-v="1"><b>+1</b><span>2 – 6</span><kbd>1</kbd></button>
+          <button class="ans zero" data-v="0"><b>0</b><span>7 – 9</span><kbd>2</kbd></button>
+          <button class="ans minus" data-v="-1"><b>−1</b><span>10 – A</span><kbd>3</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COUNT DRILL ============ -->
+    <section id="tab-count" class="tab">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Keep the running count</p>
+            <h2>Count Drill</h2>
+            <p class="muted">Cards appear one after another — or set <b>Cards per hand</b> to 2, 3 or 5 to calculate whole hands at once. Keep the running count in your head, then report it at the end.</p>
+          </div>
+          <button id="countStart" class="btn primary">Start round</button>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl">
+            <span class="ctrl-label">Cards</span>
+            <div class="seg" id="countNCtl">
+              <button data-n="10">10</button>
+              <button data-n="15">15</button>
+              <button data-n="20">20</button>
+              <button data-n="26">26</button>
+              <button data-n="52">52</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Cards per hand</span>
+            <div class="seg" id="countHandCtl" title="How many cards are shown together in each step">
+              <button data-hand="1" class="on">1</button>
+              <button data-hand="2">2</button>
+              <button data-hand="3">3</button>
+              <button data-hand="5">5</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Start count</span>
+            <div class="seg" id="countStartCtl" title="Start the drill already below zero — practise counting while &quot;in the hole&quot;">
+              <button data-start="0" class="on">0</button>
+              <button data-start="-3">−3</button>
+              <button data-start="-6">−6</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span class="ctrl-label">Speed</span>
+            <div class="seg" id="countSpeedCtl">
+              <button data-speed="manual">Self-paced</button>
+              <button data-speed="1300">Slow</button>
+              <button data-speed="900">Medium</button>
+              <button data-speed="650">Fast</button>
+              <button data-speed="450">Blazing</button>
+            </div>
+          </div>
+        </div>
+        <p class="small count-mode-hint" id="countModeHint">One card at a time. Pick 2, 3 or 5 cards per hand to practise full hands.</p>
+
+        <div class="hud">
+          <div><span>Cards</span><b id="ctProgress">0 / 20</b></div>
+          <div><span>Rounds</span><b id="ctRounds">0</b></div>
+          <div><span>Accuracy</span><b id="ctAcc">—</b></div>
+          <div><span>Streak</span><b id="ctStreak">0</b></div>
+        </div>
+        <div class="timebar"><div id="ctBar"></div></div>
+
+        <div class="stage">
+          <div id="countIdle" class="stage-state">
+            <div class="card back"><div class="backmark">♠</div></div>
+            <p class="muted">Tip: count each hand as a group — cancel lows against highs.</p>
+          </div>
+          <div id="countDeal" class="stage-state" hidden>
+            <div id="countCard"></div>
+            <div id="countCountdown" class="countdown" hidden></div>
+            <button id="countNextBtn" class="btn primary" hidden>Next card <kbd>Space</kbd></button>
+          </div>
+          <div id="countAnswer" class="stage-state" hidden>
+            <h3>What's the running count?</h3>
+            <form id="countForm" class="answer-row" autocomplete="off">
+              <input id="countInput" class="num-input" type="text" inputmode="numeric" placeholder="e.g. -3" aria-label="Running count">
+              <button class="btn primary" type="submit">Check</button>
+            </form>
+            <p class="small">Whole number, + or −. Press Enter.</p>
+          </div>
+          <div id="countFeedback" class="stage-state wide" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUE COUNT ============ -->
+    <section id="tab-truecount" class="tab">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Whole-deck division</p>
+            <h2>True Count</h2>
+            <p class="muted">Read the discard tray in <b>whole decks</b> (1–5 left), divide the running count by that whole number, then <b>drop the fraction</b> — true count is always a whole number, just like at the table (for example +9 ÷ 6 = 1.5 → +1).</p>
+          </div>
+          <button id="tcSkip" class="btn ghost" type="button">New question</button>
+        </div>
+        <div class="hud">
+          <div><span>Answered</span><b id="tcRounds">0</b></div>
+          <div><span>Accuracy</span><b id="tcAcc">—</b></div>
+          <div><span>Streak</span><b id="tcStreak">0</b></div>
+        </div>
+
+        <div class="stage wide">
+          <div class="tc-scenario">
+            <div class="tc-stats">
+              <div class="statbox"><span>Shoe</span><b id="tcShoe">6 decks</b></div>
+              <div class="statbox"><span>Discard tray (decks)</span><b id="tcDealt">2</b></div>
+              <div class="statbox"><span>Decks left (whole)</span><b id="tcRemain">4</b></div>
+              <div class="statbox hl"><span>Running count</span><b id="tcRc">+9</b></div>
+            </div>
+            <div class="tray" id="tcTray" aria-label="Discard tray, one block per deck"></div>
+            <p class="small tray-note">One block = one full deck · blue blocks are in the discard tray, empty blocks are still in the shoe.</p>
+          </div>
+          <div id="tcAsk">
+            <form id="tcForm" class="answer-row" autocomplete="off">
+              <label class="ctrl-label" for="tcInput">True count</label>
+              <input id="tcInput" class="num-input" type="text" inputmode="numeric" placeholder="e.g. 2" aria-label="True count (whole number)">
+              <button class="btn primary" type="submit">Check</button>
+            </form>
+            <p class="small">Decks left are whole (1–5). Divide, then drop the fraction — the true count is always a whole number (no decimals; + or − is fine). Example: +9 ÷ 6 = 1.5 → +1. Press Enter.</p>
+            <p class="tc-now" id="tcAskHint"></p>
+            <div class="tc-help" aria-label="Fast division shortcuts">
+              <b>Whole-deck shortcuts</b>
+              <span>1 deck → RC stays</span>
+              <span>2 → halve</span>
+              <span>3 → thirds</span>
+              <span>4 → quarters</span>
+              <span>5 → ×2, then ÷10</span>
+              <span>6 → halve, then ÷3</span>
+              <span>Drop the fraction → whole number</span>
+              <span class="tc-help-ex">Example: RC +9, 3 decks left → 9 ÷ 3 = +3 · RC +9, 6 left → 1.5 → +1</span>
+            </div>
+          </div>
+          <div id="tcFeedback" hidden></div>
+        </div>
+      </div>
+    </section>
+    <!-- ============ BACCARAT LAB ============ -->
+    <section id="tab-baccarat" class="tab">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Baccarat · house edge &amp; shoe math</p>
+            <h2>Baccarat: commission, odds &amp; the counting reality check</h2>
+            <p class="muted">Punto banco with an 8-deck shoe. Change the Banker commission and Tie payout to see exactly how the house edge moves — then simulate real shoes to see variance versus edge.</p>
+          </div>
+          <div class="lab-badge">8 decks · standard draw rules</div>
+        </div>
+        <div class="hud lab-hud">
+          <div><span>Player wins</span><b id="bacPWin">44.62%</b></div>
+          <div><span>Banker wins</span><b id="bacBWin">45.86%</b></div>
+          <div><span>Tie</span><b id="bacTie">9.52%</b></div>
+          <div><span>Banker edge</span><b id="bacBEdge">1.06%</b></div>
+          <div><span>Player edge</span><b id="bacPEdge">1.24%</b></div>
+          <div><span>Tie edge</span><b id="bacTEdge">14.36%</b></div>
+        </div>
+      </div>
+
+      <div class="grid2 lab-grid">
+        <div class="panel">
+          <h3>Odds &amp; edge calculator</h3>
+          <p class="small">Standard 8-deck outcome frequencies: <b>Player 44.6247%</b> · <b>Banker 45.8597%</b> · <b>Tie 9.5156%</b>. Ties push Player and Banker bets; a winning Banker bet pays 1:1 minus commission.</p>
+          <div class="controls lab-controls">
+            <div class="ctrl">
+              <span class="ctrl-label">Banker commission</span>
+              <div class="seg" id="bacCommCtl">
+                <button type="button" data-comm="0">0%</button>
+                <button type="button" data-comm="4">4%</button>
+                <button type="button" data-comm="5" class="on">5%</button>
+                <button type="button" data-comm="6">6%</button>
+                <button type="button" data-comm="10">10%</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <span class="ctrl-label">Tie payout</span>
+              <div class="seg" id="bacTieCtl">
+                <button type="button" data-tie="7">7:1</button>
+                <button type="button" data-tie="8" class="on">8:1</button>
+                <button type="button" data-tie="9">9:1</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <span class="ctrl-label">Wager</span>
+              <div class="seg" id="bacBetCtl">
+                <button type="button" data-bet="10" class="on">$10</button>
+                <button type="button" data-bet="25">$25</button>
+                <button type="button" data-bet="50">$50</button>
+                <button type="button" data-bet="100">$100</button>
+              </div>
+            </div>
+          </div>
+          <div class="outcome-bar" aria-hidden="true">
+            <div class="ob-player" id="bacBarP"></div>
+            <div class="ob-banker" id="bacBarB"></div>
+            <div class="ob-tie" id="bacBarT"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot player"></i>Player</span>
+            <span><i class="dot banker"></i>Banker</span>
+            <span><i class="dot tie"></i>Tie</span>
+          </div>
+          <div class="bet-cards" id="bacBetCards"></div>
+          <div class="callout-box" id="bacCommissionNote"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Shoe simulator</h3>
+          <p class="small">Plays real 8-deck shoes with standard third-card rules, settles your chosen bet, and tracks net, drawdown and streaks. Compare the realized result with the theoretical edge.</p>
+          <div class="controls lab-controls">
+            <div class="ctrl">
+              <span class="ctrl-label">Bet on</span>
+              <div class="seg" id="bacSimBetCtl">
+                <button type="button" data-sim-bet="player">Player</button>
+                <button type="button" data-sim-bet="banker" class="on">Banker</button>
+                <button type="button" data-sim-bet="tie">Tie</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <span class="ctrl-label">Hands</span>
+              <div class="seg" id="bacSimHandsCtl">
+                <button type="button" data-hands="1000" class="on">1,000</button>
+                <button type="button" data-hands="10000">10,000</button>
+                <button type="button" data-hands="50000">50,000</button>
+              </div>
+            </div>
+            <div class="ctrl"><span class="ctrl-label">Wager per hand</span><b class="lab-readout" id="bacSimStake">$10</b></div>
+          </div>
+          <div class="sim-actions">
+            <button class="btn primary" id="bacSimRun" type="button">Run shoe simulation</button>
+            <span class="small" id="bacSimStatus">Ready.</span>
+          </div>
+          <div class="sim-results" id="bacSimResults"></div>
+          <div class="callout-box"><b>Counting reality check.</b> Baccarat is a fixed-draw game: the house edge is built into the 5% Banker commission and the Tie payout. Removing cards changes the probabilities only by tiny fractions of a percent — far less than the 1.06% Banker or 1.24% Player edge — and no count changes the fixed third-card rules. The famous “baccarat advantage” stories are illegal edge-sorting or dealer-error exploits, not counting. Treat baccarat as entertainment math, not a beatable count game.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CRAPS LAB ============ -->
+    <section id="tab-craps" class="tab">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Crapless bubble craps · dice math lab</p>
+            <h2>Crapless Craps: every roll is independent — the edge is in the payouts</h2>
+            <p class="muted">Crapless craps turns 2, 3, 11 and 12 into point numbers. Dice have no memory, so there is nothing to count; see exactly how the payout table builds the house edge and test the bets in a roll simulator.</p>
+          </div>
+          <div class="lab-badge">2d6 · independent rolls</div>
+        </div>
+        <div class="hud lab-hud">
+          <div><span>Crapless pass edge</span><b id="crapPassEdge">5.38%</b></div>
+          <div><span>Standard pass edge</span><b id="crapStdEdge">1.41%</b></div>
+          <div><span>Pass win chance</span><b id="crapPassWin">47.31%</b></div>
+          <div><span>Best place bet</span><b>6 / 8 · 1.52%</b></div>
+          <div><span>Worst place bet</span><b>2 / 12 · 7.14%</b></div>
+        </div>
+      </div>
+
+      <div class="grid2 lab-grid">
+        <div class="panel">
+          <h3>Dice distribution &amp; bet edge analyzer</h3>
+          <div class="dice-grid" id="crapDice" aria-label="Two-dice sum probabilities"></div>
+          <p class="small">Two fair dice: 36 equally likely outcomes. The chance a number rolls before 7 is <b>ways(number) ÷ (ways(number) + 6)</b>; the fair payout is <b>6 : ways</b>. Casinos pay less.</p>
+          <div class="controls lab-controls">
+            <div class="ctrl">
+              <span class="ctrl-label">Bet</span>
+              <div class="seg" id="crapBetCtl">
+                <button type="button" data-cbet="pass" class="on">Crapless pass line</button>
+                <button type="button" data-cbet="stdpass">Standard pass line</button>
+                <button type="button" data-cbet="2">Place 2 / 12</button>
+                <button type="button" data-cbet="3">Place 3 / 11</button>
+                <button type="button" data-cbet="4">Place 4 / 10</button>
+                <button type="button" data-cbet="5">Place 5 / 9</button>
+                <button type="button" data-cbet="6">Place 6 / 8</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <span class="ctrl-label">Wager</span>
+              <div class="seg" id="crapStakeCtl">
+                <button type="button" data-cstake="10" class="on">$10</button>
+                <button type="button" data-cstake="25">$25</button>
+                <button type="button" data-cstake="50">$50</button>
+                <button type="button" data-cstake="100">$100</button>
+              </div>
+            </div>
+          </div>
+          <div class="bet-cards" id="crapBetCards"></div>
+          <div class="callout-box" id="crapNote"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Roll simulator</h3>
+          <p class="small">Simulates independent dice rolls to resolve your chosen bet repeatedly. For place bets a cycle ends when the number or 7 rolls; for pass-line bets a cycle is one shooter (come-out + point). Other rolls are ignored.</p>
+          <div class="controls lab-controls">
+            <div class="ctrl">
+              <span class="ctrl-label">Simulate bet</span>
+              <div class="seg" id="crapSimBetCtl">
+                <button type="button" data-csim="pass" class="on">Crapless pass</button>
+                <button type="button" data-csim="stdpass">Standard pass</button>
+                <button type="button" data-csim="2">Place 2 / 12</button>
+                <button type="button" data-csim="3">Place 3 / 11</button>
+                <button type="button" data-csim="4">Place 4 / 10</button>
+                <button type="button" data-csim="5">Place 5 / 9</button>
+                <button type="button" data-csim="6">Place 6 / 8</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <span class="ctrl-label">Cycles</span>
+              <div class="seg" id="crapCyclesCtl">
+                <button type="button" data-cycles="200" class="on">200</button>
+                <button type="button" data-cycles="1000">1,000</button>
+                <button type="button" data-cycles="5000">5,000</button>
+              </div>
+            </div>
+            <div class="ctrl"><span class="ctrl-label">Wager</span><b class="lab-readout" id="crapSimStake">$10</b></div>
+          </div>
+          <div class="sim-actions">
+            <button class="btn primary" id="crapSimRun" type="button">Roll the dice</button>
+            <span class="small" id="crapSimStatus">Ready.</span>
+          </div>
+          <div class="sim-results" id="crapSimResults"></div>
+          <div class="callout-box"><b>Bubble craps &amp; “cheating” reality check.</b> Bubble craps is an RNG (or a sealed dice bubble): every roll is independent with P(7) = 1/6 on every roll. There is no card counting, no “hot number” memory, and dice-setting or rhythm does not change the math. The only lever is the payout table: avoid the crapless pass line (5.38% vs 1.41% standard), avoid the 2/12 place bets (7.14%), and if you play, 6/8 places (1.52%) are the least costly — while any fair odds bet behind a line bet carries 0% edge. Tampering with a machine is fraud, not math.</div>
+        </div>
+      </div>
+
+      <div class="panel lab-compare">
+        <h3>House-edge cheat sheet — lower is better</h3>
+        <p class="small">Long-run expected loss per dollar wagered. Edge is not the whole story: variance, bet limits and how much bankroll you need matter too. Blackjack is the only game on this page where legal counting can flip the edge in your favour.</p>
+        <table class="ramp edge-table">
+          <thead><tr><th>Game / bet</th><th>House edge</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Blackjack — basic strategy</td><td>≈ 0.5%*</td><td>Depends on rules (3:2 blackjack, dealer stands soft 17, double after split, etc.). Counting + a bet spread can turn this positive.</td></tr>
+            <tr><td>Craps — odds bet (behind a line bet)</td><td>0.00%</td><td>Paid at true odds; fair, but max odds are limited and you must make a line bet first.</td></tr>
+            <tr><td>Baccarat — Banker (5% commission)</td><td>1.06%</td><td>Lowest edge in baccarat; ties push. Commission is what flips Banker from a player edge to a house edge.</td></tr>
+            <tr><td>Baccarat — Player</td><td>1.24%</td><td>No commission, but Banker wins slightly more often.</td></tr>
+            <tr><td>Craps — standard pass line</td><td>1.41%</td><td>Come-out 7/11 wins, 2/3/12 loses; points 4-10.</td></tr>
+            <tr><td>Craps — crapless place 6 / 8</td><td>1.52%</td><td>Best crapless place bet: pays 7:6 vs true 6:5.</td></tr>
+            <tr><td>Craps — crapless place 5 / 9</td><td>4.00%</td><td>Pays 7:5 vs true 3:2.</td></tr>
+            <tr><td>Craps — crapless pass line</td><td>5.38%</td><td>2, 3, 11 and 12 become points; nearly 4 points worse than standard craps.</td></tr>
+            <tr><td>Craps — crapless place 3 / 11</td><td>6.25%</td><td>Pays 11:4 vs true 3:1.</td></tr>
+            <tr><td>Craps — crapless place 4 / 10</td><td>6.67%</td><td>Pays 9:5 vs true 2:1.</td></tr>
+            <tr><td>Craps — crapless place 2 / 12</td><td>7.14%</td><td>Pays 11:2 vs true 6:1 — the worst crapless bet.</td></tr>
+            <tr><td>Baccarat — Tie (8:1)</td><td>14.36%</td><td>Huge payout, huge edge. 9:1 reduces it to ~4.8% where offered; 7:1 is worse.</td></tr>
+          </tbody>
+        </table>
+        <p class="small">*Illustrative common Las Vegas strip rule set. Always check the table rules — rule variations and side bets move the edge.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>CountLab is a gambling-math practice tool. Counting and edge math give a long-run expectation, never a guaranteed win.</span>
+    <button id="resetStats" class="linkbtn" type="button">Reset stats</button>
+  </footer>
+</div>
+        <!-- End-of-round popup: lock in the count + tray read, then see the result, without scrolling -->
+        <div class="round-modal" id="roundModal" hidden>
+        <div class="round-modal-card" id="roundModalCard" role="dialog" aria-modal="true" aria-label="End of round">
+        <div id="tableCheckpoint" class="checkpoint" data-count-only hidden>
+          <div class="cp-reset cp-join" id="cpJoinNote" hidden></div>
+          <div class="cp-reset" id="cpResetNote" hidden></div>
+          <div class="cp-head">
+            <p class="eyebrow">End of round · report the shoe</p>
+            <h3>What's the count — and how deep is the tray?</h3>
+            <p class="small">No deck counter on the felt. Eyeball the discard tray to the nearest <b>full deck</b> (3, 4, 5…), then divide: <b>TC = RC ÷ whole decks left</b>.</p>
+          </div>
+          <form id="tableForm" class="cp-form" autocomplete="off">
+            <div class="cp-field count-field">
+              <label for="tableInput" id="tableCountLabel">Running count</label>
+              <input id="tableInput" class="num-input" type="text" inputmode="numeric" placeholder="e.g. -3" aria-label="Running count">
+              <span class="cp-hint">Whole number, + or −</span>
+            </div>
+            <div class="cp-field est-field">
+              <label for="tableEstRange">Decks remaining <span>nearest whole deck</span></label>
+              <div class="est-controls">
+                <button class="est-step" id="estMinus" type="button" aria-label="Decrease estimate by one deck">−</button>
+                <div class="est-readout"><output id="tableEstimate" for="tableEstRange">3</output><span>decks left</span></div>
+                <button class="est-step" id="estPlus" type="button" aria-label="Increase estimate by one deck">+</button>
+              </div>
+              <input id="tableEstRange" class="est-range" type="range" min="1" max="6" step="1" value="3" aria-label="Estimated whole decks remaining">
+              <span class="cp-hint">Whole decks only (1, 2, 3…) · read the stack in the discard tray</span>
+            </div>
+            <div class="cp-submit">
+              <button id="tableSkip" class="btn ghost" type="button">Reveal answer</button>
+              <button class="btn primary" type="submit">Check <kbd>Enter</kbd></button>
+            </div>
+          </form>
+          <div class="est-assist">
+            <button class="btn ghost small" id="estHintBtn" type="button" aria-expanded="false">Coach my tray read</button>
+            <span class="small">Walk through the tray step by step in whole decks — your count and the TC math stay yours.</span>
+          </div>
+          <div id="estHint" class="est-hint" hidden></div>
+        </div>
+
+        <div id="tableFeedback" hidden></div>
+        <div id="tableRoundLog" class="round-log" data-count-only hidden></div>
+        </div>
+        </div>
+
+<!-- Multiplayer lobby + end-of-round popups -->
+<div class="round-modal mp-modal" id="mpLobbyModal" hidden>
+  <div class="round-modal-card mp-card" role="dialog" aria-modal="true" aria-label="Play with friends">
+    <div id="mpLobbyBody"></div>
+  </div>
+</div>
+<div class="round-modal mp-modal" id="mpRoundModal" hidden>
+  <div class="round-modal-card mp-card" role="dialog" aria-modal="true" aria-label="End of round">
+    <div id="mpRoundBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="table.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="multiplayer.js"></script>
+<script src="games.js"></script>
+</body>
+</html>
