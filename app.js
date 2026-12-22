@@ -152,7 +152,11 @@ function showTab(name) {
   if (activeTab === 'learn') freezeAbort();
   activeTab = name;
   const section = name === 'basic' ? 'table' : name;
-  $$('#tabs > button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$('#tabs > button[data-tab]').forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   const trainBtn = document.getElementById('navTrain');
   if (trainBtn) {
     const isTrain = Object.prototype.hasOwnProperty.call(TRAIN_TABS, name);

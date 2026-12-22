@@ -20,7 +20,7 @@
 .tcp-card.tcp-empty{background:rgba(3,26,16,.34);border:1.5px dashed rgba(255,225,150,.26);box-shadow:none}
 .tcp-card.is-won{box-shadow:0 0 0 2px #ffe28a,0 0 20px rgba(255,210,90,.62),0 8px 14px -6px rgba(0,0,0,.7)}
 .tcp-card.is-lost{opacity:.7;filter:saturate(.65)}
-.tcp-corner{position:absolute;left:6px;top:5px;font-family:Georgia,"Times New Roman",serif;font-weight:800;font-size:18px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tcp-corner{position:absolute;left:6px;top:5px;font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
 .tcp-corner small{font-size:13px;line-height:1}
 .tcp-pip{position:absolute;right:7px;bottom:5px;font-size:36px;line-height:1;opacity:.92}
 .tcp-handname{font-size:13px;font-weight:750;color:#ffe9b3;text-align:right;line-height:1.4}
@@ -60,7 +60,7 @@
   .tcp-corner{font-size:16px}.tcp-corner small{font-size:11.5px}
   .tcp-pip{font-size:31px}
 }
-@media (max-width:640px){
+@media (max-width:600px){
   .tcp-machine{padding:12px 10px 12px}
   .tcp-felt{padding:11px 8px 12px;border-radius:16px}
   .tcp-row{grid-template-columns:1fr;gap:5px;padding:2px 0}

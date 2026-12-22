@@ -1,0 +1,203 @@
+/* ============================================================
+   CountLab UI consistency layer (loaded last)
+   Applies the shared token system to every page/game:
+   - one focus treatment, reduced-motion support, skip link
+   - one input/select/textarea style + error/disabled states
+   - consistent message/empty/badge/panel/modal language
+   - consistent motion timing and canonical responsive breakpoints
+   ============================================================ */
+
+/* ---------- global accessibility ---------- */
+:where(button,summary,a,[tabindex],input,select,textarea):focus-visible{
+  outline:2px solid var(--focus);
+  outline-offset:2px;
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--focus) !important;
+  outline-offset:2px;
+  border-color:var(--gold) !important;
+  box-shadow:var(--ring) !important;
+}
+.btn:focus-visible,
+.linkbtn:focus-visible,
+.tabs button:focus-visible,
+.seg button:focus-visible,
+.learn-nav button:focus-visible,
+.lab-tabs button:focus-visible,
+.train-menu button:focus-visible,
+.gm-chip:focus-visible,
+.bcb-chip:focus-visible,
+.bcb-hop-chipbtn:focus-visible{
+  outline:2px solid var(--focus);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ---------- typography + surfaces ---------- */
+h1,h2,h3,.panel-head h2,.game-top h2,.dev-head h3{color:var(--text-strong)}
+.game-top h2{font-size:var(--fs-xl);font-family:var(--font-display)}
+.game-top .eyebrow{margin-bottom:6px}
+.panel,.lb-room,.lb-bygame,.round-modal-card{border-radius:var(--radius-xl)}
+.round-modal-card{box-shadow:var(--shadow-pop)}
+.eyebrow{font-size:var(--fs-xs);letter-spacing:.2em}
+.small{font-size:var(--fs-sm)}
+
+/* ---------- buttons + controls ---------- */
+.btn,
+.linkbtn,
+.gm-chip,
+.bcb-chip,
+.bcb-hop-chipbtn,
+.bcb-hop-opt,
+.bcb-mini,
+.bcb-bar,
+.bcb-num,
+.bacc-spot,
+.rou-num,
+.rou-outbtn,
+.tcp-spot,
+.tcp-card,
+.vp-card,
+.slot-chip,
+.slot-btn{
+  transition:var(--transition-fast);
+}
+.btn{font-weight:var(--fw-semi)}
+.btn:disabled,.linkbtn:disabled{opacity:.42;cursor:not-allowed}
+.btn[aria-busy="true"],.btn.is-loading{cursor:progress;opacity:.72}
+.btn[aria-busy="true"]::before,.btn.is-loading::before{
+  content:"";width:12px;height:12px;border-radius:50%;
+  border:2px solid currentColor;border-right-color:transparent;
+  animation:uiSpin .7s linear infinite;
+}
+@keyframes uiSpin{to{transform:rotate(360deg)}}
+
+/* ---------- one input / select language ---------- */
+.floor-name-row input,
+.lb-field input,
+.lb-code-input,
+.lab-select,
+.dev-form input{
+  background:var(--inset);
+  border:1px solid var(--line2);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  font-family:var(--font-ui);
+  font-size:13px;
+  transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease);
+}
+.floor-name-row input,.lb-field input,.dev-form input{padding:8px var(--space-3);font-weight:var(--fw-semi)}
+.lb-code-input{padding:8px var(--space-3);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase}
+.lab-select{padding:9px var(--space-3);font-weight:var(--fw-semi);min-height:var(--control-h-md)}
+.floor-name-row input:hover,.lb-field input:hover,.lb-code-input:hover,.lab-select:hover,.dev-form input:hover{border-color:var(--line3)}
+input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"],
+.num-input.bad,.lab-select.bad,.dev-form input.bad{
+  border-color:var(--red) !important;
+  box-shadow:0 0 0 3px rgba(230,109,109,.18) !important;
+}
+.ctrl-label,.floor-name-row label,.lb-field span,.dev-form label{
+  font-family:var(--font-ui);font-size:var(--fs-2xs);font-weight:var(--fw-bold);
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.25;
+}
+.dev-form label{gap:5px}
+.dev-form input{width:100%}
+
+/* ---------- navigation / tabs / mode pills ---------- */
+.tabs button,.learn-nav button,.lab-tabs button,.seg button,.train-menu button{
+  transition:var(--transition-fast);
+}
+.tabs button:disabled,.learn-nav button:disabled,.lab-tabs button:disabled,.seg button:disabled{opacity:.4;cursor:not-allowed}
+.train-menu{border-radius:var(--radius-md);box-shadow:var(--shadow-pop);z-index:var(--z-menu)}
+.train-menu button{border-radius:var(--radius-xs)}
+
+/* ---------- cards / badges / modals / drawers ---------- */
+.dev-card{border-left-color:rgba(217,178,98,.36);box-shadow:-24px 0 60px -18px rgba(0,0,0,.9)}
+.dev-close,.mp-close{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);
+  background:var(--surface-1);color:var(--text2);cursor:pointer;
+  transition:var(--transition-fast);
+}
+.dev-close:hover,.mp-close:hover{background:var(--surface-2);color:#fff;border-color:var(--line3)}
+.lb-room-status,.game-pill,.lb-who em{
+  border-radius:var(--radius-pill);line-height:1.25;font-weight:var(--fw-bold);
+}
+.lb-who em{text-transform:uppercase}
+.game-card,.lb-row,.fs-tile,.hud > div,.gm-meter,.dev-friend,.cs-block,.cs-row{
+  border-radius:var(--radius-md);
+}
+
+/* ---------- alerts + status messages ---------- */
+.gm-msg,.lab-msg,.mp-msg,.bcb-message,.lb-msg{
+  border-radius:var(--radius-sm);
+  font-family:var(--font-ui);
+  line-height:var(--lh-normal);
+  transition:var(--transition-fast);
+}
+.gm-msg.win,.lab-msg.win,.bcb-message.win,.mp-msg.ok{
+  border-color:rgba(255,220,130,.5);color:#fff0bd;
+}
+.gm-msg.lose,.lab-msg.lose,.mp-msg.bad,.bcb-message.lose,.lb-msg.lose{
+  border-color:rgba(230,109,109,.42);color:var(--red-hi);
+}
+.gm-msg.info,.lab-msg.info,.bcb-message.info,.lb-msg.info{
+  border-color:rgba(126,195,255,.32);color:var(--info-ink);
+}
+.lab-status{font-size:var(--fs-sm);color:var(--muted);line-height:var(--lh-normal)}
+
+/* ---------- empty states ---------- */
+.lb-empty,.bacc-bead-empty,.rou-hist-empty,.dev-empty{
+  color:var(--muted);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:var(--lh-normal);
+}
+
+/* ---------- data tables ---------- */
+.ramp{font-size:14px}
+.ramp th{font-size:var(--fs-xs);letter-spacing:.13em;color:var(--muted)}
+.ramp td{line-height:var(--lh-snug);border-bottom-color:var(--line)}
+.strat-table td{border-radius:var(--radius-xs)}
+
+/* ---------- canonical responsive reflow ---------- */
+@media (max-width:1100px){
+  .panel{padding:var(--space-5)}
+  .floor-bar{grid-template-columns:1fr}
+  .round-modal-card{max-width:calc(100vw - 24px)}
+}
+@media (max-width:900px){
+  .app{padding:16px var(--space-4) var(--space-7)}
+  .panel-head{gap:var(--space-3) var(--space-4)}
+  .grid2{gap:var(--space-4)}
+  .game-top{gap:var(--space-2) var(--space-3)}
+}
+@media (max-width:760px){
+  .app{padding:14px var(--space-3) var(--space-7)}
+  .panel{padding:var(--space-4)}
+  header{border-radius:var(--radius-lg)}
+  .btn{padding:10px 16px}
+  .btn.small{padding:8px 12px}
+  .tabs > button{padding:9px 13px}
+  .panel-head > div:first-child{min-width:0}
+  .dev-card{width:100%}
+}
+@media (max-width:600px){
+  .panel{padding:var(--space-4) var(--space-3)}
+  .game-top h2{font-size:24px}
+  .btn.primary,.btn.ghost{width:auto}
+  .floor-name-row input{width:140px}
+  .lb-room-btns{flex-wrap:wrap}
+  .round-modal-card{border-radius:var(--radius-lg)}
+}
+@media (max-width:480px){
+  .app{padding:12px 10px var(--space-6)}
+  .btn{padding:9px 13px;font-size:13px}
+  .btn.small{font-size:12px}
+  .dev-btn-row .btn{flex:1 1 auto}
+  footer{gap:10px}
+  .foot-links{width:100%;justify-content:space-between}
+}

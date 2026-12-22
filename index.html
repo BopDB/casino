@@ -16,8 +16,10 @@
 <link rel="stylesheet" href="slots.css">
 <link rel="stylesheet" href="room-scene.css">
 <link rel="stylesheet" href="devtools.css">
+<link rel="stylesheet" href="ui-consistency.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="app">
   <header>
     <div class="hdr-top">
@@ -41,7 +43,7 @@
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Casino sections">
-      <button data-tab="casino" class="active">Floor</button>
+      <button data-tab="casino" class="active" aria-current="page">Floor</button>
       <button data-tab="table">Blackjack</button>
       <button data-tab="baccarat">Baccarat</button>
       <button data-tab="craps">Craps</button>
@@ -61,7 +63,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <!-- ============ CASINO FLOOR ============ -->
     <section id="tab-casino" class="tab active">
       <div class="panel floor-bar">
@@ -123,7 +125,7 @@
             </div>
             <p class="small">The main board is already live for every player. Prefer a private board just for friends? Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit sync there too.</p>
             <div id="floorRoomSolo" class="lb-room-controls">
-              <label class="lb-field"><span>Your name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
+              <label class="lb-field"><span>Player name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
               <div class="lb-room-btns">
                 <button type="button" class="btn primary" id="floorRoomCreate">Create room</button>
                 <span class="lb-or">or</span>
@@ -1382,7 +1384,7 @@
               <div class="bacc-deck-actions">
                 <button type="button" class="btn ghost small" id="baccClear">Clear bets</button>
                 <button type="button" class="btn ghost small" id="baccRebet">Rebet</button>
-                <button type="button" class="btn ghost small" id="baccCashin" hidden>Cash in $500</button>
+                <button type="button" class="btn ghost small" id="baccCashin" hidden>Reload +$500</button>
                 <button type="button" class="btn primary bacc-deal" id="baccDeal"><span class="bacc-deal-dot" aria-hidden="true"></span>DEAL</button>
                 <button type="button" class="btn ghost small" id="baccSound">Sound: On</button>
               </div>
@@ -1586,7 +1588,7 @@
               </div>
               <div class="bcb-deck-actions">
                 <button type="button" class="btn ghost small" id="bcClear">Clear bets</button>
-                <button type="button" class="btn ghost small" id="bcReload" hidden>Cash in $500</button>
+                <button type="button" class="btn ghost small" id="bcReload" hidden>Reload +$500</button>
                 <button type="button" class="btn primary bcb-roll" id="bcRoll"><span class="bcb-roll-dot" aria-hidden="true"></span>ROLL</button>
                 <button type="button" class="btn ghost small" id="bcSound">Sound: On</button>
               </div>
@@ -1855,7 +1857,7 @@
               <button type="button" class="gm-chip c100" data-tcp-chip="100" aria-pressed="false">$100</button>
             </div>
             <div class="gm-actions">
-              <button type="button" class="btn ghost small" id="tcpClear">Clear</button>
+              <button type="button" class="btn ghost small" id="tcpClear">Clear bets</button>
               <button type="button" class="btn ghost small" id="tcpRebet">Rebet</button>
               <button type="button" class="btn ghost small" id="tcpReload" hidden>Reload +$500</button>
               <button type="button" class="btn ghost small" id="tcpSound">Sound: On</button>
@@ -2017,7 +2019,7 @@
     <section class="dev-section">
       <h4>Test friends</h4>
       <form id="devFriendForm" class="dev-form" autocomplete="off">
-        <label>Name<input id="devFriendName" type="text" maxlength="14" placeholder="Test Friend"></label>
+        <label>Player name<input id="devFriendName" type="text" maxlength="14" placeholder="Test Friend"></label>
         <label>Edge %<input id="devFriendEdge" type="number" step="0.01" value="-1.50"></label>
         <label>Wagered $<input id="devFriendHandle" type="number" step="1" min="0" value="150"></label>
         <label>Net $<input id="devFriendNet" type="number" step="1" value="-12"></label>

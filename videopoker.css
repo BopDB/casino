@@ -25,7 +25,7 @@
 .vp-card.is-hint.is-held{outline:2.5px dashed #7fe3ff;outline-offset:3px}
 .vp-card.is-new{animation:vpDealIn .28s ease-out both}
 @keyframes vpDealIn{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
-.vp-corner{position:absolute;left:7px;top:6px;font-family:Georgia,"Times New Roman",serif;font-weight:800;font-size:21px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.vp-corner{position:absolute;left:7px;top:6px;font-family:var(--font-display);font-weight:800;font-size:21px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
 .vp-corner small{font-size:15px;line-height:1}
 .vp-pip{position:absolute;right:9px;bottom:6px;font-size:46px;line-height:1;opacity:.92}
 .vp-hold-tag{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.12em;padding:3px 9px;border-radius:99px;background:linear-gradient(180deg,#f7d88e,#d7a840);color:#2a1a04;box-shadow:0 2px 5px rgba(0,0,0,.45);z-index:3;white-space:nowrap}
@@ -40,13 +40,13 @@
 #vpHint.on{background:rgba(80,180,230,.16);border-color:rgba(120,220,255,.55);color:#dff6ff}
 #vpDeal{min-width:136px}
 
-@media (max-width:860px){
+@media (max-width:900px){
   .vp-pay-row{grid-template-columns:repeat(5,minmax(0,1fr))}
   .vp-card{width:80px;height:114px}
   .vp-corner{font-size:18px}.vp-corner small{font-size:13px}
   .vp-pip{font-size:38px}
 }
-@media (max-width:620px){
+@media (max-width:600px){
   .vp-machine{padding:12px 10px 12px}
   .vp-pay-cell{padding:4px 2px}
   .vp-pay-cell span{font-size:7.5px}
@@ -62,7 +62,7 @@
   .vp-empty-mark{font-size:24px}
 }
 
-@media (max-width:620px){
+@media (max-width:600px){
   .vp-card.is-held{transform:translateY(-5px)}
   .vp-pay-cell span{font-size:7px;letter-spacing:.02em}
 }
