@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="videopoker.css">
 <link rel="stylesheet" href="threecard.css">
 <link rel="stylesheet" href="slots.css">
+<link rel="stylesheet" href="room-scene.css">
+<link rel="stylesheet" href="devtools.css">
 </head>
 <body>
 <div class="app">
@@ -87,7 +89,7 @@
             <div>
               <p class="eyebrow">Advantage race</p>
               <h2>Leaderboard</h2>
-              <p class="muted">Ranked by <b>Advantage Rating</b> &mdash; the theoretical player edge across every bet you make (expected value &divide; total wagered). Positive means your bets beat the house. Minimum $100 wagered to rank; net profit breaks ties.</p>
+              <p class="muted">Ranked by <b>Advantage Rating</b> &mdash; the theoretical player edge across every bet you make (expected value &divide; total wagered). Positive means your bets beat the house. Minimum $100 wagered to rank; net profit breaks ties. This is the <b>live board</b>: every player who opens the site syncs here automatically.</p>
             </div>
             <button type="button" class="linkbtn" id="leaderReset">Reset career</button>
           </div>
@@ -116,10 +118,10 @@
         <aside class="lb-side">
           <div class="panel lb-room" id="floorRoomPanel">
             <div class="lb-room-head">
-              <h3>Friends room</h3>
-              <span id="floorRoomStatus" class="lb-room-status">Solo board</span>
+              <h3>Private friends room</h3>
+              <span id="floorRoomStatus" class="lb-room-status">Live board</span>
             </div>
-            <p class="small">Each friend plays their own games on their own device. Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit update live on the same board.</p>
+            <p class="small">The main board is already live for every player. Prefer a private board just for friends? Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit sync there too.</p>
             <div id="floorRoomSolo" class="lb-room-controls">
               <label class="lb-field"><span>Your name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
               <div class="lb-room-btns">
@@ -1936,7 +1938,10 @@
 
   <footer>
     <span>CountLab is a gambling-math practice tool. Counting and edge math give a long-run expectation, never a guaranteed win.</span>
-    <button id="resetStats" class="linkbtn" type="button">Reset stats</button>
+    <span class="foot-links">
+      <button id="openDevMenu" class="linkbtn" type="button">UI Dev</button>
+      <button id="resetStats" class="linkbtn" type="button">Reset all stats</button>
+    </span>
   </footer>
 </div>
         <!-- End-of-round popup: lock in the count + tray read, then see the result, without scrolling -->
@@ -1996,6 +2001,60 @@
 </div>
 
 
+<!-- UI Dev / test menu (footer link) -->
+<div class="dev-drawer" id="devDrawer" hidden>
+  <div class="dev-backdrop" data-dev-close></div>
+  <aside class="dev-card" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+    <div class="dev-head">
+      <div>
+        <p class="eyebrow">Developer tools</p>
+        <h3 id="devTitle">UI test menu</h3>
+      </div>
+      <button type="button" class="dev-close" data-dev-close aria-label="Close UI dev menu">×</button>
+    </div>
+    <p class="dev-help">Local testing tools. Test friends appear only on this device's leaderboard and can be removed at any time. Live board sync talks to the global board.</p>
+
+    <section class="dev-section">
+      <h4>Test friends</h4>
+      <form id="devFriendForm" class="dev-form" autocomplete="off">
+        <label>Name<input id="devFriendName" type="text" maxlength="14" placeholder="Test Friend"></label>
+        <label>Edge %<input id="devFriendEdge" type="number" step="0.01" value="-1.50"></label>
+        <label>Wagered $<input id="devFriendHandle" type="number" step="1" min="0" value="150"></label>
+        <label>Net $<input id="devFriendNet" type="number" step="1" value="-12"></label>
+        <button type="submit" class="btn small primary">Add test friend</button>
+        <button type="button" class="btn small ghost" id="devAddSamples">Add 4 sample friends</button>
+      </form>
+      <div id="devFriendList" class="dev-friend-list"></div>
+      <button type="button" class="linkbtn small" id="devClearFriends">Clear all test friends</button>
+    </section>
+
+    <section class="dev-section">
+      <h4>State</h4>
+      <div class="dev-btn-row">
+        <button id="devResetAll" class="btn small ghost" type="button">Reset all stats</button>
+        <button id="devResetCareer" class="btn small ghost" type="button">Reset career</button>
+        <button id="devAddVault" class="btn small ghost" type="button">Vault +$500</button>
+        <button id="devSetVault" class="btn small ghost" type="button">Set vault…</button>
+      </div>
+      <p id="devStatus"></p>
+    </section>
+
+    <section class="dev-section">
+      <h4>Live leaderboard</h4>
+      <div class="dev-btn-row">
+        <button id="devRefreshBoard" class="btn small ghost" type="button">Refresh now</button>
+        <button id="devPushBoard" class="btn small ghost" type="button">Push my score</button>
+      </div>
+      <p id="devBoardStatus"></p>
+    </section>
+
+    <section class="dev-section">
+      <h4>Jump to screen</h4>
+      <div class="dev-tabs" id="devJumpTabs"></div>
+    </section>
+  </aside>
+</div>
+
 <script src="app.js"></script>
 <script src="casino.js"></script>
 <script src="table.js"></script>
@@ -2008,5 +2067,7 @@
 <script src="videopoker.js"></script>
 <script src="threecard.js"></script>
 <script src="slots.js"></script>
+<script src="room-scene.js"></script>
+<script src="devtools.js"></script>
 </body>
 </html>

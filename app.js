@@ -1163,12 +1163,19 @@ $('#tcForm').addEventListener('submit', (e) => {
 $('#tcInput').addEventListener('input', (e) => e.target.classList.remove('bad'));
 
 /* reset */
-$('#resetStats').addEventListener('click', () => {
-  if (!window.confirm('Reset all CountLab stats on this device?')) return;
+function countLabResetAll() {
   stats = defaultStats();
   count.streak = 0;
   tc.streak = 0;
+  try { if (typeof freeze !== 'undefined' && freeze) { freeze.streak = 0; freezeClearTimers && freezeClearTimers(); } } catch (e) {}
   save();
+  if (window.Casino && typeof Casino.resetCareer === 'function') Casino.resetCareer();
+  try { if (typeof freezeUpdateHud === 'function') freezeUpdateHud(); } catch (e) {}
+}
+window.CountLabResetAll = countLabResetAll;
+$('#resetStats').addEventListener('click', () => {
+  if (!window.confirm('Reset all CountLab stats and your Casino Floor career on this device?')) return;
+  countLabResetAll();
 });
 
 /* keyboard shortcuts */

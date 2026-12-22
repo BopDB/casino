@@ -23,6 +23,225 @@ const CASINO_GAME_NAMES = {
   videopoker: 'Video Poker', threecard: '3-Card Poker', slots: 'Slots'
 };
 
+/* ============================================================
+   GLOBAL LIVE LEADERBOARD (shared public JSON bin) + test friends
+   ============================================================ */
+const LIVE_BOARD_URL = 'https://jsonstorage.com/Di7fXXy-Giitlo';
+const LIVE_BOARD_KEY = 'kx6dDtO9biZ-e-wuQrhlNcU3CTYHZLd2';
+const LIVE_BOARD_CACHE = 'countlab_liveboard_cache_v1';
+const TEST_FRIENDS_KEY = 'countlab_test_friends_v1';
+const LIVE_PLAYER_KEY = 'countlab_player_id_v1';
+const LIVE_MAX_PLAYERS = 400;
+const LIVE_POLL_MS = 7000;
+
+function csPlayerId() {
+  try {
+    let id = localStorage.getItem(LIVE_PLAYER_KEY);
+    if (!id || !/^p_[a-z0-9]{6,}$/i.test(id)) {
+      id = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem(LIVE_PLAYER_KEY, id);
+    }
+    return id;
+  } catch (e) {
+    return 'p_localplayer';
+  }
+}
+const CASINO_PLAYER_ID = csPlayerId();
+
+function csCleanSnap(snap) {
+  if (!snap || typeof snap !== 'object') return null;
+  const num = (v, d) => (isFinite(+v) ? +v : d);
+  return {
+    bankroll: Math.max(0, csRound2(num(snap.bankroll, 1000))),
+    handle: Math.max(0, csRound2(num(snap.handle, 0))),
+    ev: csRound4(num(snap.ev, 0)),
+    net: csRound2(num(snap.net, 0)),
+    rounds: Math.max(0, Math.floor(num(snap.rounds, 0))),
+    reloaded: Math.max(0, csRound2(num(snap.reloaded, 0)))
+  };
+}
+function csCleanLiveEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const id = String(e.id || '').slice(0, 48);
+  if (!/^[\w-]{3,48}$/.test(id)) return null;
+  const snap = csCleanSnap(e.snap);
+  if (!snap) return null;
+  return {
+    id,
+    name: csSanitizeName(e.name),
+    isHost: false,
+    isYou: false,
+    snap,
+    updated: Math.max(0, +e.updated || 0),
+    test: !!e.test
+  };
+}
+
+const liveBoard = {
+  players: {}, loaded: false, loading: false, pushing: false, error: '',
+  lastFetch: 0, lastPush: 0, lastPushKey: '', started: false,
+  pollTimer: null, pushTimer: null, dirty: false
+};
+(function loadLiveCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIVE_BOARD_CACHE) || 'null');
+    if (raw && raw.players && typeof raw.players === 'object') {
+      Object.keys(raw.players).forEach((id) => {
+        const e = csCleanLiveEntry(raw.players[id]);
+        if (e) liveBoard.players[e.id] = e;
+      });
+    }
+  } catch (e) {}
+})();
+
+let testFriends = (function loadTestFriends() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(TEST_FRIENDS_KEY) || '[]');
+    return Array.isArray(arr) ? arr.map(csCleanLiveEntry).filter(Boolean).map((e) => Object.assign(e, { test: true })) : [];
+  } catch (e) { return []; }
+})();
+function csSaveTestFriends() {
+  try { localStorage.setItem(TEST_FRIENDS_KEY, JSON.stringify(testFriends)); } catch (e) {}
+}
+function csSelfEntry() {
+  const rid = floor.role === 'guest' && floor.myId ? floor.myId : floor.role === 'host' ? 'h' : CASINO_PLAYER_ID;
+  return { id: rid, name: casinoState.name, isYou: true, isHost: floor.role === 'host', snap: csSelfSnap() };
+}
+function csLiveBoardEntries() {
+  const self = csSelfEntry();
+  const map = new Map();
+  map.set(self.id, self);
+  Object.keys(liveBoard.players).forEach((id) => {
+    if (id === CASINO_PLAYER_ID) return;
+    const e = csCleanLiveEntry(liveBoard.players[id]);
+    if (e) map.set(e.id, e);
+  });
+  return Array.from(map.values());
+}
+function csLiveCount() {
+  let n = 0;
+  const selfPushed = liveBoard.players[CASINO_PLAYER_ID] || liveBoard.loaded || true;
+  csLiveBoardEntries().forEach((e) => { if (!e.test) n++; });
+  return n;
+}
+function csOwnLiveEntry() {
+  return { id: CASINO_PLAYER_ID, name: casinoState.name, snap: csSelfSnap(), updated: Date.now() };
+}
+function liveBoardFetch() {
+  if (liveBoard.loading) return Promise.resolve(liveBoard.players);
+  liveBoard.loading = true;
+  return fetch(LIVE_BOARD_URL, { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((data) => {
+      const players = data && data.players && typeof data.players === 'object' ? data.players : {};
+      const cleaned = {};
+      Object.keys(players).forEach((id) => {
+        const e = csCleanLiveEntry(players[id]);
+        if (e) { e.test = false; cleaned[e.id] = e; }
+      });
+      liveBoard.players = cleaned;
+      liveBoard.loaded = true;
+      liveBoard.loading = false;
+      liveBoard.error = '';
+      liveBoard.lastFetch = Date.now();
+      try { localStorage.setItem(LIVE_BOARD_CACHE, JSON.stringify({ v: 1, players: cleaned, saved: Date.now() })); } catch (e) {}
+      try { Casino.renderBoards(); } catch (e) {}
+      try { Casino.renderRoomUI(); } catch (e) {}
+      try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+      return cleaned;
+    })
+    .catch((err) => {
+      liveBoard.loading = false;
+      liveBoard.error = String((err && err.message) || err || 'offline');
+      try { Casino.renderRoomUI(); } catch (e) {}
+      try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+      return liveBoard.players;
+    });
+}
+function liveBoardPush() {
+  if (liveBoard.pushing) { liveBoard.dirty = true; return Promise.resolve(true); }
+  const own = csOwnLiveEntry();
+  const ownKey = JSON.stringify({ name: own.name, snap: own.snap });
+  if (liveBoard.lastPush && ownKey === liveBoard.lastPushKey && Date.now() - liveBoard.lastPush < 12000) {
+    return Promise.resolve(true);
+  }
+  liveBoard.pushing = true;
+  liveBoard.dirty = false;
+  return fetch(LIVE_BOARD_URL, { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((data) => {
+      const players = data && data.players && typeof data.players === 'object' ? data.players : {};
+      const clean = {};
+      Object.keys(players).forEach((id) => {
+        if (id === CASINO_PLAYER_ID) return;
+        const e = csCleanLiveEntry(players[id]);
+        if (e) { e.test = false; clean[e.id] = e; }
+      });
+      clean[CASINO_PLAYER_ID] = Object.assign({}, own, { updated: Date.now(), test: false });
+      const ids = Object.keys(clean);
+      if (ids.length > LIVE_MAX_PLAYERS) {
+        ids.sort((a, b) => (clean[b].updated || 0) - (clean[a].updated || 0));
+        ids.slice(LIVE_MAX_PLAYERS).forEach((id) => delete clean[id]);
+      }
+      const payload = { v: 1, updated: Date.now(), players: clean };
+      return fetch(LIVE_BOARD_URL, {
+        method: 'PUT',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-Bin-Key': LIVE_BOARD_KEY },
+        body: JSON.stringify(payload)
+      }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(() => {
+          liveBoard.players = clean;
+          liveBoard.loaded = true;
+          liveBoard.error = '';
+          liveBoard.lastFetch = Date.now();
+          liveBoard.lastPush = Date.now();
+          liveBoard.lastPushKey = ownKey;
+          liveBoard.pushing = false;
+          try { localStorage.setItem(LIVE_BOARD_CACHE, JSON.stringify({ v: 1, players: clean, saved: Date.now() })); } catch (e) {}
+          try { Casino.renderBoards(); } catch (e) {}
+          try { Casino.renderRoomUI(); } catch (e) {}
+          try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+          return true;
+        });
+    })
+    .catch((err) => {
+      liveBoard.pushing = false;
+      liveBoard.error = String((err && err.message) || err || 'offline');
+      try { Casino.renderRoomUI(); } catch (e) {}
+      return false;
+    })
+    .finally(() => {
+      liveBoard.pushing = false;
+      if (liveBoard.dirty) { liveBoard.dirty = false; liveSchedulePush(150); }
+    });
+}
+function liveSchedulePush(delay) {
+  liveBoard.dirty = true;
+  if (liveBoard.pushTimer) return;
+  liveBoard.pushTimer = setTimeout(() => {
+    liveBoard.pushTimer = null;
+    if (floor.role !== 'off') { liveBoard.dirty = false; return; }
+    liveBoardPush();
+  }, delay == null ? 1200 : delay);
+}
+function liveStart() {
+  if (liveBoard.started) return;
+  liveBoard.started = true;
+  liveBoardFetch();
+  liveSchedulePush(900);
+  liveBoard.pollTimer = setInterval(() => {
+    if (document.hidden) return;
+    liveBoardFetch();
+  }, LIVE_POLL_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) liveBoardFetch();
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#tabs [data-tab="leaderboard"]')) liveBoardFetch();
+  });
+}
+
 function csRound2(n) { return Math.round(((+n || 0) + Number.EPSILON) * 100) / 100; }
 function csRound4(n) { return Math.round(((+n || 0) + Number.EPSILON) * 10000) / 10000; }
 function csMoney(n, digits) {
@@ -116,9 +335,6 @@ function csSelfSnap() {
 function csSnapEdge(snap) {
   if (!snap || !(snap.handle > 0)) return null;
   return (snap.ev / snap.handle) * 100;
-}
-function csSelfEntry() {
-  return { id: floor.role === 'guest' && floor.myId ? floor.myId : 'you', name: casinoState.name, isYou: true, isHost: floor.role === 'host', snap: csSelfSnap() };
 }
 function csValidEntry(e) {
   return e && typeof e === 'object' && e.snap && typeof e.snap === 'object' && isFinite(+e.snap.handle) && isFinite(+e.snap.ev);
@@ -272,6 +488,7 @@ const Casino = {
       this.renderLeaderboard();
     }
     if (bumpFloor) floorScheduleSync();
+    liveSchedulePush(1000);
   },
 
   /* ---------- UI: header ---------- */
@@ -295,7 +512,7 @@ const Casino = {
     if (statsEl) {
       const ep = this.edgePct();
       const rank = this.myRank();
-      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · solo board') : 'Wager ' + csMoney(Math.max(0, CASINO_MIN_HANDLE - casinoState.handle)) + ' more to rank';
+      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · live board') : 'Wager ' + csMoney(Math.max(0, CASINO_MIN_HANDLE - casinoState.handle)) + ' more to rank';
       statsEl.innerHTML =
         '<div class="fs-tile hero ' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' +
           '<span>Advantage rating</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b><em title="' + rankNote + '">' + rankNote + '</em>' +
@@ -314,9 +531,11 @@ const Casino = {
   },
 
   boardEntries() {
-    const list = csRoomEntries().filter(csValidEntry);
-    if (!list.length) return [csSelfEntry()];
-    /* make sure self is present in room snapshots */
+    const inRoom = floor.role === 'host' || floor.role === 'guest';
+    let list = (inRoom ? csRoomEntries() : csLiveBoardEntries()).slice();
+    testFriends.forEach((t) => { if (!list.some((e) => e.id === t.id)) list.push(t); });
+    list = list.filter(csValidEntry);
+    if (!list.length) list = [csSelfEntry()];
     if (!list.some((e) => e.isYou)) list.push(csSelfEntry());
     return list;
   },
@@ -346,8 +565,8 @@ const Casino = {
       const tone = x.edge == null ? '' : x.edge > 0.0005 ? 'pos' : x.edge < -0.0005 ? 'neg' : '';
       html += '<div class="lb-row' + (x.e.isYou ? ' is-you' : '') + '">' +
         '<span class="lb-rank">' + rank + '</span>' +
-        '<span class="lb-who"><b>' + this.esc(x.e.name) + '</b>' + (x.e.isYou ? '<em>you</em>' : '') + (x.e.isHost && !x.e.isYou ? '<em class="host">host</em>' : '') +
-          '<small>' + (x.handle > 0 ? csMoney(x.handle) + ' wagered' : 'no bets yet') + '</small></span>' +
+        '<span class="lb-who"><b>' + this.esc(x.e.name) + '</b>' + (x.e.isYou ? '<em>you</em>' : '') + (x.e.isHost && !x.e.isYou ? '<em class="host">host</em>' : '') + (x.e.test ? '<em class="test">test</em>' : '') +
+          '<small>' + (x.e.test ? 'test friend' : x.handle > 0 ? csMoney(x.handle) + ' wagered' : 'no bets yet') + '</small></span>' +
         '<span class="lb-edge ' + tone + '">' + (x.handle >= CASINO_MIN_HANDLE - 1e-9 ? csEdgeText(x.edge) : '—') + '</span>' +
         '<span class="lb-profit ' + (x.net > 0.004 ? 'pos' : x.net < -0.004 ? 'neg' : '') + '">' + csSigned(x.net) + '</span>' +
       '</div>';
@@ -641,14 +860,14 @@ function floorBroadcastFromHost(players) {
 }
 function guestRoomClosed(text) {
   floorCloseNet(false);
-  floorMsg(text + ' You are back on the solo board.', 'lose');
+  floorMsg(text + ' You are back on the live board.', 'lose');
   Casino.renderLeaderboard();
 }
 
 function floorLeave() {
   const wasGuest = floor.role === 'guest';
   floorCloseNet(true);
-  floor.msg = wasGuest ? 'Left the room — back on the solo board.' : 'Room closed.';
+  floor.msg = wasGuest ? 'Left the room — back on the live board.' : 'Room closed.';
   floor.msgKind = 'info';
   Casino.renderLeaderboard();
   floorMsg(floor.msg, floor.msgKind);
@@ -671,8 +890,14 @@ Casino.renderRoomUI = function () {
   solo.hidden = inRoom;
   active.hidden = !inRoom;
   if (status) {
-    status.textContent = floor.role === 'host' ? 'Hosting room ' + floor.code : floor.role === 'guest' ? 'In room ' + (floor.code || '…') : 'Solo board';
-    status.className = 'lb-room-status' + (inRoom ? ' live' : '');
+    if (floor.role === 'host') status.textContent = 'Hosting room ' + floor.code;
+    else if (floor.role === 'guest') status.textContent = 'In room ' + (floor.code || '…');
+    else if (liveBoard.loaded) {
+      const n = csLiveCount();
+      status.textContent = 'Live · ' + n + ' player' + (n === 1 ? '' : 's');
+    } else if (liveBoard.error) status.textContent = 'Live board offline';
+    else status.textContent = 'Live board…';
+    status.className = 'lb-room-status' + (inRoom || liveBoard.loaded ? ' live' : '');
   }
   if (inRoom) {
     const codeEl = document.getElementById('floorRoomCodeShow');
@@ -688,6 +913,43 @@ Casino.renderRoomUI = function () {
   const nameInput = document.getElementById('floorRoomName');
   if (nameInput && document.activeElement !== nameInput) nameInput.value = casinoState.name;
 };
+
+Casino.addTestFriend = function (opts) {
+  const o = opts || {};
+  const nm = csSanitizeName(o.name || 'Test Player');
+  const handle = Math.max(0, csRound2(+o.handle || 0));
+  const edge = Math.max(-50, Math.min(60, +o.edge || 0));
+  const net = csRound2(+o.net || 0);
+  const id = 'test-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const entry = {
+    id, name: nm, test: true, updated: Date.now(),
+    snap: { bankroll: Math.max(0, csRound2(1000 + net)), handle, ev: csRound4(handle * edge / 100), net, rounds: Math.max(1, Math.round(handle / 10)), reloaded: 0 }
+  };
+  testFriends.push(entry);
+  csSaveTestFriends();
+  try { Casino.renderBoards(); Casino.renderRoomUI(); } catch (e) {}
+  try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+  return entry;
+};
+Casino.removeTestFriend = function (id) {
+  const before = testFriends.length;
+  testFriends = testFriends.filter((e) => e.id !== id);
+  if (testFriends.length === before) return false;
+  csSaveTestFriends();
+  try { Casino.renderBoards(); Casino.renderRoomUI(); } catch (e) {}
+  try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+  return true;
+};
+Casino.clearTestFriends = function () {
+  testFriends = [];
+  csSaveTestFriends();
+  try { Casino.renderBoards(); Casino.renderRoomUI(); } catch (e) {}
+  try { if (typeof activeTab !== 'undefined' && (activeTab === 'casino' || activeTab === 'leaderboard')) Casino.renderFloor(); } catch (e) {}
+};
+Casino.getTestFriends = function () { return testFriends.slice(); };
+Casino.refreshLiveBoard = function () { return liveBoardFetch(); };
+Casino.pushLiveBoard = function () { liveBoard.lastPush = 0; liveBoard.lastPushKey = ''; return liveBoardPush(); };
+Casino.liveStatus = function () { return { loaded: liveBoard.loaded, loading: liveBoard.loading, pushing: liveBoard.pushing, error: liveBoard.error, lastFetch: liveBoard.lastFetch, players: csLiveCount(), testFriends: testFriends.length }; };
 
 /* ============================================================
    INIT
@@ -759,6 +1021,7 @@ function casinoInit() {
   Casino.renderRoomUI();
   Casino.renderFloor();
   Casino.renderLeaderboard();
+  liveStart();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', casinoInit);
