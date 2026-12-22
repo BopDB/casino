@@ -187,6 +187,22 @@ const Casino = {
     casinoState.updated = Date.now();
     this.persist(true);
   },
+  /* reverse a wager that was taken down or replaced before it ever resolved */
+  unrecordWager(game, amount, edge) {
+    const amt = +amount || 0;
+    if (!(amt > 0)) return;
+    const e = +edge || 0;
+    const g = csGameStats(casinoState, game);
+    const ev = amt * e;
+    casinoState.handle = Math.max(0, csRound4(casinoState.handle - amt));
+    casinoState.ev = csRound4(casinoState.ev - ev);
+    if (Math.abs(casinoState.ev) < 1e-6) casinoState.ev = 0;
+    g.handle = Math.max(0, csRound4(g.handle - amt));
+    g.ev = csRound4(g.ev - ev);
+    if (Math.abs(g.ev) < 1e-6) g.ev = 0;
+    casinoState.updated = Date.now();
+    this.persist(false);
+  },
   recordResult(game, net, opts) {
     const n = csRound2(net || 0);
     const o = opts || {};
@@ -275,53 +291,63 @@ const Casino = {
 
   /* ---------- UI: floor ---------- */
   floorCards() {
-    const slotEdge = (typeof SLOTS_RTP === 'number') ? (SLOTS_RTP * 100 - 100) : -4.5;
-    const slotRtp = (typeof SLOTS_RTP === 'number') ? (SLOTS_RTP * 100).toFixed(2) : '95.50';
-    const bench = CASINO_BENCHMARKS.map((b) => b.dynamic === 'slots' ? Object.assign({}, b, { edge: slotEdge, sub: 'Lucky Reels · RTP ' + slotRtp + '%' }) : b);
+    const slotRtp = (typeof SLOTS_RTP === 'number') ? (SLOTS_RTP * 100).toFixed(2) : '96.04';
     return [
       {
         game: 'blackjack', glyph: '♠', accent: 'green', name: 'Blackjack', tab: 'table', cta: 'Take a seat',
         pill: 'Counting beats it', pillTone: 'pos',
-        text: '6-deck shoe, 3:2 blackjack, dealer stands on 17, double after split. Base edge ≈ 0.43% — each true-count point adds ≈ 0.5%.',
-        extra: { label: 'Basic Strategy trainer', tab: 'basic' }
+        text: '6 decks, 3:2, dealer stands on 17. Base edge ≈ 0.43% — spread big bets at high counts to flip it positive.',
+        extra: { label: 'Basic Strategy', tab: 'basic' }
       },
       {
         game: 'baccarat', glyph: '閒', accent: 'blue', name: 'Baccarat', tab: 'baccarat', cta: 'Play the table',
         pill: 'Banker 1.06%', pillTone: 'good',
-        text: '8-deck punto banco with real third-card rules. Player 1.24% · Tie 14.36% · Dragon 7 7.61% · Panda 8 10.19%.',
+        text: 'Banker 1.06% · Player 1.24% · Tie 14.36% · Dragon 7 7.61%. Real 8-deck third-card rules.',
         extra: { label: 'Odds lab', tab: 'baccarat', action: 'baccLab' }
       },
       {
         game: 'craps', glyph: '⚄', accent: 'emerald', name: 'Crapless Craps', tab: 'craps', cta: 'Step up to the bubble',
         pill: 'Odds 0%', pillTone: 'good',
-        text: 'The crapless bubble machine: Pass Line 5.38%, Place 6/8 1.52%, come, field, hardways — and true 2x Odds at 0% edge.',
+        text: 'Pass 5.38% · Place 6/8 1.52% · true 2x Odds 0%. Come, Field, Hardways and Hop bets (15:1 / 30:1).',
         extra: { label: 'Odds lab', tab: 'craps', action: 'crapLab' }
       },
       {
         game: 'roulette', glyph: '◉', accent: 'red', name: 'Roulette', tab: 'roulette', cta: 'Place your bets',
         pill: '5.26% American', pillTone: 'bad',
-        text: 'Double-zero wheel (38 pockets) or switch to European single-zero (2.70%). Straight 35:1, dozens & columns 2:1, even money 1:1.',
+        text: 'American 5.26% or European 2.70%. Straight 35:1, dozens and columns 2:1, even money 1:1.',
         extra: null
       },
       {
         game: 'videopoker', glyph: '♥', accent: 'violet', name: 'Video Poker', tab: 'videopoker', cta: 'Deal a hand',
-        pill: '0.46% · 9/6 JoB', pillTone: 'good',
-        text: 'Jacks or Better at max coins: Royal 800, straight flush 50, quads 25, full house 9, flush 6. Built-in best-hold hint.',
+        pill: '0.46% edge', pillTone: 'good',
+        text: '9/6 Jacks or Better at max coins. 0.46% house edge with perfect holds — built-in Best hold hint.',
         extra: null
       },
       {
         game: 'threecard', glyph: '♣', accent: 'gold', name: '3-Card Poker', tab: 'threecard', cta: 'Sit down',
         pill: 'Ante/Play 2.01%', pillTone: 'mid',
-        text: 'Beat the dealer’s queen-high qualifying hand. Play Q-6-4 or better, ante bonus 1/4/5, Pair Plus 40/30/6/3/1 (2.32% edge).',
+        text: 'Beat the dealer’s queen-high. Play Q-6-4 or better, ante bonus 1/4/5, Pair Plus 40/30/6/3/1.',
         extra: null
       },
       {
         game: 'slots', glyph: '7', accent: 'gold', name: 'Lucky Reels', tab: 'slots', cta: 'Spin the reels',
         pill: 'RTP ' + slotRtp + '%', pillTone: 'mid',
-        text: '5 reels, 3 rows, 10 fixed lines. Exact reel math — every paytable return is computed from the real strip weights.',
+        text: '5 reels, 10 fixed lines. Exact reel math and Diamond scatter pays — full return is ' + slotRtp + '%.',
+        extra: null
+      },
+      {
+        game: 'friends', glyph: '♣', accent: 'blue', name: 'Friends room', tab: 'leaderboard', action: 'friends',
+        cta: 'Open friends room', pill: 'Live P2P', pillTone: 'pos', info: true,
+        text: 'Start a 4-letter room. Friends join on any device and everyone’s rating, vault and profit update live.',
+        extra: null
+      },
+      {
+        game: 'howto', glyph: '★', accent: 'gold', name: 'How to climb', tab: 'leaderboard', action: 'howRating',
+        cta: 'How rating works', pill: 'Advantage Rating', pillTone: 'mid', info: true,
+        text: 'One vault, real odds. Rating = EV ÷ total wagered — count blackjack and pick low-edge bets to move up.',
         extra: null
       }
-    ].map((c) => c.game === 'slots' ? Object.assign(c, { pill: 'RTP ' + slotRtp + '%' }) : c);
+    ];
   },
 
   renderFloor() {
@@ -351,13 +377,13 @@ const Casino = {
     if (gamesEl && !gamesEl.dataset.built) {
       gamesEl.dataset.built = '1';
       gamesEl.innerHTML = this.floorCards().map((c) =>
-        '<article class="game-card accent-' + c.accent + '">' +
+        '<article class="game-card accent-' + c.accent + (c.info ? ' game-card-info' : '') + '">' +
           '<div class="game-card-top"><span class="game-glyph" aria-hidden="true">' + c.glyph + '</span>' +
             '<span class="game-pill ' + c.pillTone + '">' + c.pill + '</span></div>' +
           '<h3>' + c.name + '</h3>' +
           '<p>' + c.text + '</p>' +
           '<div class="game-card-foot">' +
-            '<button type="button" class="btn small primary" data-goto-tab="' + c.tab + '">' + c.cta + '</button>' +
+            '<button type="button" class="btn small ' + (c.info ? '' : 'primary') + '" data-goto-tab="' + c.tab + '"' + (c.action ? ' data-goto-action="' + c.action + '"' : '') + '>' + c.cta + '</button>' +
             (c.extra ? '<button type="button" class="btn small ghost" data-goto-tab="' + c.extra.tab + '"' + (c.extra.action ? ' data-goto-action="' + c.extra.action + '"' : '') + '>' + c.extra.label + '</button>' : '') +
           '</div>' +
         '</article>'
@@ -390,6 +416,8 @@ const Casino = {
     const r = this.rankedEntries();
     const rows = r.ranked.concat(r.unranked);
     const shown = limit ? rows.slice(0, limit) : rows;
+    const allMarks = this.benchMarks();
+    const marks = limit ? allMarks.slice(0, Math.max(0, limit - shown.length)) : allMarks;
     let html = '';
     if (!shown.length) html += '<div class="lb-empty">No players yet.</div>';
     shown.forEach((x) => {
@@ -403,9 +431,9 @@ const Casino = {
         '<span class="lb-profit ' + (x.net > 0.004 ? 'pos' : x.net < -0.004 ? 'neg' : '') + '">' + csSigned(x.net) + '</span>' +
       '</div>';
     });
-    if (!limit) {
+    if (marks.length) {
       html += '<div class="lb-sep"><span>House marks to beat</span></div>';
-      this.benchMarks().forEach((b, i) => {
+      marks.forEach((b, i) => {
         html += '<div class="lb-row lb-mark">' +
           '<span class="lb-rank">' + (b.edge > 0 ? '★' : (i + 1)) + '</span>' +
           '<span class="lb-who"><b>' + b.name + '</b><small>' + b.sub + '</small></span>' +
@@ -427,7 +455,7 @@ const Casino = {
   },
   renderBoards() {
     const f = document.getElementById('floorBoard');
-    if (f) f.innerHTML = this.boardRowsHTML(5);
+    if (f) f.innerHTML = this.boardRowsHTML(9);
     const m = document.getElementById('leaderBoardMain');
     if (m) m.innerHTML = this.boardRowsHTML(0);
   },
@@ -771,12 +799,21 @@ function casinoInit() {
     const b = e.target.closest('[data-goto-tab]');
     if (!b) return;
     const tab = b.dataset.gotoTab;
-    showTab(tab);
     const act = b.dataset.gotoAction;
+    showTab(tab);
     if (act === 'baccLab' && typeof baccSetMode === 'function') baccSetMode('lab');
     else if (act === 'baccPlay' && typeof baccSetMode === 'function') baccSetMode('play');
     if (act === 'crapLab' && typeof bcSetMode === 'function') bcSetMode('lab');
     else if (act === 'crapPlay' && typeof bcSetMode === 'function') bcSetMode('play');
+    if (act === 'howRating') {
+      const d = document.querySelector('.lb-method');
+      if (d) { d.open = true; try { d.scrollIntoView({ block: 'center' }); } catch (err) {} return; }
+    }
+    if (act === 'friends') {
+      const p = document.getElementById('floorRoomPanel');
+      if (p) { try { p.scrollIntoView({ block: 'center' }); } catch (err) {} }
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   });
   const toLb = document.getElementById('floorToLeaderboard');
@@ -814,7 +851,7 @@ function casinoInit() {
       trainBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.nav-train-wrap') && !e.target.closest('#trainMenu')) closeMenu();
+      if (!e.target.closest('#navTrain') && !e.target.closest('#trainMenu')) closeMenu();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
   }

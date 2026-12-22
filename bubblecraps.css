@@ -264,8 +264,9 @@
 @keyframes bcbHit{30%{box-shadow:0 0 0 2px #fff3a8,0 0 28px rgba(255,220,120,.95);transform:scale(1.05)}}
 
 /* bars: COME, FIELD, PASS LINE, ODDS */
-.bcb-bars{display:grid;grid-template-columns:1.04fr 1.28fr .78fr;grid-template-areas:"come come come" "field pass odds";gap:6px}
+.bcb-bars{display:grid;grid-template-columns:1.05fr 1.25fr .86fr;grid-template-areas:"come come hop" "field pass odds";gap:6px}
 .bcb-come{grid-area:come}
+.bcb-hop{grid-area:hop}
 .bcb-field{grid-area:field}
 .bcb-pass{grid-area:pass}
 .bcb-odds{grid-area:odds}
@@ -285,6 +286,8 @@
 }
 .bcb-pass .bcb-bar-title{color:#e2f7ff;text-shadow:0 0 5px #fff,0 0 13px #54c8ff,0 0 24px #167cff}
 .bcb-come .bcb-bar-title{color:#ffeadf;text-shadow:0 0 5px #fff,0 0 13px #ff8055,0 0 24px #ff3b1f}
+.bcb-hop{border-color:rgba(255,190,110,.6);background:linear-gradient(180deg,rgba(86,50,12,.62),rgba(40,22,5,.66))}
+.bcb-hop .bcb-bar-title{color:#fff1d6;text-shadow:0 0 5px #fff,0 0 12px #ffc46b,0 0 22px #ff8a1f}
 .bcb-field .bcb-bar-title{color:#fffbe0;text-shadow:0 0 5px #fff,0 0 12px #ffe55a,0 0 22px #ffb800}
 .bcb-odds .bcb-bar-title{color:#fff5d0;text-shadow:0 0 5px #fff,0 0 12px #ffd66b,0 0 20px #e8a52c}
 .bcb-bar-title i{
@@ -409,7 +412,7 @@
   .bcb-numbers{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .bcb-num{min-height:56px;padding:6px 2px 4px}
   .bcb-num b{font-size:20px}
-  .bcb-bars{grid-template-columns:1fr 1fr;grid-template-areas:"come come" "field field" "pass odds";gap:5px}
+  .bcb-bars{grid-template-columns:1fr 1fr;grid-template-areas:"come hop" "field field" "pass odds";gap:5px}
   .bcb-bar{padding:6px 9px 7px}
   .bcb-bar-title{font-size:15px}
   .bcb-bar small{font-size:8.5px}
@@ -469,3 +472,80 @@
 }
 .btn.bcb-roll:hover:not(:disabled){background:radial-gradient(circle at 35% 28%,#ff9585,#e02a2a 52%,#851010 100%) !important;color:#fff !important;filter:brightness(1.06)}
 .btn.bcb-roll:active:not(:disabled){background:radial-gradient(circle at 35% 28%,#e07262,#b81c1c 52%,#650a0a 100%) !important}
+
+/* ---------- hop bets: bar chip, active strip, picker dialog ---------- */
+.bcb-hopbets{border-style:solid;border-color:rgba(255,196,110,.4);background:rgba(40,24,6,.55)}
+.bcb-hop-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(255,196,90,.16);border:1px solid rgba(255,190,100,.55);color:#fff0d2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bcb-hop-chip.hard{background:rgba(255,120,60,.18);border-color:rgba(255,150,90,.6)}
+.bcb-hop-chip b{color:#fff7e4;font-weight:850}
+.bcb-hop-chip i{font-style:normal;font-size:8.5px;opacity:.72;font-weight:700}
+
+.bcb-hop-modal{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:16px}
+.bcb-hop-modal[hidden]{display:none!important}
+.bcb-hop-backdrop{position:absolute;inset:0;background:rgba(3,5,10,.8);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.bcb-hop-card{
+  position:relative;z-index:1;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 15px;border-radius:22px;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,170,70,.16),transparent 55%),linear-gradient(180deg,#20232e,#0e1017 58%,#08090e);
+  border:1px solid rgba(255,205,120,.36);
+  box-shadow:0 38px 80px -20px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.bcb-hop-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:11px}
+.bcb-hop-head h4{margin:0 0 4px;font-family:var(--font-display);font-size:26px;font-weight:700;color:#fff3d8;letter-spacing:.01em}
+.bcb-hop-head p{margin:0;font-size:12px;line-height:1.5;color:var(--muted);max-width:560px}
+.bcb-hop-head p b{color:var(--text2)}
+.bcb-hop-close{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text2);font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.bcb-hop-close:hover{background:rgba(255,255,255,.1);color:#fff}
+.bcb-hop-section{margin-top:11px}
+.bcb-hop-label{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#ffd98a;margin-bottom:6px;display:flex;align-items:baseline;gap:8px}
+.bcb-hop-label small{font-size:10px;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:600}
+.bcb-hop-grid{display:grid;gap:7px}
+.bcb-hop-grid.hard{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bcb-hop-grid.easy{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bcb-hop-opt{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:8px 4px 6px;border-radius:12px;
+  border:1.5px solid rgba(255,222,140,.28);background:linear-gradient(180deg,rgba(16,44,30,.72),rgba(7,24,16,.84));color:#fff6dd;cursor:pointer;font:inherit;
+  transition:border-color .12s,background .12s,transform .08s,box-shadow .12s;
+}
+.bcb-hop-opt.is-hard{border-color:rgba(255,170,95,.5);background:linear-gradient(180deg,rgba(74,34,12,.68),rgba(34,16,5,.82))}
+.bcb-hop-opt:hover:not(:disabled){border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,205,100,.26);transform:translateY(-1px)}
+.bcb-hop-opt:active:not(:disabled){transform:translateY(1px)}
+.bcb-hop-opt:disabled{opacity:.5;cursor:default}
+.bcb-hop-opt.has-bet{border-color:#ffe9a8;box-shadow:inset 0 0 16px rgba(255,215,110,.18),0 0 0 1px rgba(255,235,160,.5)}
+.bcb-hop-opt b{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:800;font-family:var(--font-display);line-height:1}
+.hop-die{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:linear-gradient(145deg,#fffdf5,#d8d0bd);color:#16171c;font-style:normal;font-family:var(--font-display);font-size:15px;font-weight:800;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 -2px 0 rgba(0,0,0,.15)}
+.bcb-hop-opt b span{font-size:11px;color:var(--muted);font-weight:700}
+.bcb-hop-opt small{font-size:9px;color:rgba(255,240,205,.72);font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.bcb-hop-opt em{
+  position:absolute;top:-8px;right:-5px;min-width:34px;height:20px;padding:0 6px;border-radius:99px;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#ffe9b0,#e0a83c);color:#221605;font-style:normal;font-size:9.5px;font-weight:850;
+  display:inline-flex;align-items:center;justify-content:center;border:1.5px dashed rgba(255,255,255,.8);box-shadow:0 3px 6px rgba(0,0,0,.5);white-space:nowrap;
+}
+.bcb-hop-opt em[hidden]{display:none!important}
+.bcb-hop-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.bcb-hop-note{font-size:11.5px;color:var(--muted);line-height:1.45;flex:1;min-width:170px}
+.bcb-hop-foot-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:220px}
+.bcb-hop-chips{display:flex;align-items:center;gap:7px;flex:none}
+.bcb-hop-chipbtn{width:36px;height:36px;border-radius:50%;border:2px dashed rgba(255,255,255,.62);color:#fff;font:inherit;font-weight:850;font-size:10.5px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .1s,box-shadow .15s}
+.bcb-hop-chipbtn.c5{background:radial-gradient(circle at 35% 30%,#e85a52,#8a1a1a)}
+.bcb-hop-chipbtn.c10{background:radial-gradient(circle at 35% 30%,#4a7bd4,#2a549c)}
+.bcb-hop-chipbtn.c25{background:radial-gradient(circle at 35% 30%,#42b877,#145c34)}
+.bcb-hop-chipbtn.c100{background:radial-gradient(circle at 35% 30%,#667080,#1e222b)}
+.bcb-hop-chipbtn:hover:not(:disabled){transform:translateY(-2px)}
+.bcb-hop-chipbtn.on{box-shadow:0 0 0 3px #f6d88f,0 0 16px rgba(255,205,90,.6);transform:translateY(-2px)}
+.bcb-hop-chipbtn:disabled{opacity:.45;cursor:default}
+@media (max-width:760px){
+  .bcb-bar.bcb-hop small{font-size:8px}
+  .bcb-hop-modal{padding:10px;align-items:flex-end}
+  .bcb-hop-card{padding:14px 12px 12px;border-radius:18px;max-height:calc(100vh - 20px)}
+  .bcb-hop-head h4{font-size:22px}
+  .bcb-hop-head p{font-size:11.5px}
+  .bcb-hop-grid.hard{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bcb-hop-grid.easy{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bcb-hop-opt{min-height:52px;padding:6px 3px 5px}
+  .hop-die{width:22px;height:22px;font-size:13.5px}
+  .bcb-hop-opt b{font-size:15px;gap:4px}
+  .bcb-hop-opt small{font-size:8px}
+}
+@media (max-width:420px){
+  .bcb-hop-grid.easy{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

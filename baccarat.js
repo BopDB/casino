@@ -205,7 +205,10 @@ function baccClear() {
   const refund = baccTotalBet();
   if (refund <= 0) return;
   bacc.bankroll += refund;
-  BACC_SPOTS.forEach((k) => { bacc.bets[k] = 0; });
+  BACC_SPOTS.forEach((k) => {
+    if (bacc.bets[k] > 0 && typeof Casino !== 'undefined') Casino.unrecordWager('baccarat', bacc.bets[k], BACC_EDGE[k] || 0);
+    bacc.bets[k] = 0;
+  });
   bacc.winSpots = [];
   if (typeof sfx === 'function') { try { sfx('chip'); } catch (e) {} }
   baccMsg('Bets cleared — ' + gm(refund) + ' returned to balance.', 'info');
@@ -219,6 +222,9 @@ function baccRebet() {
   if (need <= 0) return;
   const available = bacc.bankroll + baccTotalBet();
   if (available + 1e-9 < need) { baccDeny('Not enough credits to repeat the last bet (' + gm(need) + ').'); return; }
+  BACC_SPOTS.forEach((k) => {
+    if (bacc.bets[k] > 0 && typeof Casino !== 'undefined') Casino.unrecordWager('baccarat', bacc.bets[k], BACC_EDGE[k] || 0);
+  });
   bacc.bankroll = available - need;
   BACC_SPOTS.forEach((k) => {
     bacc.bets[k] = lb[k] || 0;

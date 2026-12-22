@@ -120,3 +120,120 @@
   .edge-table{font-size:12px}
   .edge-table td:last-child{font-size:11.5px}
 }
+
+/* ============================================================
+   v2 simple labs (Baccarat + Crapless Craps) - one tool at a time
+   ============================================================ */
+.lab-simple{max-width:1040px;margin:0 auto}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin:2px 2px 14px}
+.lab-head h2{margin:0 0 5px;font-size:28px}
+.lab-head .eyebrow{margin-bottom:5px}
+.lab-head .muted{margin:0;font-size:13px;line-height:1.5}
+.lab-switch{flex:none}
+.lab-card{padding:18px 20px 18px}
+.lab-card.panel + .panel{margin-top:0}
+.lab-controls-row{display:flex;align-items:flex-end;gap:12px 22px;flex-wrap:wrap}
+.lab-controls-row .ctrl{flex:none;max-width:100%}
+.lab-ctrl-wide{flex:1 1 260px;min-width:220px;max-width:380px}
+.lab-select{width:100%;min-height:38px;padding:8px 10px;border-radius:11px;border:1px solid var(--line2);background:var(--inset);color:var(--text);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.lab-select:focus{outline:none;border-color:rgba(217,178,98,.6);box-shadow:var(--ring)}
+.lab-run{align-self:flex-end;min-width:156px}
+.lab-msg{margin-top:12px;padding:9px 12px;border-radius:11px;background:var(--grad-inset);border:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--text2)}
+.lab-msg b{color:var(--text);font-weight:750}
+
+.lab-bet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.lab-bet{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px 14px 12px;border-radius:14px;background:var(--grad-inset);border:1px solid var(--line)}
+.lab-bet.is-best{border-color:rgba(217,178,98,.52);background:linear-gradient(180deg,rgba(217,178,98,.1),rgba(217,178,98,.02))}
+.lab-best-tag{position:absolute;top:-9px;right:10px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--grad-gold);color:var(--gold-ink);box-shadow:0 3px 7px rgba(0,0,0,.4)}
+.lab-bet-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.lab-bet-head b{font-family:var(--font-display);font-size:18px;font-weight:700;color:#f8f3e6}
+.lab-bet-head span{font-size:10.5px;color:var(--muted);font-weight:650}
+.lab-bet-edge{display:flex;align-items:baseline;gap:7px;font-size:30px;font-weight:850;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.lab-bet-edge small{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:var(--muted)}
+.lab-bet-edge.good{color:#8ff0c0}
+.lab-bet-edge.pos{color:#7ee3ae}
+.lab-bet-edge.mid{color:var(--gold-hi)}
+.lab-bet-edge.bad{color:#ff9c9c}
+.lab-bet-sub{font-size:11px;color:var(--muted);line-height:1.45}
+.lab-bet-ev{padding-top:6px;border-top:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--text2)}
+
+.lab-status{margin:10px 0 0;font-size:11.5px}
+.lab-simple .sim-results{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 0}
+.lab-simple .sim-results:empty{display:none}
+.lab-simple .sim-cell{padding:11px 12px 12px}
+.lab-simple .sim-cell b{font-size:19px}
+
+.lab-more{margin-top:12px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.022);border:1px solid var(--line)}
+.lab-more summary{cursor:pointer;padding:11px 0;font-size:12.5px;font-weight:700;color:var(--gold-hi);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;user-select:none}
+.lab-more summary::-webkit-details-marker{display:none}
+.lab-more summary::after{content:"+";font-size:17px;font-weight:500;color:var(--muted);line-height:1}
+.lab-more[open] summary::after{content:"-"}
+.lab-more p{padding:0 0 13px;margin:0;font-size:12px;line-height:1.6;color:var(--muted);max-width:780px}
+
+.crap-result-row{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:14px}
+.crap-big{flex:0 0 196px;min-width:168px;padding:12px 15px 11px;border-radius:14px;background:var(--grad-inset);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.crap-big span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:750}
+.crap-big b{font-size:36px;font-weight:850;line-height:1.08;font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.crap-big b.pos,.crap-big b.good{color:#7ee3ae}
+.crap-big b.mid{color:var(--gold-hi)}
+.crap-big b.neg{color:#ff9c9c}
+.crap-big em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.crap-facts{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:260px}
+.crap-fact{display:flex;flex-direction:column;gap:2px;justify-content:center;min-width:0;padding:10px 12px;border-radius:13px;background:var(--grad-inset);border:1px solid var(--line)}
+.crap-fact span{font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:750}
+.crap-fact b{font-size:17px;font-weight:800;color:#f8f3e6;line-height:1.2}
+.crap-fact small{font-size:10px;color:var(--dim);font-weight:600;line-height:1.35}
+
+.lab-quick{margin-top:12px;padding:14px 16px 15px}
+.lab-quick.panel + .panel{margin-top:12px}
+.lab-quick h3{margin:0 0 9px;font-size:17px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick-bet{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:9px 11px;border-radius:12px;background:var(--grad-inset);border:1px solid var(--line);color:var(--text2);cursor:pointer;font:inherit;text-align:left;transition:border-color .15s,background .15s,transform .08s}
+.quick-bet:hover{border-color:rgba(217,178,98,.5);transform:translateY(-1px)}
+.quick-bet span{font-size:12px;font-weight:700;color:var(--text)}
+.quick-bet b{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.quick-bet.good b{color:#7ee3ae}
+.quick-bet.bad b{color:#ff9c9c}
+.quick-bet small{font-size:9.5px;color:var(--muted);line-height:1.3}
+.quick-bet.is-active{border-color:#f0c66a;background:linear-gradient(180deg,rgba(217,178,98,.1),rgba(217,178,98,.02));box-shadow:0 0 0 1px rgba(240,198,106,.45),inset 0 0 14px rgba(255,215,110,.08)}
+
+.edge-bars{display:flex;flex-direction:column;gap:3px;padding:2px 0 10px}
+.edge-bar-row{display:grid;grid-template-columns:154px minmax(0,1fr) 54px;align-items:center;gap:9px;width:100%;padding:4px 6px;border-radius:8px;border:0;background:transparent;color:var(--text2);font:inherit;cursor:pointer;text-align:left}
+.edge-bar-row:hover{background:rgba(255,255,255,.05)}
+.edge-bar-name{font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edge-bar-track{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.edge-bar-track i{display:block;height:100%;border-radius:99px}
+.edge-bar-track i.good{background:linear-gradient(90deg,#2d9a6c,#6fe0a8)}
+.edge-bar-track i.mid{background:linear-gradient(90deg,#b78c3d,#f0cf84)}
+.edge-bar-track i.bad{background:linear-gradient(90deg,#b64444,#ff9b8f)}
+.edge-bar-row b{font-size:11.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)}
+.lab-foot-note{padding:0 0 13px;margin:0;font-size:11px;line-height:1.55;color:var(--dim)}
+
+@media (max-width:760px){
+  .lab-head h2{font-size:24px}
+  .lab-head .muted{font-size:12.5px}
+  .lab-head .lab-switch{width:100%}
+  .lab-head .lab-switch button{flex:1;padding:8px 10px}
+  .lab-card{padding:13px 12px}
+  .lab-controls-row{gap:10px 14px}
+  .lab-ctrl-wide{flex:1 1 100%;max-width:none;min-width:0}
+  .lab-controls-row .ctrl:not(.lab-ctrl-wide){flex:1 1 100%}
+  .lab-controls-row .seg{width:100%}
+  .lab-controls-row .seg button{flex:1;padding:7px 6px;font-size:12px}
+  .lab-run{width:100%}
+  .lab-bet-grid{grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .lab-bet{padding:11px 12px}
+  .lab-bet-edge{font-size:26px}
+  .lab-simple .sim-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab-more{padding:0 12px}
+  .crap-big{flex:1 1 100%}
+  .crap-big b{font-size:32px}
+  .crap-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+  .crap-fact{padding:8px 8px}
+  .crap-fact b{font-size:14.5px}
+  .crap-fact small{font-size:9px}
+  .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .edge-bar-row{grid-template-columns:112px minmax(0,1fr) 48px;gap:6px;padding:4px 2px}
+  .edge-bar-name{font-size:10.5px}
+  .edge-bar-row b{font-size:10.5px}
+}

@@ -22,6 +22,15 @@ const BC_PLACE_PAY = {
 const BC_ODDS_PAY = { 2: 6, 12: 6, 3: 3, 11: 3, 4: 2, 10: 2, 5: 1.5, 9: 1.5, 6: 1.2, 8: 1.2 };
 const BC_ODDS_LABEL = { 2: '6:1', 12: '6:1', 3: '3:1', 11: '3:1', 4: '2:1', 10: '2:1', 5: '3:2', 9: '3:2', 6: '6:5', 8: '6:5' };
 const BC_HARD_PAY = { 4: { payout: 7, label: '7:1' }, 6: { payout: 9, label: '9:1' }, 8: { payout: 9, label: '9:1' }, 10: { payout: 7, label: '7:1' } };
+/* Hop bets: call the exact next roll. Easy hop (two different dice) pays 15:1, hard hop (a double) pays 30:1. */
+const BC_HOP_PAY = { easy: 15, hard: 30 };
+const BC_HOP_EDGE = { easy: -1 / 9, hard: -5 / 36 };
+const BC_HOPS = [];
+for (let ha = 1; ha <= 6; ha++) for (let hb = ha; hb <= 6; hb++) {
+  BC_HOPS.push({ key: ha + '-' + hb, a: ha, b: hb, hard: ha === hb, payout: ha === hb ? BC_HOP_PAY.hard : BC_HOP_PAY.easy });
+}
+const BC_HOP_BY_KEY = {};
+BC_HOPS.forEach((h) => { BC_HOP_BY_KEY[h.key] = h; });
 const BC_PIPS = {
   1: [[2, 2]],
   2: [[1, 1], [3, 3]],
@@ -52,6 +61,7 @@ const bcApp = {
   anySeven: 0,
   anyCraps: 0,
   hard: { 4: 0, 6: 0, 8: 0, 10: 0 },
+  hops: {},
   place: {},
   point: null,
   rolling: false,
@@ -81,12 +91,22 @@ function bcTotalBet() {
   let t = bcApp.passBet + bcApp.oddsBet + bcApp.comeBet + bcApp.fieldBet + bcApp.anySeven + bcApp.anyCraps;
   BC_NUMS.forEach((n) => { t += bcApp.place[n] || 0; t += bcApp.comePoints[n] || 0; });
   [4, 6, 8, 10].forEach((n) => { t += bcApp.hard[n] || 0; });
+  Object.keys(bcApp.hops || {}).forEach((k) => { t += bcApp.hops[k] || 0; });
   return t;
 }
 function bcComePointsTotal() {
   let t = 0;
   BC_NUMS.forEach((n) => { t += bcApp.comePoints[n] || 0; });
   return t;
+}
+function bcHopTotal() {
+  let t = 0;
+  Object.keys(bcApp.hops || {}).forEach((k) => { t += bcApp.hops[k] || 0; });
+  return t;
+}
+function bcHopLabel(key) {
+  const h = BC_HOP_BY_KEY[key];
+  return h ? h.a + ' + ' + h.b : key;
 }
 function bcMsg(text, kind) {
   bcApp.message = text;
@@ -97,11 +117,77 @@ function bcBuildSpots() {
   const wrap = document.getElementById('bcNumberSpots');
   if (!wrap) return;
   wrap.innerHTML = BC_NUMS.map((n) =>
-    '<button type="button" class="bcb-num" id="bcSpot' + n + '" data-spot="' + n + '" title="Place ' + n + ' — pays ' + BC_PLACE_PAY[n].label + '">' +
+    '<button type="button" class="bcb-num" id="bcSpot' + n + '" data-spot="' + n + '" title="Place ' + n + ' - pays ' + BC_PLACE_PAY[n].label + '">' +
       '<b>' + n + '</b><small>' + BC_PLACE_PAY[n].label + '</small>' +
       '<span class="bcb-spot-bet" id="bcBet' + n + '" hidden></span>' +
     '</button>'
   ).join('');
+}
+
+function bcBuildHopPanel() {
+  const hard = document.getElementById('bcHopHard');
+  const easy = document.getElementById('bcHopEasy');
+  if (!hard || !easy) return;
+  const opt = (h) =>
+    '<button type="button" class="bcb-hop-opt' + (h.hard ? ' is-hard' : '') + '" data-hop="' + h.key + '" title="Hop ' + h.a + ' + ' + h.b + ' — pays ' + h.payout + ':1 on the next roll">' +
+      '<b><i class="hop-die">' + h.a + '</i><span>+</span><i class="hop-die">' + h.b + '</i></b>' +
+      '<small>' + (h.hard ? 'hard' : 'easy') + ' · ' + h.payout + ':1</small>' +
+      '<em data-hop-badge="' + h.key + '" hidden></em>' +
+    '</button>';
+  hard.innerHTML = BC_HOPS.filter((h) => h.hard).map(opt).join('');
+  easy.innerHTML = BC_HOPS.filter((h) => !h.hard).map(opt).join('');
+}
+
+function bcRenderHops() {
+  const hops = bcApp.hops || {};
+  const total = bcHopTotal();
+  const bar = document.getElementById('bcSpotHop');
+  if (bar) { bar.disabled = bcApp.rolling; bar.classList.toggle('has-bet', total > 0); }
+  const bbadge = document.getElementById('bcBetHop');
+  if (bbadge) { bbadge.hidden = total <= 0; bbadge.textContent = gm(total); }
+  const strip = document.getElementById('bcHopBets');
+  if (strip) {
+    const keys = Object.keys(hops).filter((k) => (hops[k] || 0) > 0);
+    if (!keys.length) { strip.hidden = true; strip.innerHTML = ''; }
+    else {
+      strip.hidden = false;
+      strip.innerHTML = '<span class="lbl">Hop bets · next roll</span>' + keys.map((k) => {
+        const h = BC_HOP_BY_KEY[k];
+        return '<span class="bcb-hop-chip' + (h && h.hard ? ' hard' : '') + '">' + bcHopLabel(k) + ' · <b>' + gm(hops[k]) + '</b><i>' + (h ? h.payout : 0) + ':1</i></span>';
+      }).join('');
+    }
+  }
+  document.querySelectorAll('#bcHopModal [data-hop]').forEach((b) => {
+    const key = b.dataset.hop;
+    const amt = hops[key] || 0;
+    b.disabled = bcApp.rolling;
+    b.classList.toggle('has-bet', amt > 0);
+    const badge = b.querySelector('[data-hop-badge]');
+    if (badge) { badge.hidden = amt <= 0; badge.textContent = gm(amt); }
+  });
+  document.querySelectorAll('#bcHopChips [data-hop-chip]').forEach((b) => {
+    const on = +b.dataset.hopChip === bcApp.chip;
+    b.classList.toggle('on', on);
+    b.disabled = bcApp.rolling;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const note = document.getElementById('bcHopNote');
+  if (note) {
+    note.textContent = 'Chip ' + gm(bcApp.chip) + ' · ' + (bcApp.point == null ? 'come-out roll: hops still work.' : 'point ' + bcApp.point + ': hops resolve on the next roll.') + ' Tap a dice pair to add a chip.';
+  }
+}
+
+function bcOpenHop() {
+  if (bcApp.rolling) return;
+  const modal = document.getElementById('bcHopModal');
+  if (!modal) return;
+  modal.hidden = false;
+  bcRenderHops();
+  if (typeof sfx === 'function') { try { sfx('tick'); } catch (e) {} }
+}
+function bcCloseHop() {
+  const modal = document.getElementById('bcHopModal');
+  if (modal) modal.hidden = true;
 }
 
 function bcRender() {
@@ -219,6 +305,8 @@ function bcRender() {
     }
   }
 
+  bcRenderHops();
+
   /* deck */
   document.querySelectorAll('#bcChips .bcb-chip').forEach((b) => {
     const on = +b.dataset.chip === bcApp.chip;
@@ -229,7 +317,7 @@ function bcRender() {
   const clearBtn = document.getElementById('bcClear');
   if (clearBtn) {
     const locked = (bcApp.point != null && bcApp.passBet > 0) || bcComePointsTotal() > 0;
-    let removable = bcApp.oddsBet + bcApp.comeBet + bcApp.fieldBet + bcApp.anySeven + bcApp.anyCraps;
+    let removable = bcApp.oddsBet + bcApp.comeBet + bcApp.fieldBet + bcApp.anySeven + bcApp.anyCraps + bcHopTotal();
     BC_NUMS.forEach((n) => { removable += bcApp.place[n] || 0; });
     [4, 6, 8, 10].forEach((n) => { removable += bcApp.hard[n] || 0; });
     if (bcApp.point == null) removable += bcApp.passBet;
@@ -353,6 +441,18 @@ function bcPlaceBet(spot) {
     return;
   }
 
+  if (spot.indexOf('hop:') === 0) {
+    const key = spot.slice(4);
+    const h = BC_HOP_BY_KEY[key];
+    if (!h) return;
+    if (!bcTake(h.hard ? BC_HOP_EDGE.hard : BC_HOP_EDGE.easy)) return;
+    if (!bcApp.hops) bcApp.hops = {};
+    bcApp.hops[key] = (bcApp.hops[key] || 0) + chip;
+    bcMsg('Hop ' + h.a + ' + ' + h.b + ' (' + (h.hard ? 'hard' : 'easy') + ') ' + gm(bcApp.hops[key]) + ' — next roll only, pays ' + h.payout + ':1.', 'info');
+    bcRender();
+    return;
+  }
+
   if (spot.indexOf('hard') === 0) {
     const hn = +spot.slice(4);
     if (!BC_HARD_PAY[hn]) return;
@@ -373,12 +473,29 @@ function bcPlaceBet(spot) {
 
 function bcClearBets() {
   if (bcApp.rolling) return;
-  let refund = bcApp.oddsBet + bcApp.comeBet + bcApp.fieldBet + bcApp.anySeven + bcApp.anyCraps;
+  const un = (amt, edge) => { if (amt > 0 && typeof Casino !== 'undefined') Casino.unrecordWager('craps', amt, edge); };
+  let refund = bcApp.oddsBet + bcApp.comeBet + bcApp.fieldBet + bcApp.anySeven + bcApp.anyCraps + bcHopTotal();
+  un(bcApp.oddsBet, BC_EDGE.odds); un(bcApp.comeBet, BC_EDGE.come); un(bcApp.fieldBet, BC_EDGE.field);
+  un(bcApp.anySeven, BC_EDGE.any7); un(bcApp.anyCraps, BC_EDGE.anycraps);
+  Object.keys(bcApp.hops || {}).forEach((k) => {
+    const amt = bcApp.hops[k] || 0;
+    const h = BC_HOP_BY_KEY[k];
+    if (amt > 0 && h) un(amt, h.hard ? BC_HOP_EDGE.hard : BC_HOP_EDGE.easy);
+  });
   bcApp.oddsBet = 0; bcApp.comeBet = 0; bcApp.fieldBet = 0; bcApp.anySeven = 0; bcApp.anyCraps = 0;
-  BC_NUMS.forEach((n) => { refund += bcApp.place[n] || 0; bcApp.place[n] = 0; });
-  [4, 6, 8, 10].forEach((n) => { refund += bcApp.hard[n] || 0; bcApp.hard[n] = 0; });
+  bcApp.hops = {};
+  BC_NUMS.forEach((n) => {
+    const amt = bcApp.place[n] || 0;
+    un(amt, BC_EDGE['place' + n] || 0);
+    refund += amt; bcApp.place[n] = 0;
+  });
+  [4, 6, 8, 10].forEach((n) => {
+    const amt = bcApp.hard[n] || 0;
+    un(amt, BC_EDGE['hard' + n] || 0);
+    refund += amt; bcApp.hard[n] = 0;
+  });
   const lockedPass = bcApp.point != null && bcApp.passBet > 0;
-  if (!lockedPass) { refund += bcApp.passBet; bcApp.passBet = 0; }
+  if (!lockedPass) { un(bcApp.passBet, BC_EDGE.pass); refund += bcApp.passBet; bcApp.passBet = 0; }
   const lockedCome = bcComePointsTotal() > 0;
   if (refund <= 0 && !lockedPass && !lockedCome) return;
   bcApp.bankroll += refund;
@@ -429,6 +546,21 @@ function bcResolveRoll(d1, d2) {
     resolvedStake += ab;
     if (total === 2 || total === 3 || total === 12) { addProfit('Any Craps', ab * 7); addReturn(ab); } else losses.push('Any Craps');
     bcApp.anyCraps = 0;
+  }
+
+  /* ---- hop bets: one roll on the exact dice combination, working on every roll ---- */
+  const hopKeys = Object.keys(bcApp.hops || {});
+  if (hopKeys.length) {
+    hopKeys.forEach((key) => {
+      const amt = bcApp.hops[key] || 0;
+      const h = BC_HOP_BY_KEY[key];
+      if (amt <= 0 || !h) return;
+      resolvedStake += amt;
+      const hit = h.hard ? (d1 === h.a && d2 === h.b) : ((d1 === h.a && d2 === h.b) || (d1 === h.b && d2 === h.a));
+      if (hit) { addProfit('Hop ' + h.a + ' + ' + h.b, amt * h.payout); addReturn(amt); }
+      else losses.push('Hop ' + h.a + ' + ' + h.b);
+    });
+    bcApp.hops = {};
   }
 
   /* ---- hardways: working while a point is on ---- */
@@ -575,6 +707,8 @@ function bcResolveRoll(d1, d2) {
 
 function bcRollDice() {
   if (bcApp.rolling) return;
+  const hm = document.getElementById('bcHopModal');
+  if (hm && !hm.hidden) hm.hidden = true;
   bcApp.rolling = true;
   bcApp.win = 0;
   bcApp.hitNumber = null;
@@ -629,6 +763,7 @@ function bcSetMode(mode) {
 
 function bcInit() {
   bcBuildSpots();
+  bcBuildHopPanel();
   bcSetDie(document.getElementById('bcDie1'), 1);
   bcSetDie(document.getElementById('bcDie2'), 6);
 
@@ -654,6 +789,23 @@ function bcInit() {
   ['bcSpotCome', 'bcSpotField', 'bcSpotAny7', 'bcSpotAnyCraps', 'bcSpotHard4', 'bcSpotHard6', 'bcSpotHard8', 'bcSpotHard10'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', () => { if (!el.disabled) bcPlaceBet(el.dataset.spot); });
+  });
+
+  /* Hop bets picker */
+  const hopBtn = document.getElementById('bcSpotHop');
+  if (hopBtn) hopBtn.addEventListener('click', () => { if (!hopBtn.disabled) bcOpenHop(); });
+  const hopModal = document.getElementById('bcHopModal');
+  if (hopModal) hopModal.addEventListener('click', (e) => {
+    if (e.target.closest('[data-hop-close]')) { bcCloseHop(); return; }
+    const chipBtn = e.target.closest('[data-hop-chip]');
+    if (chipBtn && !chipBtn.disabled) {
+      bcApp.chip = +chipBtn.dataset.hopChip;
+      if (typeof sfx === 'function') { try { sfx('chip'); } catch (err) {} }
+      bcRender();
+      return;
+    }
+    const opt = e.target.closest('button[data-hop]');
+    if (opt && !opt.disabled) bcPlaceBet('hop:' + opt.dataset.hop);
   });
 
   const chips = document.getElementById('bcChips');
@@ -691,8 +843,12 @@ function bcInit() {
     const play = document.getElementById('crapPlayPane');
     if (!play || play.hidden) return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
+    const hm = document.getElementById('bcHopModal');
+    const hopOpen = !!(hm && !hm.hidden);
+    if (hopOpen && e.key === 'Escape') { e.preventDefault(); bcCloseHop(); return; }
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    if (hopOpen) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       if (!e.repeat) bcRollDice();

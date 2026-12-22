@@ -48,9 +48,7 @@
       <button data-tab="threecard">3-Card Poker</button>
       <button data-tab="slots">Slots</button>
       <button data-tab="leaderboard">Leaderboard</button>
-      <span class="nav-train-wrap">
-        <button type="button" id="navTrain" aria-haspopup="true" aria-expanded="false" aria-controls="trainMenu" title="Blackjack training: basic strategy, counting lessons and drills"><span class="train-label">Train</span><i aria-hidden="true">▾</i></button>
-      </span>
+      <button type="button" id="navTrain" class="nav-train" aria-haspopup="true" aria-expanded="false" aria-controls="trainMenu" title="Blackjack training: basic strategy, counting lessons and drills"><span class="train-label">Train</span><i aria-hidden="true">▾</i></button>
     </nav>
     <div class="train-menu" id="trainMenu" role="menu" hidden>
       <button type="button" role="menuitem" data-tab="basic"><b>Basic Strategy</b><small>Grade every hit, stand, double &amp; split</small></button>
@@ -1508,102 +1506,54 @@
       </div>
 
       <div id="bacLabPane" class="lab-pane" hidden>
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">Baccarat · house edge &amp; shoe math</p>
-            <h2>Baccarat: commission, odds &amp; the counting reality check</h2>
-            <p class="muted">Punto banco with an 8-deck shoe. Change the Banker commission and Tie payout to see exactly how the house edge moves — then simulate real shoes to see variance versus edge.</p>
+        <div class="lab-simple">
+          <div class="lab-head">
+            <div>
+              <p class="eyebrow">Baccarat odds lab</p>
+              <h2>What is the house edge?</h2>
+              <p class="muted">Change the commission or Tie payout and watch the edge move.</p>
+            </div>
+            <div class="seg lab-switch" id="bacLabTabs" role="tablist" aria-label="Baccarat lab tools">
+              <button type="button" class="on" data-lab-tab="odds" role="tab" aria-selected="true">Odds calculator</button>
+              <button type="button" data-lab-tab="sim" role="tab" aria-selected="false">Shoe simulator</button>
+            </div>
           </div>
-          <div class="lab-badge">8 decks · standard draw rules</div>
-        </div>
-        <div class="hud lab-hud">
-          <div><span>Player wins</span><b id="bacPWin">44.62%</b></div>
-          <div><span>Banker wins</span><b id="bacBWin">45.86%</b></div>
-          <div><span>Tie</span><b id="bacTie">9.52%</b></div>
-          <div><span>Banker edge</span><b id="bacBEdge">1.06%</b></div>
-          <div><span>Player edge</span><b id="bacPEdge">1.24%</b></div>
-          <div><span>Tie edge</span><b id="bacTEdge">14.36%</b></div>
-        </div>
-      </div>
 
-      <div class="grid2 lab-grid">
-        <div class="panel">
-          <h3>Odds &amp; edge calculator</h3>
-          <p class="small">Standard 8-deck outcome frequencies: <b>Player 44.6247%</b> · <b>Banker 45.8597%</b> · <b>Tie 9.5156%</b>. Ties push Player and Banker bets; a winning Banker bet pays 1:1 minus commission.</p>
-          <div class="controls lab-controls">
-            <div class="ctrl">
-              <span class="ctrl-label">Banker commission</span>
-              <div class="seg" id="bacCommCtl">
-                <button type="button" data-comm="0">0%</button>
-                <button type="button" data-comm="4">4%</button>
-                <button type="button" data-comm="5" class="on">5%</button>
-                <button type="button" data-comm="6">6%</button>
-                <button type="button" data-comm="10">10%</button>
+          <div class="lab-card panel" data-bac-lab="odds">
+            <div class="lab-controls-row">
+              <div class="ctrl"><span class="ctrl-label">Banker commission</span>
+                <div class="seg" id="bacCommCtl"><button type="button" data-comm="0">0%</button><button type="button" data-comm="4">4%</button><button type="button" data-comm="5" class="on">5%</button><button type="button" data-comm="6">6%</button><button type="button" data-comm="10">10%</button></div>
+              </div>
+              <div class="ctrl"><span class="ctrl-label">Tie pays</span>
+                <div class="seg" id="bacTieCtl"><button type="button" data-tie="7">7:1</button><button type="button" data-tie="8" class="on">8:1</button><button type="button" data-tie="9">9:1</button></div>
+              </div>
+              <div class="ctrl"><span class="ctrl-label">Wager</span>
+                <div class="seg" id="bacBetCtl"><button type="button" data-bet="10" class="on">$10</button><button type="button" data-bet="25">$25</button><button type="button" data-bet="50">$50</button><button type="button" data-bet="100">$100</button></div>
               </div>
             </div>
-            <div class="ctrl">
-              <span class="ctrl-label">Tie payout</span>
-              <div class="seg" id="bacTieCtl">
-                <button type="button" data-tie="7">7:1</button>
-                <button type="button" data-tie="8" class="on">8:1</button>
-                <button type="button" data-tie="9">9:1</button>
-              </div>
-            </div>
-            <div class="ctrl">
-              <span class="ctrl-label">Wager</span>
-              <div class="seg" id="bacBetCtl">
-                <button type="button" data-bet="10" class="on">$10</button>
-                <button type="button" data-bet="25">$25</button>
-                <button type="button" data-bet="50">$50</button>
-                <button type="button" data-bet="100">$100</button>
-              </div>
-            </div>
+            <div class="lab-bet-grid" id="bacBetGrid"></div>
+            <div class="lab-msg" id="bacCommissionNote" role="status" aria-live="polite"></div>
           </div>
-          <div class="outcome-bar" aria-hidden="true">
-            <div class="ob-player" id="bacBarP"></div>
-            <div class="ob-banker" id="bacBarB"></div>
-            <div class="ob-tie" id="bacBarT"></div>
-          </div>
-          <div class="legend">
-            <span><i class="dot player"></i>Player</span>
-            <span><i class="dot banker"></i>Banker</span>
-            <span><i class="dot tie"></i>Tie</span>
-          </div>
-          <div class="bet-cards" id="bacBetCards"></div>
-          <div class="callout-box" id="bacCommissionNote"></div>
-        </div>
 
-        <div class="panel">
-          <h3>Shoe simulator</h3>
-          <p class="small">Plays real 8-deck shoes with standard third-card rules, settles your chosen bet, and tracks net, drawdown and streaks. Compare the realized result with the theoretical edge.</p>
-          <div class="controls lab-controls">
-            <div class="ctrl">
-              <span class="ctrl-label">Bet on</span>
-              <div class="seg" id="bacSimBetCtl">
-                <button type="button" data-sim-bet="player">Player</button>
-                <button type="button" data-sim-bet="banker" class="on">Banker</button>
-                <button type="button" data-sim-bet="tie">Tie</button>
+          <div class="lab-card panel" data-bac-lab="sim" hidden>
+            <div class="lab-controls-row">
+              <div class="ctrl"><span class="ctrl-label">Bet on</span>
+                <div class="seg" id="bacSimBetCtl"><button type="button" data-sim-bet="player">Player</button><button type="button" data-sim-bet="banker" class="on">Banker</button><button type="button" data-sim-bet="tie">Tie</button></div>
               </div>
-            </div>
-            <div class="ctrl">
-              <span class="ctrl-label">Hands</span>
-              <div class="seg" id="bacSimHandsCtl">
-                <button type="button" data-hands="1000" class="on">1,000</button>
-                <button type="button" data-hands="10000">10,000</button>
-                <button type="button" data-hands="50000">50,000</button>
+              <div class="ctrl"><span class="ctrl-label">Hands</span>
+                <div class="seg" id="bacSimHandsCtl"><button type="button" data-hands="1000" class="on">1,000</button><button type="button" data-hands="10000">10,000</button><button type="button" data-hands="50000">50,000</button></div>
               </div>
+              <button class="btn primary lab-run" id="bacSimRun" type="button">Run simulation</button>
             </div>
-            <div class="ctrl"><span class="ctrl-label">Wager per hand</span><b class="lab-readout" id="bacSimStake">$10</b></div>
+            <p class="small lab-status" id="bacSimStatus">Deals real 8-deck shoes with the 5% commission and current Tie payout.</p>
+            <div class="sim-results" id="bacSimResults"></div>
           </div>
-          <div class="sim-actions">
-            <button class="btn primary" id="bacSimRun" type="button">Run shoe simulation</button>
-            <span class="small" id="bacSimStatus">Ready.</span>
-          </div>
-          <div class="sim-results" id="bacSimResults"></div>
-          <div class="callout-box"><b>Counting reality check.</b> Baccarat is a fixed-draw game: the house edge is built into the 5% Banker commission and the Tie payout. Removing cards changes the probabilities only by tiny fractions of a percent — far less than the 1.06% Banker or 1.24% Player edge — and no count changes the fixed third-card rules. The famous “baccarat advantage” stories are illegal edge-sorting or dealer-error exploits, not counting. Treat baccarat as entertainment math, not a beatable count game.</div>
+
+          <details class="lab-more">
+            <summary>Why card counting does not beat baccarat</summary>
+            <p>Removing cards changes baccarat odds by only tiny fractions of a percent — far less than the 1.06% Banker edge — and the third-card rules are fixed, so there is no decision to vary. Treat baccarat as entertainment; the only real edge comes from choosing Banker and avoiding Tie.</p>
+          </details>
         </div>
-      </div>
       </div>
     </section>
 
@@ -1680,8 +1630,13 @@
                   <div class="bcb-bars">
                     <button type="button" class="bcb-bar bcb-come" id="bcSpotCome" data-spot="come">
                       <span class="bcb-bar-title">COME</span>
-                      <small id="bcComeSub">Available once a point is on — 7 wins, other totals travel</small>
+                      <small id="bcComeSub">Available once a point is on - 7 wins, other totals travel</small>
                       <em class="bcb-bar-bet" id="bcBetCome" hidden></em>
+                    </button>
+                    <button type="button" class="bcb-bar bcb-hop" id="bcSpotHop" aria-haspopup="dialog" aria-controls="bcHopModal">
+                      <span class="bcb-bar-title">HOP</span>
+                      <small>Next roll · 15:1 easy / 30:1 hard</small>
+                      <em class="bcb-bar-bet" id="bcBetHop" hidden></em>
                     </button>
                     <button type="button" class="bcb-bar bcb-field" id="bcSpotField" data-spot="field">
                       <span class="bcb-bar-title">FIELD</span>
@@ -1700,6 +1655,7 @@
                     </button>
                   </div>
                   <div class="bcb-comepoints" id="bcComePoints" hidden></div>
+                  <div class="bcb-comepoints bcb-hopbets" id="bcHopBets" hidden></div>
                 </div>
               </div>
             </div>
@@ -1740,113 +1696,65 @@
       </div>
 
       <div id="crapLabPane" class="lab-pane" hidden>
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">Crapless bubble craps · dice math lab</p>
-            <h2>Crapless Craps: every roll is independent — the edge is in the payouts</h2>
-            <p class="muted">Crapless craps turns 2, 3, 11 and 12 into point numbers. Dice have no memory, so there is nothing to count; see exactly how the payout table builds the house edge and test the bets in a roll simulator.</p>
+        <div class="lab-simple">
+          <div class="lab-head">
+            <div>
+              <p class="eyebrow">Crapless craps odds lab</p>
+              <h2>Which bets are worth it?</h2>
+              <p class="muted">Pick a bet to see the payout and true house edge — then test it in a roll simulator.</p>
+            </div>
+            <div class="seg lab-switch" id="crapLabTabs" role="tablist" aria-label="Crapless craps lab tools">
+              <button type="button" class="on" data-lab-tab="edge" role="tab" aria-selected="true">Bet explorer</button>
+              <button type="button" data-lab-tab="sim" role="tab" aria-selected="false">Roll simulator</button>
+            </div>
           </div>
-          <div class="lab-badge">2d6 · independent rolls</div>
-        </div>
-        <div class="hud lab-hud">
-          <div><span>Crapless pass edge</span><b id="crapPassEdge">5.38%</b></div>
-          <div><span>Standard pass edge</span><b id="crapStdEdge">1.41%</b></div>
-          <div><span>Pass win chance</span><b id="crapPassWin">47.31%</b></div>
-          <div><span>Best place bet</span><b>6 / 8 · 1.52%</b></div>
-          <div><span>Worst place bet</span><b>2 / 12 · 7.14%</b></div>
-        </div>
-      </div>
 
-      <div class="grid2 lab-grid">
-        <div class="panel">
-          <h3>Dice distribution &amp; bet edge analyzer</h3>
-          <div class="dice-grid" id="crapDice" aria-label="Two-dice sum probabilities"></div>
-          <p class="small">Two fair dice: 36 equally likely outcomes. The chance a number rolls before 7 is <b>ways(number) ÷ (ways(number) + 6)</b>; the fair payout is <b>6 : ways</b>. Casinos pay less.</p>
-          <div class="controls lab-controls">
-            <div class="ctrl">
-              <span class="ctrl-label">Bet</span>
-              <div class="seg" id="crapBetCtl">
-                <button type="button" data-cbet="pass" class="on">Crapless pass line</button>
-                <button type="button" data-cbet="stdpass">Standard pass line</button>
-                <button type="button" data-cbet="2">Place 2 / 12</button>
-                <button type="button" data-cbet="3">Place 3 / 11</button>
-                <button type="button" data-cbet="4">Place 4 / 10</button>
-                <button type="button" data-cbet="5">Place 5 / 9</button>
-                <button type="button" data-cbet="6">Place 6 / 8</button>
+          <div class="lab-card panel" data-crap-lab="edge">
+            <div class="lab-controls-row">
+              <div class="ctrl lab-ctrl-wide"><label class="ctrl-label" for="crapBetSelect">Choose a bet</label>
+                <select id="crapBetSelect" class="lab-select"></select>
+              </div>
+              <div class="ctrl"><span class="ctrl-label">Wager</span>
+                <div class="seg" id="crapStakeCtl"><button type="button" data-cstake="10" class="on">$10</button><button type="button" data-cstake="25">$25</button><button type="button" data-cstake="50">$50</button><button type="button" data-cstake="100">$100</button></div>
               </div>
             </div>
-            <div class="ctrl">
-              <span class="ctrl-label">Wager</span>
-              <div class="seg" id="crapStakeCtl">
-                <button type="button" data-cstake="10" class="on">$10</button>
-                <button type="button" data-cstake="25">$25</button>
-                <button type="button" data-cstake="50">$50</button>
-                <button type="button" data-cstake="100">$100</button>
-              </div>
+            <div class="crap-result-row">
+              <div class="crap-big"><span id="crapEdgeLabel">House edge</span><b id="crapEdgeBig">5.38%</b><em id="crapEv">-$0.54 per $10</em></div>
+              <div class="crap-facts" id="crapFacts"></div>
             </div>
+            <div class="lab-msg" id="crapNote" role="status" aria-live="polite"></div>
           </div>
-          <div class="bet-cards" id="crapBetCards"></div>
-          <div class="callout-box" id="crapNote"></div>
-        </div>
 
-        <div class="panel">
-          <h3>Roll simulator</h3>
-          <p class="small">Simulates independent dice rolls to resolve your chosen bet repeatedly. For place bets a cycle ends when the number or 7 rolls; for pass-line bets a cycle is one shooter (come-out + point). Other rolls are ignored.</p>
-          <div class="controls lab-controls">
-            <div class="ctrl">
-              <span class="ctrl-label">Simulate bet</span>
-              <div class="seg" id="crapSimBetCtl">
-                <button type="button" data-csim="pass" class="on">Crapless pass</button>
-                <button type="button" data-csim="stdpass">Standard pass</button>
-                <button type="button" data-csim="2">Place 2 / 12</button>
-                <button type="button" data-csim="3">Place 3 / 11</button>
-                <button type="button" data-csim="4">Place 4 / 10</button>
-                <button type="button" data-csim="5">Place 5 / 9</button>
-                <button type="button" data-csim="6">Place 6 / 8</button>
-              </div>
+          <div class="lab-quick panel">
+            <h3>Quick picks</h3>
+            <div class="quick-grid" id="crapQuick">
+              <button type="button" class="quick-bet good" data-cbet="odds"><span>Odds</span><b>0.00%</b><small>Fair — needs a Pass Line bet</small></button>
+              <button type="button" class="quick-bet good" data-cbet="place6"><span>Place 6 / 8</span><b>1.52%</b><small>Best crapless place bet</small></button>
+              <button type="button" class="quick-bet mid" data-cbet="pass"><span>Crapless pass</span><b>5.38%</b><small>Worse than standard craps</small></button>
+              <button type="button" class="quick-bet bad" data-cbet="any7"><span>Any 7</span><b>16.67%</b><small>One roll, long-shot</small></button>
             </div>
-            <div class="ctrl">
-              <span class="ctrl-label">Cycles</span>
-              <div class="seg" id="crapCyclesCtl">
-                <button type="button" data-cycles="200" class="on">200</button>
-                <button type="button" data-cycles="1000">1,000</button>
-                <button type="button" data-cycles="5000">5,000</button>
-              </div>
-            </div>
-            <div class="ctrl"><span class="ctrl-label">Wager</span><b class="lab-readout" id="crapSimStake">$10</b></div>
           </div>
-          <div class="sim-actions">
-            <button class="btn primary" id="crapSimRun" type="button">Roll the dice</button>
-            <span class="small" id="crapSimStatus">Ready.</span>
-          </div>
-          <div class="sim-results" id="crapSimResults"></div>
-          <div class="callout-box"><b>Bubble craps &amp; “cheating” reality check.</b> Bubble craps is an RNG (or a sealed dice bubble): every roll is independent with P(7) = 1/6 on every roll. There is no card counting, no “hot number” memory, and dice-setting or rhythm does not change the math. The only lever is the payout table: avoid the crapless pass line (5.38% vs 1.41% standard), avoid the 2/12 place bets (7.14%), and if you play, 6/8 places (1.52%) are the least costly — while any fair odds bet behind a line bet carries 0% edge. Tampering with a machine is fraud, not math.</div>
-        </div>
-      </div>
 
-      <div class="panel lab-compare">
-        <h3>House-edge cheat sheet — lower is better</h3>
-        <p class="small">Long-run expected loss per dollar wagered. Edge is not the whole story: variance, bet limits and how much bankroll you need matter too. Blackjack is the only game on this page where legal counting can flip the edge in your favour.</p>
-        <table class="ramp edge-table">
-          <thead><tr><th>Game / bet</th><th>House edge</th><th>What it means</th></tr></thead>
-          <tbody>
-            <tr><td>Blackjack — basic strategy</td><td>≈ 0.5%*</td><td>Depends on rules (3:2 blackjack, dealer stands soft 17, double after split, etc.). Counting + a bet spread can turn this positive.</td></tr>
-            <tr><td>Craps — odds bet (behind a line bet)</td><td>0.00%</td><td>Paid at true odds; fair, but max odds are limited and you must make a line bet first.</td></tr>
-            <tr><td>Baccarat — Banker (5% commission)</td><td>1.06%</td><td>Lowest edge in baccarat; ties push. Commission is what flips Banker from a player edge to a house edge.</td></tr>
-            <tr><td>Baccarat — Player</td><td>1.24%</td><td>No commission, but Banker wins slightly more often.</td></tr>
-            <tr><td>Craps — standard pass line</td><td>1.41%</td><td>Come-out 7/11 wins, 2/3/12 loses; points 4-10.</td></tr>
-            <tr><td>Craps — crapless place 6 / 8</td><td>1.52%</td><td>Best crapless place bet: pays 7:6 vs true 6:5.</td></tr>
-            <tr><td>Craps — crapless place 5 / 9</td><td>4.00%</td><td>Pays 7:5 vs true 3:2.</td></tr>
-            <tr><td>Craps — crapless pass line</td><td>5.38%</td><td>2, 3, 11 and 12 become points; nearly 4 points worse than standard craps.</td></tr>
-            <tr><td>Craps — crapless place 3 / 11</td><td>6.25%</td><td>Pays 11:4 vs true 3:1.</td></tr>
-            <tr><td>Craps — crapless place 4 / 10</td><td>6.67%</td><td>Pays 9:5 vs true 2:1.</td></tr>
-            <tr><td>Craps — crapless place 2 / 12</td><td>7.14%</td><td>Pays 11:2 vs true 6:1 — the worst crapless bet.</td></tr>
-            <tr><td>Baccarat — Tie (8:1)</td><td>14.36%</td><td>Huge payout, huge edge. 9:1 reduces it to ~4.8% where offered; 7:1 is worse.</td></tr>
-          </tbody>
-        </table>
-        <p class="small">*Illustrative common Las Vegas strip rule set. Always check the table rules — rule variations and side bets move the edge.</p>
-      </div>
+          <div class="lab-card panel" data-crap-lab="sim" hidden>
+            <div class="lab-controls-row">
+              <div class="ctrl lab-ctrl-wide"><label class="ctrl-label" for="crapSimSelect">Simulate a bet</label>
+                <select id="crapSimSelect" class="lab-select"></select>
+              </div>
+              <div class="ctrl"><span class="ctrl-label">Cycles</span>
+                <div class="seg" id="crapCyclesCtl"><button type="button" data-cycles="200" class="on">200</button><button type="button" data-cycles="1000">1,000</button><button type="button" data-cycles="5000">5,000</button></div>
+              </div>
+              <button class="btn primary lab-run" id="crapSimRun" type="button">Roll the dice</button>
+            </div>
+            <p class="small lab-status" id="crapSimStatus">One cycle = one fully resolved bet, using fair dice and the real payout.</p>
+            <div class="sim-results" id="crapSimResults"></div>
+          </div>
+
+          <details class="lab-more">
+            <summary>All bets ranked by house edge</summary>
+            <div class="edge-bars" id="crapEdgeBars"></div>
+            <p class="lab-foot-note">Lower is better. Odds are fair but need a Pass Line bet; every other crapless bet carries a built-in edge. Hop bets resolve on the next roll and work on come-out rolls too.</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -2168,6 +2076,40 @@
 <div class="round-modal mp-modal" id="mpRoundModal" hidden>
   <div class="round-modal-card mp-card" role="dialog" aria-modal="true" aria-label="End of round">
     <div id="mpRoundBody"></div>
+  </div>
+</div>
+
+<!-- Hop bets picker (one-roll dice-combination bets) -->
+<div class="bcb-hop-modal" id="bcHopModal" hidden>
+  <div class="bcb-hop-backdrop" data-hop-close></div>
+  <div class="bcb-hop-card" role="dialog" aria-modal="true" aria-labelledby="bcHopTitle">
+    <div class="bcb-hop-head">
+      <div>
+  <h4 id="bcHopTitle">Hop bets</h4>
+  <p>Call the exact next roll. <b>Easy hops</b> (two different dice) pay <b>15:1</b>. <b>Hard hops</b> (doubles) pay <b>30:1</b>. One roll only — win or lose on the next roll.</p>
+      </div>
+      <button type="button" class="bcb-hop-close" data-hop-close aria-label="Close hop bets">×</button>
+    </div>
+    <div class="bcb-hop-section">
+      <div class="bcb-hop-label">Hard hops <small>doubles · 30:1</small></div>
+      <div class="bcb-hop-grid hard" id="bcHopHard"></div>
+    </div>
+    <div class="bcb-hop-section">
+      <div class="bcb-hop-label">Easy hops <small>two different dice · 15:1</small></div>
+      <div class="bcb-hop-grid easy" id="bcHopEasy"></div>
+    </div>
+    <div class="bcb-hop-foot">
+      <div class="bcb-hop-foot-left">
+  <div class="bcb-hop-chips" id="bcHopChips" aria-label="Hop bet chip size">
+    <button type="button" class="bcb-hop-chipbtn c5" data-hop-chip="5" aria-pressed="false">$5</button>
+    <button type="button" class="bcb-hop-chipbtn c10 on" data-hop-chip="10" aria-pressed="true">$10</button>
+    <button type="button" class="bcb-hop-chipbtn c25" data-hop-chip="25" aria-pressed="false">$25</button>
+    <button type="button" class="bcb-hop-chipbtn c100" data-hop-chip="100" aria-pressed="false">$100</button>
+  </div>
+  <span class="bcb-hop-note" id="bcHopNote">Tap a dice pair to place your chip. Tap again to add another.</span>
+      </div>
+      <button type="button" class="btn primary small" data-hop-close>Done</button>
+    </div>
   </div>
 </div>
 
