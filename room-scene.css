@@ -99,34 +99,6 @@
 #tab-roulette .scene-fig.fig-3{left:19%;top:50px;width:78px}
 #tab-roulette .scene-fig.fig-4{left:81%;top:50px;width:78px}
 
-/* ---------- Craps: craps table in the same room, dealer clearly behind the layout ---------- */
-#bcMachine{
-  position:relative;overflow:hidden;isolation:isolate;padding:148px 12px 12px;border-radius:24px;
-  background:linear-gradient(180deg,#15110e 0%,#0a0807 100%);
-  border:1px solid rgba(217,178,98,.36);
-  box-shadow:0 34px 74px -36px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.07);
-}
-#bcMachine::before,#bcMachine::after{display:none}
-#bcMachine .bcb-marquee{display:none}
-#bcMachine .bcb-stage{position:relative;z-index:4}
-#bcMachine .bcb-stage::before{
-  content:"";position:absolute;left:-12px;right:-12px;top:-14px;height:14px;z-index:3;
-  background:linear-gradient(180deg,#6b4729 0%,#412917 45%,#180f09 100%);
-  border-top:1px solid rgba(255,224,170,.28);box-shadow:0 8px 18px -6px rgba(0,0,0,.7);
-}
-#bcMachine .bcb-meters .bcb-meter{background:rgba(10,8,7,.78);border-color:rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#bcMachine .bcb-felt{
-  position:relative;z-index:4;border:2px solid rgba(217,178,98,.46);border-radius:16px;
-  box-shadow:0 0 0 5px #2c1e10,inset 0 0 22px rgba(0,0,0,.35);
-}
-#bcMachine .bcb-message{position:relative;z-index:4;background:rgba(8,7,6,.82)}
-#bcMachine .bcb-deck{position:relative;z-index:4}
-#bcMachine .scene-dealer{top:14px;width:clamp(128px,15%,170px)}
-#bcMachine .scene-fig.fig-1{left:8%;top:32px;width:104px}
-#bcMachine .scene-fig.fig-2{left:92%;top:32px;width:104px}
-#bcMachine .scene-fig.fig-3{left:22%;top:18px;width:88px}
-#bcMachine .scene-fig.fig-4{left:78%;top:18px;width:88px}
-
 /* ---------- Mobile: tighter room band, keep only two seated friends ---------- */
 @media (max-width:760px){
   .scene-dealer{width:108px}
@@ -144,10 +116,6 @@
   #tab-roulette .scene-dealer{top:40px;width:104px}
   #tab-roulette .scene-fig.fig-1{left:10%;top:54px;width:72px}
   #tab-roulette .scene-fig.fig-2{left:90%;top:54px;width:72px}
-  #bcMachine{padding-top:118px}
-  #bcMachine .scene-dealer{top:8px;width:116px}
-  #bcMachine .scene-fig.fig-1{left:10%;top:26px;width:78px}
-  #bcMachine .scene-fig.fig-2{left:90%;top:26px;width:78px}
 }
 
 /* ---------- Seated slot + video poker cabinets in the same room ---------- */
@@ -162,10 +130,6 @@
 #tab-videopoker .vp-machine > *:not(.scene-room):not(.scene-seats){
   position:relative;z-index:4;max-width:920px;margin-left:auto;margin-right:auto;
 }
-#slotMachine .scene-fig.fig-1{left:9%;top:104px;width:112px;z-index:2}
-#slotMachine .scene-fig.fig-2{left:91%;top:104px;width:112px;z-index:2}
-#tab-videopoker .scene-fig.fig-1{left:9%;top:96px;width:112px;z-index:2}
-#tab-videopoker .scene-fig.fig-2{left:91%;top:96px;width:112px;z-index:2}
 #slotMachine .slot-cabinet-top{margin-bottom:8px}
 #slotMachine .slot-screen{
   border-width:4px;border-color:#c59a47;
@@ -179,7 +143,6 @@
 }
 @media (max-width:760px){
   #slotMachine,#tab-videopoker .vp-machine{padding:14px 10px 12px}
-  #slotMachine .scene-fig,#tab-videopoker .scene-fig{display:none}
 }
 
 /* ============================================================
@@ -289,13 +252,6 @@
 #tab-videopoker .vp-cabinet .gm-msg{
   border-radius:10px;border-color:rgba(217,178,98,.3);
   background:linear-gradient(180deg,#05070c,#0c1018);box-shadow:inset 0 2px 10px rgba(0,0,0,.7);
-}
-#slotMachine .scene-fig.fig-1{left:7.5%;top:132px;width:124px;z-index:2}
-#slotMachine .scene-fig.fig-2{left:92.5%;top:132px;width:124px;z-index:2}
-#tab-videopoker .scene-fig.fig-1{left:7.5%;top:122px;width:124px;z-index:2}
-#tab-videopoker .scene-fig.fig-2{left:92.5%;top:122px;width:124px;z-index:2}
-@media (max-width:1100px){
-  #slotMachine .scene-fig,#tab-videopoker .scene-fig{display:none}
 }
 @media (max-width:760px){
   #slotMachine,#tab-videopoker .vp-machine{padding:14px 10px 64px}
