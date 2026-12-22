@@ -969,3 +969,26 @@ body.round-modal-open{overflow:hidden}
   .table-panel.mp-active{padding:10px 12px}
   .table-panel.mp-active .table-console{margin-top:0}
 }
+
+/* ============================================================
+   SIMPLIFIED REFERENCE PANELS (cheat sheet / strategy chart folds)
+   ============================================================ */
+.cs-fold{display:block;padding:0 16px}
+.cs-fold > summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:15px 0;font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.cs-fold > summary::-webkit-details-marker{display:none}
+.cs-fold > summary::after{content:"+";margin-left:auto;font-size:17px;font-weight:500;line-height:1;letter-spacing:0;color:var(--muted)}
+.cs-fold[open] > summary::after{content:"-"}
+.cs-fold .cs-fold-title{font:inherit}
+.cs-fold .cs-fold-sub{font-size:10.5px;color:var(--muted);letter-spacing:.01em;text-transform:none;font-weight:600}
+.cs-fold .cs-fold-body{padding:0 0 14px}
+.cs-fold .cs-fold-body > :first-child{margin-top:0}
+.cs-fold .strategy-scroll{margin:0}
+.cs-fold .mini-ramp{margin-top:0}
+
+/* keep folded reference cards compact (don't stretch empty boxes) */
+#tableLearn,#basicCheat{align-items:start}
+@media (max-width:760px){
+  #tableSettings{display:inline-flex}
+  .table-panel > .table-setup-card{display:none}
+  .table-panel.setup-open > .table-setup-card{display:block;position:static;margin-top:10px;padding:13px 12px 11px;border-radius:16px}
+}

@@ -638,27 +638,27 @@
               <div class="empty-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
               <div class="welcome-tag">Welcome to the table</div>
               <h3 class="empty-title">Your seat is ready</h3>
-              <p class="empty-lead">Press <b>Start playing</b> for a $1,000 buy-in. The dealer opens and shuffles a <b>fresh shoe</b>, so the running count starts at <b>0</b>.</p>
+              <p class="empty-lead">Press <b>Start playing</b> for a $1,000 buy-in and a fresh shoe — the running count starts at <b>0</b>.</p>
               <ol class="first-steps">
-                <li><b><span>1</span>Count the easy way — cancel pairs</b><em>2–6 are +1 · 7–9 are 0 · 10–A are −1. Cancel a low card against a high card and forget them — only the leftovers change the count. Other seats and the dealer's upcard count too; the hole card counts when it flips.</em></li>
-                <li><b><span>2</span>Read the tray in whole decks</b><em>There is no deck counter on the felt. Read the <strong>discard tray</strong> to the nearest full deck (1, 2, 3…), subtract from the starting shoe, and skip half-decks completely.</em></li>
-                <li><b><span>3</span>Play your hand</b><em>On your turn call Hit, Stand, Double or Split (keys H · S · D · P). Every other seat plays basic strategy while the dealer slides cards from the shoe.</em></li>
-                <li><b><span>4</span>Report count + tray read</b><em>TC = RC ÷ whole decks left. Shortcut: 1 deck → RC unchanged · 2 → halve · 3 → thirds · 4 → quarters · 5 → double, then ÷10. Example: RC +9 with 3 decks left → 9 ÷ 3 = +3. Not sure? Ask the coach.</em></li>
+                <li><b><span>1</span>Count the easy way</b><em>2–6 = +1 · 7–9 = 0 · 10–A = −1. Cancel low + high pairs; only leftovers count.</em></li>
+                <li><b><span>2</span>Read the tray</b><em>Read the discard tray in whole decks, then subtract from the shoe size.</em></li>
+                <li><b><span>3</span>Play your hand</b><em>On your turn call Hit, Stand, Double or Split (keys H · S · D · P).</em></li>
+                <li><b><span>4</span>Report count + tray</b><em>TC = RC ÷ whole decks left. Drop the fraction — true count is always whole.</em></li>
               </ol>
-              <p class="small">Dealer stands on all 17s · Blackjack pays 3:2 · $10 minimum · Split up to 4 hands · At 70% suspicion the dealer calls the pit boss; at 100% you're backed off.<br><b>Cut card</b> sets how deep the shoe is cut (Early / Standard / Deep). Choose <b>Join mid-shoe</b> before Start to practise walking up to a table already in play — the tray already has cards in it and your count starts at 0 from arrival.</p>
+              <p class="small">Dealer stands on all 17s · Blackjack pays 3:2 · $10 minimum · Split to 4 hands · At 70% suspicion the pit is called. <b>Table setup</b> has cut card and mid-shoe options.</p>
             </div>
             <div class="welcome-card empty-book" data-book-only>
               <div class="empty-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
               <div class="welcome-tag">Normal blackjack · house rules</div>
               <h3 class="empty-title">Play by the book</h3>
-              <p class="empty-lead">Normal blackjack, graded by basic strategy — with the same <b>counting tools</b> and <b>suspicion meter</b> as Table Play. Count on your own; there's no count quiz here. Press <b>Start playing</b> for a $1,000 buy-in.</p>
+              <p class="empty-lead">Normal blackjack, graded by basic strategy. Press <b>Start playing</b> for a $1,000 buy-in.</p>
               <ol class="book-steps">
-                <li><b><span>1</span>Read your hand + the dealer's upcard</b><em>Hard totals, soft totals (an Ace counted as 11), or a pair. Make the book play on every decision.</em></li>
-                <li><b><span>2</span>Call Hit / Stand / Double / Split</b><em>Keys H · S · D · P. Your decision is graded immediately against the basic-strategy chart, and every decision is reviewed after the hand. There is no count-entry checkpoint at the bottom in this mode.</em></li>
-                <li><b><span>3</span>Count on your own + stay under the radar</b><em>Iron Man, Tray guide and Lost count? Reset work just like Table Play. The same <b>suspicion meter</b> is live: $10–$20 action stays cool, $30–$40 earns a tiny glance at high counts, and $50+ action draws real heat. At 70% the pit is called; at 100% you're backed off.</em></li>
-                <li><b><span>4</span>Real seat order</b><em>You are not always first. Pick Random, First, Middle or Last base in "Your seat" — the dealer deals and players act from first base around to third base. The view stays first-person, centred on you.</em></li>
+                <li><b><span>1</span>Read your hand + upcard</b><em>Hard total, soft total, or a pair.</em></li>
+                <li><b><span>2</span>Make the book play</b><em>Hit, Stand, Double or Split (keys H · S · D · P). Graded instantly.</em></li>
+                <li><b><span>3</span>Count on your own</b><em>Same Hi-Lo values and suspicion meter as Table Play. No count quiz here.</em></li>
+                <li><b><span>4</span>Real seat order</b><em>Pick Random, First, Middle or Last in <b>Table setup</b>.</em></li>
               </ol>
-              <p class="small">Dealer stands on all 17s · Blackjack pays 3:2 · $10 minimum · Double any two cards · Double after split · Split up to 4 hands · Split aces one card · No surrender. Book review only — no count or tray-read quiz on this tab.</p>
+              <p class="small">Dealer stands all 17s · Blackjack pays 3:2 · Double any two cards · Double after split · Split to 4 hands · No surrender.</p>
             </div>
           </div>
           </div><!-- /felt-scene -->
@@ -688,64 +688,63 @@
         </div>
         <div class="cs-block">
           <h4>Easiest count <span>cancel pairs</span></h4>
-          <p class="small"><b>7–9 are invisible.</b> A low card (2–6, +1) cancels a high card (10–A, −1). Cross out pairs; only leftovers change the count.</p>
-          <p class="small"><b>Example:</b> 5 (+1) + K (−1) → cancel → 0 · 2 + 4 + Q → one low left → <b>+1</b>. Keep one running total.</p>
+          <p class="small"><b>Cancel a low (2–6) against a high (10–A).</b> 7–9 are invisible. Only leftovers change the count.</p>
+          <p class="small"><b>Example:</b> 5 + K → 0 · 2 + 4 + Q → one low left → <b>+1</b>.</p>
         </div>
-        <div class="cs-block">
-          <h4>Decks left &amp; TC <span>whole decks only</span></h4>
-          <p class="small"><b>Decks left = shoe − tray.</b> Read the discard tray to the nearest <b>whole deck</b> (3, 4, 5…). Then <b>TC = RC ÷ that whole number</b> — no .5 math. Drop the fraction: <b>true count is always a whole number</b> (+9 ÷ 6 = 1.5 → +1).</p>
-          <table class="ramp mini-ramp shortcut-table">
-            <tr><th>Decks left</th><th>Do this</th><th>Example</th></tr>
-            <tr><td>1</td><td>RC stays</td><td>+5 ÷ 1 = +5</td></tr>
-            <tr><td>2</td><td>halve</td><td>+6 ÷ 2 = +3</td></tr>
-            <tr><td>3</td><td>thirds</td><td>+9 ÷ 3 = +3</td></tr>
-            <tr><td>4</td><td>quarters</td><td>+8 ÷ 4 = +2</td></tr>
-            <tr><td>5</td><td>×2, then ÷10</td><td>+8 ÷ 5 = 1.6 → +1</td></tr>
-            <tr><td>6</td><td>halve, then ÷3</td><td>+9 ÷ 6 = 1.5 → +1</td></tr>
-          </table>
-          <p class="small"><b>Example:</b> tray ≈ 3 decks in a 6-deck shoe → 6 − 3 = <b>3</b> left. RC +9 → 9 ÷ 3 = <b>+3</b>. With RC +1 and 6 left → 1 ÷ 6 = 0.2 → drop the fraction → <b>0</b> (bet the minimum).</p>
-          <p class="small"><b>Optional half-deck precision:</b> double the RC, then divide by 2 × decks — 2.5 left → ÷5, 3.5 left → ÷7, 1.5 left → ÷3. Example: RC +8, 2.5 left → 16 ÷ 5 = 3.2 → drop the fraction → <b>+3</b>.</p>
-        </div>
-        <div class="cs-block">
-          <h4>Before your first hand</h4>
-          <p class="small"><b>Fresh shoe = count 0.</b> The count carries from round to round until the dealer reshuffles, then it resets to 0.</p>
-          <p class="small">Walked up mid-shoe? You can't know the count yet. Wait for the shuffle, or back-count from a fresh shoe. Here every session starts fresh at 0.</p>
-        </div>
-        <div class="cs-block">
-          <h4>Your move</h4>
-          <div class="cs-keys">
-            <span class="k-hit"><b>Hit</b><kbd>H</kbd></span>
-            <span class="k-stand"><b>Stand</b><kbd>S</kbd></span>
-            <span class="k-double"><b>Double</b><kbd>D</kbd></span>
-            <span class="k-split"><b>Split</b><kbd>P</kbd></span>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Decks left &amp; true count</span><span class="cs-fold-sub">whole decks only</span></summary>
+          <div class="cs-fold-body">
+            <p class="small"><b>Decks left = shoe − tray.</b> Round the tray to a whole deck. <b>TC = RC ÷ that number</b> — drop the fraction; true count is always whole (+9 ÷ 6 = 1.5 → +1).</p>
+            <table class="ramp mini-ramp shortcut-table">
+              <tr><th>Decks left</th><th>Do this</th><th>Example</th></tr>
+              <tr><td>1</td><td>RC stays</td><td>+5 ÷ 1 = +5</td></tr>
+              <tr><td>2</td><td>halve</td><td>+6 ÷ 2 = +3</td></tr>
+              <tr><td>3</td><td>thirds</td><td>+9 ÷ 3 = +3</td></tr>
+              <tr><td>4</td><td>quarters</td><td>+8 ÷ 4 = +2</td></tr>
+              <tr><td>5</td><td>×2, then ÷10</td><td>+8 ÷ 5 = 1.6 → +1</td></tr>
+              <tr><td>6</td><td>halve, then ÷3</td><td>+9 ÷ 6 = 1.5 → +1</td></tr>
+            </table>
+            <p class="small">Example: tray ≈ 3 decks in a 6-deck shoe → 3 left. RC +9 → 9 ÷ 3 = <b>+3</b>.</p>
           </div>
-          <p class="small">Double takes one more card and doubles your wager. Split turns a pair into two hands with a second wager — split aces get one card each. Up to 4 hands.</p>
-        </div>
-        <div class="cs-block">
-          <h4>Bet ramp <span>1 unit = $10</span></h4>
-          <table class="ramp mini-ramp">
-            <tr><th>TC</th><th>Bet</th><th>Ins.</th></tr>
-            <tr><td>≤ +1</td><td>$10</td><td>No</td></tr>
-            <tr><td>+2</td><td>$20</td><td>No</td></tr>
-            <tr><td>+3</td><td>$30</td><td>Yes</td></tr>
-            <tr><td>+4+</td><td>$40+</td><td>Yes</td></tr>
-          </table>
-        </div>
-        <div class="cs-block">
-          <h4>Your turn = freeze <span>never lose the count</span></h4>
-          <p class="small"><b>Before you act, lock the count.</b> Decide Hit/Stand from your hand vs the dealer's upcard. Add only your hit card, then count the rest. All cards stay on the felt until the sweep — recount by seat to check.</p>
-          <p class="small"><b>Lost it? Reset:</b> start again at <b>0 from the next card</b> — never guess. Keep playing basic strategy; big bets wait for the shuffle. Use <b>Reveal answer</b> to see where you drifted.</p>
-        </div>
-        <div class="cs-block">
-          <h4>Stay under the radar</h4>
-          <p class="small">Small bets ($10–$40) are barely noticed, and $10 bets cool you down. Real heat comes from <b>$50+ action</b> — especially big bets that track a high count (the classic counter tell). At 70%+ the dealer calls the pit boss; hit 100% and he walks down and backs you off.</p>
-        </div>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Your move</span><span class="cs-fold-sub">keys &amp; rules</span></summary>
+          <div class="cs-fold-body">
+            <div class="cs-keys">
+              <span class="k-hit"><b>Hit</b><kbd>H</kbd></span>
+              <span class="k-stand"><b>Stand</b><kbd>S</kbd></span>
+              <span class="k-double"><b>Double</b><kbd>D</kbd></span>
+              <span class="k-split"><b>Split</b><kbd>P</kbd></span>
+            </div>
+            <p class="small">Double takes one card and doubles your bet. Split turns a pair into two hands (split aces get one card each), up to 4 hands.</p>
+          </div>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Bet ramp</span><span class="cs-fold-sub">1 unit = $10</span></summary>
+          <div class="cs-fold-body">
+            <table class="ramp mini-ramp">
+              <tr><th>TC</th><th>Bet</th><th>Ins.</th></tr>
+              <tr><td>≤ +1</td><td>$10</td><td>No</td></tr>
+              <tr><td>+2</td><td>$20</td><td>No</td></tr>
+              <tr><td>+3</td><td>$30</td><td>Yes</td></tr>
+              <tr><td>+4+</td><td>$40+</td><td>Yes</td></tr>
+            </table>
+          </div>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Staying sharp</span><span class="cs-fold-sub">freeze, reset, stay cool</span></summary>
+          <div class="cs-fold-body">
+            <p class="small"><b>Your turn:</b> lock the count before you act. Add only your hit card, then count the rest as it lands.</p>
+            <p class="small"><b>Lost it?</b> Reset at <b>0 from the next card</b> — never guess. Big bets wait for the shuffle.</p>
+            <p class="small"><b>Suspicion:</b> $10–$40 stays cool; <b>$50+</b> draws heat, especially at high counts. At 70% the pit is called; 100% backs you off.</p>
+          </div>
+        </details>
       </aside>
 
       <aside class="panel cheatsheet basic-cheat" id="basicCheat" data-book-only aria-label="Basic strategy chart">
         <p class="eyebrow">House rules</p>
         <h3>Basic strategy — by the book</h3>
-        <p class="small">6-deck shoe · dealer stands on all 17s · BJ pays 3:2 · double any first two cards · double after split · split up to 4 hands · split aces one card · no surrender.</p>
+        <p class="small">6-deck shoe · dealer stands all 17s · BJ pays 3:2 · double any two · double after split · split to 4 hands · split aces one card · no surrender.</p>
         <div class="cs-block">
           <h4>Hard totals <span>H hit · S stand · D double, else hit</span></h4>
           <div class="strategy-scroll">
@@ -761,54 +760,62 @@
             </table>
           </div>
         </div>
-        <div class="cs-block">
-          <h4>Soft totals <span>Ace counted as 11</span></h4>
-          <div class="strategy-scroll">
-            <table class="ramp mini-ramp strat-table">
-              <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
-              <tr><td>A,9 · 20</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
-              <tr><td>A,8 · 19</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
-              <tr><td>A,7 · 18</td><td class="s">S</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="s">S</td><td class="s">S</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>A,6 · 17</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>A,5 · 16</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>A,4 · 15</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>A,3 · 14</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>A,2 · 13</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-            </table>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Soft totals</span><span class="cs-fold-sub">Ace counted as 11</span></summary>
+          <div class="cs-fold-body">
+            <div class="strategy-scroll">
+              <table class="ramp mini-ramp strat-table">
+                <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
+                <tr><td>A,9 · 20</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+                <tr><td>A,8 · 19</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+                <tr><td>A,7 · 18</td><td class="s">S</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="s">S</td><td class="s">S</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>A,6 · 17</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>A,5 · 16</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>A,4 · 15</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>A,3 · 14</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>A,2 · 13</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              </table>
+            </div>
           </div>
-        </div>
-        <div class="cs-block">
-          <h4>Pairs <span>P split · otherwise play the total</span></h4>
-          <div class="strategy-scroll">
-            <table class="ramp mini-ramp strat-table">
-              <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
-              <tr><td>A,A</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
-              <tr><td>10,10</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
-              <tr><td>9,9</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="s">S</td></tr>
-              <tr><td>8,8</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
-              <tr><td>7,7</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>6,6</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>5,5</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>4,4</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>3,3</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-              <tr><td>2,2</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
-            </table>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Pairs</span><span class="cs-fold-sub">P split · otherwise play the total</span></summary>
+          <div class="cs-fold-body">
+            <div class="strategy-scroll">
+              <table class="ramp mini-ramp strat-table">
+                <tr><th>You</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
+                <tr><td>A,A</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
+                <tr><td>10,10</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td><td class="s">S</td></tr>
+                <tr><td>9,9</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="p">P</td><td class="p">P</td><td class="s">S</td><td class="s">S</td></tr>
+                <tr><td>8,8</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td></tr>
+                <tr><td>7,7</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>6,6</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>5,5</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="d">D</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>4,4</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>3,3</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+                <tr><td>2,2</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="p">P</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+              </table>
+            </div>
           </div>
-        </div>
-        <div class="cs-block">
-          <h4>Count on your own here <span>same Hi-Lo values + suspicion as Table Play</span></h4>
-          <div class="cs-rows">
-            <div class="cs-row plus"><b>+1</b><span>2 · 3 · 4 · 5 · 6</span></div>
-            <div class="cs-row zero"><b>0</b><span>7 · 8 · 9</span></div>
-            <div class="cs-row minus"><b>−1</b><span>10 · J · Q · K · A</span></div>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Count on your own</span><span class="cs-fold-sub">same Hi-Lo values + suspicion</span></summary>
+          <div class="cs-fold-body">
+            <div class="cs-rows">
+              <div class="cs-row plus"><b>+1</b><span>2 · 3 · 4 · 5 · 6</span></div>
+              <div class="cs-row zero"><b>0</b><span>7 · 8 · 9</span></div>
+              <div class="cs-row minus"><b>−1</b><span>10 · J · Q · K · A</span></div>
+            </div>
+            <p class="small"><b>Iron Man</b> shows live RC, TC and card tags. <b>Tray guide</b> marks whole decks. <b>Lost count? Reset</b> restarts at 0 from the next card. No count quiz on this tab.</p>
+            <p class="small"><b>Suspicion:</b> $10–$40 stays cool; <b>$50+</b> draws heat at high counts. 70% calls the pit; 100% backs you off.</p>
           </div>
-          <p class="small"><b>Iron Man</b> shows the live RC, TC equation and card tags. <b>Tray guide</b> marks whole decks on the discard tray. <b>Lost count? Reset</b> restarts at 0 from the next card. There is <b>no count-entry checkpoint</b> in Basic Strategy — just count on your own and review your book plays after each hand.</p>
-          <p class="small"><b>Suspicion:</b> $10–$20 action never adds heat; $30–$40 adds only +1.5 at TC 2+; <b>$50+ action</b> is real heat (more when it tracks a high count). At 70% the dealer calls the pit boss, at 100% you're backed off.</p>
-        </div>
-        <div class="cs-block">
-          <h4>Your seat <span>first-person view</span></h4>
-          <p class="small">The felt is always centred on you, but your <b>seat position is real</b>. <b>Random</b> picks a new seat between shoes; <b>First</b>, <b>Middle</b> or <b>Last</b> fixes it. The dealer deals and players act from first base around to third base, so you are not always first.</p>
-        </div>
+        </details>
+        <details class="cs-block cs-fold">
+          <summary><span class="cs-fold-title">Your seat</span><span class="cs-fold-sub">first-person view</span></summary>
+          <div class="cs-fold-body">
+            <p class="small">The felt stays centred on you, but seat order is real. <b>Random</b> picks a new seat between shoes; <b>First</b>, <b>Middle</b> or <b>Last</b> fixes it.</p>
+          </div>
+        </details>
       </aside>
       </div>
     </section>
@@ -818,8 +825,8 @@
         <div class="panel-head">
           <div>
             <p class="eyebrow">Learn</p>
-            <h2>Everything you need, one step at a time</h2>
-            <p class="muted">Five short lessons. Pick one, practise it with the buttons, then come back. Nothing to cram.</p>
+            <h2>Counting, one step at a time</h2>
+            <p class="muted">Pick a lesson, practise it, then move on. Short and simple.</p>
           </div>
         </div>
         <nav class="learn-nav" id="learnNav" aria-label="Learn sections">
@@ -854,39 +861,24 @@
               <div class="vdesc">High card → <b>subtract 1</b></div>
             </div>
           </div>
-        </div>
-
-        <div class="panel">
-          <h3>Count — cancel pairs</h3>
-          <p><b>Only two groups matter:</b> lows (2–6 = +1) and highs (10–A = −1). 7–9 are invisible.</p>
-          <ol class="steps">
-            <li><b>Cancel first.</b> Every low card cancels one high card. Cross out both — they make <b>0</b>.</li>
-            <li><b>Count only leftovers.</b> Each uncancelled low is <b>+1</b>; each uncancelled high is <b>−1</b>.</li>
-            <li><b>Say one word per leftover</b> — “plus”, “minus”, or “zero” — and keep one running total. That is your <b>running count (RC)</b>.</li>
-          </ol>
-          <div class="example"><b>Cancelling in action</b><br>5 (+1) + K (−1) → cancel → 0<br>2 (+1) + 4 (+1) + Q (−1) → one low left → <b>+1</b><br>10 (−1) + 6 (+1) + 8 (0) → cancel → 0</div>
-          <p class="small">Count every card you can see: your cards, every other player's cards, the dealer's upcard, and the hole card the moment it flips. Never count suits.</p>
-
-          <h3>Three tricks to remember</h3>
           <div class="tricks">
-            <div><b>1 · Cancel first</b><span>Low + high = 0. Only count what is left over.</span></div>
-            <div><b>2 · One-glance division</b><span>Round decks left to a whole number: 1 deck: no math · 2: halve · 3: thirds · 4: quarters · 5: ×2 then ÷10 · 6: halve then ÷3. No .5 math.</span></div>
-            <div><b>3 · Sanity check</b><span>RC bigger than decks left? Your edge is better than +1. RC +6 with 3 decks left → +2.</span></div>
+            <div><b>1 · Cancel pairs</b><span>Low + high = 0. Cross them out.</span></div>
+            <div><b>2 · Count leftovers</b><span>Each low left is +1. Each high left is −1.</span></div>
+            <div><b>3 · Keep one total</b><span>Say “plus”, “minus” or “zero” for each leftover.</span></div>
           </div>
-          <h3>Negative counts: think “in the hole”</h3>
-          <p>Below zero, stop doing signed math. Drop the minus and track the size of the <b>hole</b> — how far below zero you are. The hole is a positive number; you never say “minus”.</p>
-          <div class="tricks">
-            <div><b>High card (10–A)</b><span>Digs 1 deeper. At “4 in the hole”, a 10 adds 1 to the hole → “5 in the hole” (−5).</span></div>
-            <div><b>Low card (2–6)</b><span>Pays off 1. At “4 in the hole”, a 5 removes 1 from the hole → “3 in the hole” (−3).</span></div>
-            <div><b>Reach 0 → “even”</b><span>Start fresh. For true count, divide the hole by whole decks, drop the fraction and keep the minus: 4 in the hole ÷ 2 = −2.</span></div>
-          </div>
-          <div class="callout-box"><b>Why this fixes the 10s:</b> a high card always makes the hole <b>bigger</b> (4 → 5), so your instinct to “add” is right — you are adding 1 to the hole size. A low card always makes the hole <b>smaller</b> (4 → 3). Only the hole size stays in your head; the minus sign comes back only for the true count.</div>
+          <div class="example"><b>Cancelling in action</b><br>5 (+1) + K (−1) → cancel → 0<br>2 (+1) + 4 (+1) + Q (−1) → one low left → <b>+1</b></div>
           <div class="pane-cta">
             <button class="btn primary small" data-goto="sprint">Practise: Value Sprint</button>
             <button class="btn small" data-goto="count" data-preset="beginner">Count Drill — 10 cards</button>
             <button class="btn small" data-goto="count" data-preset="negative">Count Drill — start at −6</button>
             <button class="btn ghost small" data-learn-goto="truecount">Next: True count →</button>
           </div>
+          <details class="more-math">
+            <summary>Extra tips: negative counts &amp; what to count</summary>
+            <p><b>Negative counts — think “in the hole”.</b> Below zero, drop the minus and track how far below zero you are. A high card (10–A) digs 1 deeper; a low card (2–6) pays off 1. At 0 you're even.</p>
+            <p><b>Count only visible cards:</b> your hand, every other player's cards, the dealer's upcard and the hole card when it flips. Never count suits.</p>
+            <p><b>Sanity check:</b> RC +6 with 3 decks left → +2. RC bigger than decks left means your edge is better than +1.</p>
+          </details>
         </div>
       </div>
 
@@ -895,39 +887,28 @@
         <div class="learn-two">
           <div class="panel">
             <h3>② Divide — RC ÷ whole decks left</h3>
-            <p><b>True count (TC) = running count ÷ decks left.</b> You never see decks left on a real table, so estimate it from the discard tray — <b>round to the nearest whole deck</b> (3, 4, 5…) and forget half-decks. <b>Decks left = shoe size − tray.</b> After dividing, <b>drop the fraction</b>: true count is always a whole number.</p>
-            <div class="callout-box"><b>The 2-second rule:</b> round the tray to a whole deck → subtract from the shoe → use the row for that whole number → drop any fraction. That is the whole calculation.</div>
+            <p><b>Decks left = shoe size − tray.</b> Round the tray to a whole deck, divide the RC by that number, then <b>drop the fraction</b>.</p>
+            <div class="callout-box"><b>The 2-second rule:</b> round the tray → subtract from the shoe → use the row for that number → drop any fraction.</div>
             <table class="ramp shortcut-table">
               <tr><th>Decks left</th><th>Easiest way</th><th>Example</th></tr>
               <tr><td>1</td><td>RC stays the same</td><td>+5 ÷ 1 = +5</td></tr>
               <tr><td>2</td><td>Halve the RC</td><td>+6 ÷ 2 = +3</td></tr>
-              <tr><td>3</td><td>Thirds: ask “3 × what = RC?” (3→1, 6→2, 9→3, 12→4)</td><td>+9 ÷ 3 = +3</td></tr>
+              <tr><td>3</td><td>Thirds: 3 → 1, 6 → 2, 9 → 3</td><td>+9 ÷ 3 = +3</td></tr>
               <tr><td>4</td><td>Quarters: halve twice</td><td>+8 ÷ 4 = +2</td></tr>
               <tr><td>5</td><td>Double the RC, then ÷10</td><td>+8 ÷ 5 = 1.6 → +1</td></tr>
               <tr><td>6</td><td>Halve the RC, then ÷3</td><td>+9 ÷ 6 = 1.5 → +1</td></tr>
             </table>
-            <div class="example"><b>Whole-deck examples</b><br>
-              6-deck shoe, tray ≈ 1 deck → 6 − 1 = <b>5</b> left. RC +8 → double to 16, ÷10 = 1.6 → drop the fraction = <b>+1</b> → bet 1 unit.<br>
-              4-deck shoe, tray ≈ 1 deck → 4 − 1 = <b>3</b> left. RC +6 → thirds → <b>+2</b> → bet 2 units.<br>
-              6-deck shoe, tray ≈ 4 decks → 6 − 4 = <b>2</b> left. RC −6 → halve → <b>−3</b> → bet the minimum.<br>
-              6-deck shoe, tray ≈ 0–0.4 deck → still <b>6</b> left. RC +1 → 1 ÷ 6 = 0.2 → drop the fraction = <b>0</b> → bet the minimum.</div>
             <details class="more-math">
-              <summary>Optional: want half-deck precision? Use the ×2 trick</summary>
-              <p><b>Double the RC and double the decks, then divide by that whole number.</b> Every half-deck becomes an easy whole number — then drop the fraction:</p>
-              <ul>
-                <li><b>1.5 decks left</b> → double both → <b>÷3</b>. Example: RC −9 → −18 ÷ 3 = <b>−6</b>.</li>
-                <li><b>2.5 decks left</b> → double both → <b>÷5</b>. Example: RC +8 → 16 ÷ 5 = 3.2 → <b>+3</b>.</li>
-                <li><b>3.5 decks left</b> → double both → <b>÷7</b>. Example: RC +7 → 14 ÷ 7 = <b>+2</b>.</li>
-                <li><b>5.5 decks left</b> → double both → <b>÷11</b>. Example: RC +1 → 2 ÷ 11 = 0.2 → <b>0</b>. With a count that small and 5.5 decks left, just call it zero and bet the minimum — never do long division at the table.</li>
-              </ul>
-              <p class="small">Most players never need this: whole-deck rounding gives the same bet almost every time and is far faster. Use half-decks only when you are comfortable.</p>
+              <summary>More examples &amp; optional half-deck precision</summary>
+              <p><b>Whole-deck examples</b><br>
+                6-deck shoe, tray ≈ 1 deck → 5 left. RC +8 → 8 ÷ 5 = 1.6 → drop the fraction = <b>+1</b> → bet 1 unit.<br>
+                4-deck shoe, tray ≈ 1 deck → 3 left. RC +6 → thirds → <b>+2</b> → bet 2 units.<br>
+                6-deck shoe, tray ≈ 4 decks → 2 left. RC −6 → halve → <b>−3</b> → bet the minimum.<br>
+                6-deck shoe, tray ≈ 0–0.4 deck → 6 left. RC +1 → 1 ÷ 6 = 0.2 → drop the fraction = <b>0</b>.</p>
+              <p><b>Half-deck precision (optional):</b> double the RC and double the decks, then divide:
+                1.5 left → ÷3 (RC −9 → −18 ÷ 3 = −6) · 2.5 left → ÷5 (RC +8 → 16 ÷ 5 = 3.2 → +3) · 3.5 left → ÷7 (RC +7 → 14 ÷ 7 = +2).</p>
             </details>
-            <div class="pane-cta">
-              <button class="btn primary small" data-goto="truecount">Practise: True Count</button>
-              <button class="btn ghost small" data-learn-goto="play">Next: Play &amp; recover →</button>
-            </div>
           </div>
-
           <div class="panel">
             <h3>③ Bet — keep it simple</h3>
             <table class="ramp">
@@ -937,9 +918,13 @@
               <tr><td>+3</td><td>3 units ($30)</td><td>Yes</td></tr>
               <tr><td>+4 or more</td><td>4+ units ($40+)</td><td>Yes</td></tr>
             </table>
-            <p class="small"><b>Quick memory:</b> ≤ +1 → minimum · +2 → 2 units · +3 → 3 units · +4+ → 4+ units. Rough edge is about +0.5% per true count point, starting near −0.5%, so your edge begins around TC +1 to +2.</p>
-            <div class="callout-box"><b>True count is always a whole number.</b> Decks left are whole (1–5), and after dividing you drop the fraction — keep the whole-number part and the sign: +9 ÷ 6 = 1.5 → <b>+1</b>, +4 ÷ 3 = 1.3 → <b>+1</b>, +8 ÷ 5 = 1.6 → <b>+1</b>, −9 ÷ 6 = −1.5 → <b>−1</b>. Nobody plays a decimal true count at the table.</div>
-            <p class="small">In Table Play, keep bets at $10–$40 to stay under the radar. Real heat only builds from $50+ action — especially big bets at high counts.</p>
+            <p class="small"><b>Quick memory:</b> ≤ +1 → minimum · +2 → 2 units · +3 → 3 units · +4+ → 4+ units. Rough edge is about +0.5% per true count point, starting near −0.5%.</p>
+            <div class="callout-box"><b>True count is always a whole number.</b> Keep the whole-number part and the sign: +9 ÷ 6 = 1.5 → <b>+1</b> · −9 ÷ 6 = −1.5 → <b>−1</b>.</div>
+            <p class="small">In Table Play, keep bets at $10–$40 to stay under the radar. Real heat only builds from <b>$50+</b>.</p>
+            <div class="pane-cta">
+              <button class="btn primary small" data-goto="truecount">Practise: True Count</button>
+              <button class="btn ghost small" data-learn-goto="play">Next: Play &amp; recover →</button>
+            </div>
           </div>
         </div>
       </div>
@@ -951,84 +936,42 @@
             <div>
               <p class="eyebrow">The pro routine</p>
               <h2>Never lose the count — even on your own turn</h2>
-              <p class="muted">New counters rarely fail at +1 / −1. They lose the count while deciding what to do with their own hand, or when the table gets busy. Use these four habits every single round.</p>
+              <p class="muted">Four quick habits keep the count alive when you have to think.</p>
             </div>
           </div>
           <div class="routine-grid">
             <div class="routine-card hot">
               <span class="rc-num">1</span>
               <b>Your turn: Freeze &amp; Count</b>
-              <p><strong>Before you click Hit or Stand, lock the count in your head:</strong> say “count is +3 — frozen.”</p>
-              <ul>
-                <li>Basic strategy only needs <b>your hand + the dealer's upcard</b> — it does not need the count.</li>
-                <li>If you <b>hit</b>, add only that one new card to your frozen number.</li>
-                <li>After you stand, pick the count back up with the rest of the table.</li>
-              </ul>
+              <p>Say “count is +3 — frozen.” Then check your hand vs the dealer's upcard. Add only your hit card after that.</p>
             </div>
             <div class="routine-card">
               <span class="rc-num">2</span>
-              <b>Count to the felt — by seat or by pass</b>
-              <p>Don't chase cards in the air. Add each card the moment it <strong>lands on the felt</strong>.</p>
-              <ul>
-                <li><b>By pass:</b> count the first card to every seat + dealer upcard as pass 1, then second cards + hole as pass 2.</li>
-                <li><b>By seat:</b> after the deal, tally each player's two-card hand as a group, then the dealer. All cards stay visible until the sweep.</li>
-              </ul>
+              <b>Count to the felt</b>
+              <p>Add each card when it lands. Tally two-card hands as a pair, and count the dealer's upcard as its own card.</p>
             </div>
             <div class="routine-card">
               <span class="rc-num">3</span>
-              <b>Lost the count? Reset — never guess</b>
-              <p>It happens to every counter. The recovery is a rule, not a guess:</p>
-              <ol>
-                <li>Start again at <b>0 from the very next card</b>.</li>
-                <li>Keep playing basic strategy exactly the same.</li>
-                <li>Treat the rest of this shoe as practice — <b>big bets wait for the shuffle</b>.</li>
-                <li>In Table Play, click <b>Lost count? Reset</b> (top-left of the felt) or press <b>Reveal answer</b> to see the exact breakdown.</li>
-              </ol>
+              <b>Lost it? Reset — never guess</b>
+              <p>Start again at <b>0 from the next card</b>. Keep playing basic strategy. Big bets wait for the shuffle.</p>
             </div>
             <div class="routine-card">
               <span class="rc-num">4</span>
-              <b>Joining mid-shoe: back-count to assume the count</b>
-              <p>Never guess the count of a shoe you haven't seen.</p>
-              <ul>
-                <li>Stand behind the table and start your count at <b>0 when you arrive</b> — that is your “count from arrival.”</li>
-                <li>Count every face-up card and the hole card as it flips. Ignore everything dealt before you arrived.</li>
-                <li>Your true count is only complete once you've watched from the start of a shoe or after the shuffle — until then, keep bets small or wait for the shuffle.</li>
-              </ul>
+              <b>Join mid-shoe: back-count</b>
+              <p>Start at <b>0 when you arrive</b>. Count every face-up card and the hole card as it flips.</p>
             </div>
           </div>
-          <div class="callout-box"><b>Walked up to a half-dealt shoe?</b> That's normal — most casino tables are mid-shoe when you arrive. You have three options: <b>(1) wait for the shuffle</b> and start your count at 0 (best for a clean full-shoe count); <b>(2) back-count from the rail</b> and only join if the count turns favorable (if the casino allows mid-shoe entry); or <b>(3) if you sit now, start counting at 0 from the moment you arrive</b> and treat it as a partial count — there is no real true count for that shoe until the next shuffle. Never guess the values of the cards already in the tray. In Table Play, choose <b>Join mid-shoe</b> before Start (and pick a <b>Cut card</b> depth) to practise this exact situation.</div>
-        </div>
-
-        <div class="panel" id="midCountPanel">
-          <p class="eyebrow">The interruption fix</p>
-          <h2>Someone hits while you're still counting? Count in layers.</h2>
-          <p class="muted">This is the #1 way new counters lose it: you're scanning the table seat by seat, a player hits, the dealer sweeps, and you never finished. Stop scanning card by card. Count in <b>three layers</b> and keep a place-marker.</p>
-          <div class="layer-steps">
-            <div class="layer-card">
-              <span>Layer 1 · Initial deal</span>
-              <b>Count each two-card hand once</b>
-              <p>Count your own two cards first (easy), then the dealer's upcard, then everyone else's two-card hands. Tally each hand as a group — 10 + 6 cancels to 0; 5 + 5 is +2. Then <b>freeze</b> that total.</p>
-            </div>
-            <div class="layer-card">
-              <span>Layer 2 · Action cards</span>
-              <b>A hit is just one new card</b>
-              <p>When someone hits or doubles, add only that <b>new card</b> (+1 / 0 / −1) the moment it lands. The player's first two cards were already counted in Layer 1 — never recount the whole hand.</p>
-            </div>
-            <div class="layer-card">
-              <span>Layer 3 · Dealer</span>
-              <b>Hole card + dealer hits last</b>
-              <p>Add the hole card the moment it flips, then add each dealer hit as it lands. The sweep only moves cards you have already counted.</p>
-            </div>
-          </div>
-          <div class="callout-box"><b>If someone hits mid-scan:</b> stop scanning → <b>add the hit card now</b> → go back to your place-marker (“I finished Player 2, next is Player 3”). The running count is only a total, so the order you add cards does not matter.</div>
-          <div class="example"><b>Example — a hit interrupts you</b><br>
-            You counted your hand and Player 2 (total so far +1). Player 3's first card is a 5, and before you see the second card Player 2 hits with a 10.<br>
-            1. Add the hit: 10 = <b>−1</b> → +1 − 1 = <b>0</b>.<br>
-            2. Go back to Player 3 where you left off: second card 8 = 0, then Player 4's two cards, then the dealer's upcard.<br>
-            3. All cards stay on the felt until the sweep — there is nothing to rush.</div>
           <div class="pane-cta">
             <button class="btn primary small" data-learn-goto="drill">Practise this in the Freeze Drill</button>
           </div>
+          <details class="more-math">
+            <summary>Mid-shoe entry &amp; “someone hit while I was counting”</summary>
+            <div id="midCountPanel">
+              <p><b>Walked up to a half-dealt shoe?</b> Wait for the shuffle for a clean full-shoe count, or sit and start your count at <b>0 from arrival</b> — there is no true count for that shoe until the next shuffle.</p>
+              <p><b>Count in three layers:</b> 1 · Initial deal — count each two-card hand once, then freeze that total. 2 · Action cards — add only each new hit card as it lands. 3 · Dealer — add the hole card when it flips, then each dealer hit.</p>
+              <p><b>If someone hits mid-scan:</b> add the hit card now, then go back to your place-marker. The order you add cards does not matter.</p>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -1086,80 +1029,50 @@
             <div>
               <p class="eyebrow">The 24-hour path</p>
               <h2>From brand new to confident counter in a day</h2>
-              <p class="muted">Six focused blocks. Do them in order, take short breaks, and never practice tired — sloppy reps build sloppy habits.</p>
+              <p class="muted">Six focused blocks. Short sessions, in order, with breaks.</p>
             </div>
           </div>
           <div class="path-grid">
             <div class="path-step">
               <span class="ps-time">Hour 0–1</span>
               <b>Learn the three numbers</b>
-              <p>2–6 = +1 · 7–9 = 0 · 10–A = −1. Cancel low + high pairs and count only leftovers. Run Value Sprint 5 times slowly.</p>
+              <p>2–6 = +1 · 7–9 = 0 · 10–A = −1. Cancel pairs, then run Value Sprint 5 times slowly.</p>
               <div class="ps-actions"><button class="btn small" data-goto="sprint">Value Sprint</button></div>
             </div>
             <div class="path-step">
               <span class="ps-time">Hour 1–3</span>
               <b>Make values automatic</b>
-              <p>Value Sprint until you score 45+ in 60 seconds. Then Count Drill 10 cards on self-paced, ten rounds in a row.</p>
+              <p>Value Sprint until you score 45+ in 60 seconds. Then Count Drill 10 cards, ten rounds.</p>
               <div class="ps-actions"><button class="btn small" data-goto="sprint">Sprint</button><button class="btn small" data-goto="count" data-preset="beginner">Count Drill</button></div>
             </div>
             <div class="path-step">
               <span class="ps-time">Hour 3–5</span>
               <b>Keep the count through your move</b>
-              <p>Play the <b>Freeze Drill</b> ten rounds. Say “frozen” before every Hit/Stand. When you can report the count after every move, move on.</p>
+              <p>Freeze Drill, ten rounds. Say “frozen” before every Hit/Stand.</p>
               <div class="ps-actions"><button class="btn small" data-freeze-start="1">Freeze Drill</button></div>
             </div>
             <div class="path-step">
               <span class="ps-time">Hour 5–7</span>
-              <b>Read the tray + divide in one glance</b>
-              <p>Read the discard tray in <b>whole decks</b> (1, 2, 3…) and memorise the shortcut table (halve, thirds, quarters, ×2 ÷10, half then ÷3). Do True Count questions, then read the real tray in Table Play each round.</p>
+              <b>Read the tray + divide</b>
+              <p>Read the discard tray in whole decks, then do True Count questions.</p>
               <div class="ps-actions"><button class="btn small" data-goto="truecount">True Count</button><button class="btn small" data-goto="table">Table Play</button></div>
             </div>
             <div class="path-step">
               <span class="ps-time">Hour 7–12</span>
               <b>Full shoes, no pressure</b>
-              <p>Table Play with 1–2 players on Brisk. Count silently, call your hands, and report count + tray read. Use <b>Lost count? Reset</b> or <b>Reveal answer</b> any time you drift — no shame.</p>
+              <p>Table Play with 1–2 players on Brisk. Count silently and call your hands.</p>
               <div class="ps-actions"><button class="btn small" data-goto="table">Table Play</button></div>
             </div>
             <div class="path-step">
               <span class="ps-time">Hour 12–24</span>
-              <b>Add speed and stay under the radar</b>
-              <p>Count Drill 20–52 cards at Medium/Fast. Play 5-player Table Play on Realistic, keeping bets $10–$40 to stay cool. Only step up to $50+ when you can hold the count through your own move and the dealer's draw.</p>
+              <b>Add speed + stay cool</b>
+              <p>Count Drill 20–52 cards at Medium/Fast. Play 5 players on Realistic, bets $10–$40.</p>
               <div class="ps-actions"><button class="btn small" data-goto="count" data-preset="fast">Count Drill</button><button class="btn small" data-goto="table">Table Play</button></div>
             </div>
           </div>
         </div>
 
         <div class="grid2">
-          <div class="panel">
-            <h3>Your 6-step crash course</h3>
-            <p class="muted">Short sessions, in this order.</p>
-            <ol class="plan">
-              <li>
-                <div><b>0:00 · Value Sprint</b><span>60 seconds to make +1 / 0 / −1 automatic.</span></div>
-                <button class="btn small" data-goto="sprint">Go</button>
-              </li>
-              <li>
-                <div><b>0:20 · Count Drill — 10 cards, self-paced</b><span>Cancel plus and minus cards, keep one total.</span></div>
-                <button class="btn small" data-goto="count" data-preset="beginner">Go</button>
-              </li>
-              <li>
-                <div><b>0:50 · Count Drill — 20 cards, medium speed</b><span>Same trick, faster cards.</span></div>
-                <button class="btn small" data-goto="count" data-preset="medium">Go</button>
-              </li>
-              <li>
-                <div><b>1:40 · True Count — 10 questions</b><span>Whole-deck division only: halve, thirds, quarters, ×2 ÷10 — drop the fraction, answers are whole numbers.</span></div>
-                <button class="btn small" data-goto="truecount">Go</button>
-              </li>
-              <li>
-                <div><b>2:30 · Count Drill — 26 cards, fast</b><span>Half a shoe. This is the real thing.</span></div>
-                <button class="btn small" data-goto="count" data-preset="fast">Go</button>
-              </li>
-              <li>
-                <div><b>3:00 · Table Play — a real table</b><span>1–5 players, real hands, read the discard tray, count every round.</span></div>
-                <button class="btn small" data-goto="table">Go</button>
-              </li>
-            </ol>
-          </div>
           <div class="panel">
             <h3>Session stats</h3>
             <div class="minigrid four">
@@ -1168,11 +1081,24 @@
               <div class="stat"><span>Count drill</span><b id="lrnCountAcc">—</b></div>
               <div class="stat"><span>True count</span><b id="lrnTcAcc">—</b></div>
             </div>
+            <details class="more-math">
+              <summary>Short 6-step crash course</summary>
+              <ol class="plan">
+                <li><div><b>0:00 · Value Sprint</b><span>60 seconds to make +1 / 0 / −1 automatic.</span></div><button class="btn small" data-goto="sprint">Go</button></li>
+                <li><div><b>0:20 · Count Drill — 10 cards</b><span>Cancel plus and minus cards, keep one total.</span></div><button class="btn small" data-goto="count" data-preset="beginner">Go</button></li>
+                <li><div><b>0:50 · Count Drill — 20 cards, medium</b><span>Same trick, faster cards.</span></div><button class="btn small" data-goto="count" data-preset="medium">Go</button></li>
+                <li><div><b>1:40 · True Count — 10 questions</b><span>Whole-deck division only, answers are whole numbers.</span></div><button class="btn small" data-goto="truecount">Go</button></li>
+                <li><div><b>2:30 · Count Drill — 26 cards, fast</b><span>Half a shoe. This is the real thing.</span></div><button class="btn small" data-goto="count" data-preset="fast">Go</button></li>
+                <li><div><b>3:00 · Table Play</b><span>1–5 players, real hands, read the tray.</span></div><button class="btn small" data-goto="table">Go</button></li>
+              </ol>
+            </details>
+          </div>
+          <div class="panel">
             <h3>How to practise</h3>
             <div class="tricks">
-              <div><b>Short and often beats long and tired</b><span>10–15 focused minutes, then a break. Stop when your accuracy drops.</span></div>
+              <div><b>Short and often beats long and tired</b><span>10–15 focused minutes, then a break. Stop when accuracy drops.</span></div>
               <div><b>Accuracy first, speed second</b><span>Get the count right slowly, then raise the pace a notch.</span></div>
-              <div><b>Habit beats speed</b><span>Cancel first, then say “plus”, “minus”, or “zero” only for the leftovers. Don't track suits or pairs.</span></div>
+              <div><b>Habit beats speed</b><span>Cancel first, say “plus”, “minus” or “zero” only for leftovers.</span></div>
             </div>
           </div>
         </div>

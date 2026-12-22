@@ -33,8 +33,8 @@ git push -u origin main
   3. **Iron Man HUD** (when toggled on) floats over the top of the room, again without changing the layout height.
   4. The **felt** keeps its full width and is sized to the height left on screen (JS measures it), while the casino scene inside keeps its 1000 : 720 composition scaled to that height; the betting dock sits under it, visible with the table.
   5. The end-of-round checkpoint, feedback and round log open in a centred **popup over the table**, so locking in the count never needs scrolling either.
-  6. **Reference panels below the scene** - the Hi-Lo cheat sheet (count mode) or the full basic-strategy chart (book mode) laid out as tidy cards, three across on desktop and stacked on phones (below the fold; the game itself never needs a scroll).
-- **Responsive** - desktop 3-column reference grids collapse to 2 and then 1 column; under 760 px the layout stacks normally (title, console, setup card, portrait felt) and page scrolling is available again.
+  6. **Reference panels below the scene** - the Hi-Lo cheat sheet (count mode) or the basic-strategy chart (book mode) laid out as tidy cards, three across on desktop and stacked on phones (below the fold; the game itself never needs a scroll). Quick facts stay open while deeper notes sit in collapsed folds.
+- **Responsive** - desktop 3-column reference grids collapse to 2 and then 1 column; under 760 px the layout stacks normally (title, console, collapsible setup sheet, portrait felt) and page scrolling is available again. On phones the **Table setup** button opens the setup card inline.
 
 ## Casino Floor (shared vault, Advantage Rating, leaderboard)
 
@@ -55,8 +55,8 @@ The **Floor** tab is the home screen: one vault, seven games, one leaderboard.
 | Tab | What it does |
 |---|---|
 | **Table Play** | The real game from the player's seat: a 4–6 deck table with 1–5 players (or Random), a dealer, the pit, the cashier and a full room. You play your own hand, count every card, read the discard tray to estimate decks left, and see how the round built the count. A **Hi-Lo cheat sheet** reference sits right below the table. |
-| **Basic Strategy** | Normal blackjack with the same 4–6 deck shoe, seats, dealer rules, payouts, **counting tools (Iron Man, Tray guide, Lost count? Reset) and suspicion meter** as Table Play. You practise **house rules** (dealer stands on all 17s, BJ 3:2, double any two cards, DAS, split up to 4 hands, split aces one card). Every Hit/Stand/Double/Split is graded against basic strategy immediately and reviewed right after the hand — there is **no count-entry checkpoint or count grading** in this tab; count on your own. Includes a full hard/soft/pairs chart below the table, a Hi-Lo count reminder, and the same real seat-order, cut-card and join-mid-shoe systems. |
-| **Learn** | Five focused sub-tabs, one lesson at a time: **1 Count** (cancel pairs), **2 True count** (whole-deck shortcut table, worked examples, optional half-deck ×2 trick and bet ramp), **3 Play & recover** (freeze routine, reset rule, back-counting and the three-layer method for hits that interrupt counting), **4 Freeze drill**, and **5 24h plan** (crash course, 24-hour path and session stats). |
+| **Basic Strategy** | Normal blackjack with the same 4–6 deck shoe, seats, dealer rules, payouts, **counting tools (Iron Man, Tray guide, Lost count? Reset) and suspicion meter** as Table Play. You practise **house rules** (dealer stands on all 17s, BJ 3:2, double any two cards, DAS, split up to 4 hands, split aces one card). Every Hit/Stand/Double/Split is graded against basic strategy immediately and reviewed right after the hand — there is **no count-entry checkpoint or count grading** in this tab; count on your own. Includes a compact hard-totals chart plus collapsible soft-totals, pairs and count reminders below the table, and the same real seat-order, cut-card and join-mid-shoe systems. |
+| **Learn** | Five focused sub-tabs, one lesson at a time: **1 Count** (three card values, cancel-pairs steps and a collapsed extra-tips fold), **2 True count** (whole-deck shortcut table, bet ramp and a collapsed examples/half-deck fold), **3 Play & recover** (four quick freeze routines and a collapsed mid-shoe/interruption fold), **4 Freeze drill**, and **5 24h plan** (compact 24-hour path, session stats, collapsed crash course). |
 | **Value Sprint** | 60 seconds: a card flashes; hit `+1` / `0` / `−1` (keys `1` `2` `3`). |
 | **Count Drill** | Cards deal one by one; report the final running count. 10–52 cards, self-paced or 4 speeds. **Cards per hand** (1 / 2 / 3 / 5) shows a full hand at once so you can practise calculating whole hands; feedback groups the cards by hand with each hand's net. **Start count** (0 / −3 / −6) starts the drill already below zero so you can rehearse counting while "in the hole" — the hint reminds you that a high card digs 1 deeper and a low card pays off 1, and feedback starts the running count from the chosen value. |
 | **True Count** | Whole-deck scenarios only (1–5 whole decks left), a dynamic shortcut hint and step-by-step “Easy way” feedback. Decks left are whole, and the true count is always a **whole number** — divide, then drop the fraction (e.g. +9 ÷ 6 = 1.5 → +1). Decimal answers are rejected. |
@@ -194,7 +194,7 @@ All seven games use independent, unbiased random draws (`crypto.getRandomValues`
 - **How this round's count was built** lists every counted card in the exact order it was counted — your cards, the dealer's upcard, each split draw, each double card, your hits, the hole card when revealed, and dealer hits — with who had it, its rank/suit, its Hi-Lo value (+1 / 0 / −1) and the running tally after each card. It stays hidden while you lock in the count (so the summary cannot spoil the answer) and opens under the feedback inside the popup, with a one-line summary and a plain-English intro.
 
 ### Learn cheat sheet (always below the table)
-- Hi-Lo values, **Easiest count — cancel pairs**, **Decks left & TC — whole decks only** with the one-glance shortcut table (1 deck: RC stays · 2: halve · 3: thirds · 4: quarters · 5: ×2 then ÷10 · 6: halve then ÷3), worked whole-deck examples, the optional half-deck ×2 trick (RC +8, 2.5 left → 16 ÷ 5 = 3.2 → +3), fresh-shoe notes, your **Hit / Stand / Double / Split** keys, **Your turn = freeze** / **Lost it? Reset**, the bet ramp ($10 / $20 / $30 / $40+), and staying under the radar. It is a responsive card grid under the felt (three columns on desktop, stacking on narrow screens).
+- A compact reference card grid: **Hi-Lo values** and **Easiest count — cancel pairs** stay visible, while **Decks left & TC** (the one-glance shortcut table for 1–6 decks and a worked example), **Your move** (Hit / Stand / Double / Split keys and rules), **Bet ramp** ($10 / $20 / $30 / $40+) and **Staying sharp** (freeze, reset, suspicion) open in collapsed folds. It is a responsive card grid under the felt (three columns on desktop, stacking on narrow screens).
 
 ## Basic Strategy tab — normal blackjack, play by the book + count on your own
 
@@ -206,22 +206,22 @@ All seven games use independent, unbiased random draws (`crypto.getRandomValues`
   - A chip at the top-left of the felt shows the result immediately (`Book: Hit ✓` / `Off the book — book says Stand`).
   - After the hand a **book review** appears immediately (no count quiz first): every decision with your cards, total, dealer upcard, what you chose, what the book says and ✓/✗, plus net result, book accuracy, book streak, hands played and the suspicion note.
   - Persistent stats: `bookHands`, `bookMoves`, `bookMovesCorrect` (shown as **Book acc.** and **Book streak** in the HUD).
-- **Full basic-strategy chart** sits below the table (hard totals, soft totals, pairs, as three readable cards) for the exact house rules, plus a compact Hi-Lo values + suspicion reminder for counting in this mode.
+- **Basic-strategy chart** sits below the table: **Hard totals** stays open, while **Soft totals**, **Pairs**, **Count on your own** (Hi-Lo values + suspicion reminder) and **Your seat** open in collapsed folds for the exact house rules.
 - **Same real seat-order, cut-card and mid-shoe systems** as Table Play: Random / First / Middle / Last, Early / Standard / Deep cut, Fresh shoe / Join mid-shoe.
 
 ## Learn tab — five focused lessons
 
-The Learn tab is split into **five sub-tabs**, so only one short lesson is on screen at a time:
+The Learn tab is split into **five sub-tabs**, so only one short lesson is on screen at a time. Each lesson leads with the essentials; deeper notes and examples sit in collapsed folds:
 
-1. **Count** — the three card values, **cancel pairs** steps and examples, “Three tricks to remember”, and **“Negative counts: think ‘in the hole’”** (drop the minus, a high card digs 1 deeper, a low card pays off 1, reach 0 = “even”, divide the hole and keep the minus for true count), with a shortcut to Count Drill starting at −6.
-2. **True count** — the whole-deck shortcut table, worked whole-deck examples, the optional half-deck ×2 trick, the bet ramp and a callout explaining that **true count is always a whole number** — divide, then drop the fraction (+9 ÷ 6 = 1.5 → +1, +4 ÷ 3 = 1.3 → +1).
-3. **Play & recover** — the 4-step pro routine (Freeze & Count, count to the felt, reset rule, back-counting) plus **“Someone hits while you're still counting? Count in layers.”** — the three-layer method that fixes interrupted counting:
-   - **Layer 1 (initial deal):** count your own two cards, the dealer's upcard, then everyone else's two-card hands as groups; freeze the total.
-   - **Layer 2 (action cards):** a hit or double is just **one new card** — add it the moment it lands; never recount that player's first two cards.
+1. **Count** — the three card values, three cancel-pairs steps, a worked example, and a **starts at −6** Count Drill shortcut; **negative counts (“in the hole”)**, what to count and the sanity check sit in the extra-tips fold.
+2. **True count** — the whole-deck shortcut table and bet ramp stay visible; worked whole-deck examples and the optional half-deck ×2 trick sit in a collapsed fold. A callout explains that **true count is always a whole number** — divide, then drop the fraction (+9 ÷ 6 = 1.5 → +1, +4 ÷ 3 = 1.3 → +1).
+3. **Play & recover** — four quick routines (Freeze & Count, count to the felt, reset rule, back-counting) with a collapsed fold for **mid-shoe entry** and **“someone hits while I'm still counting?”** — the three-layer method:
+   - **Layer 1 (initial deal):** count each two-card hand once, then freeze the total.
+   - **Layer 2 (action cards):** a hit or double is just **one new card** — add it as it lands; never recount the first two cards.
    - **Layer 3 (dealer):** add the hole card when it flips, then each dealer hit.
-   - A callout and worked example show exactly what to do **if someone hits mid-scan**: stop scanning → add the hit card now → return to your place-marker (“finished Player 2, next is Player 3”). All cards stay on the felt until the sweep, so there is nothing to rush.
-4. **Freeze drill** — the mini-round now also includes **Player 2 playing basic hit/stand**, so their hits interrupt you while you keep the count.
-5. **24h plan** — the 6-step crash course, the six-block 24-hour path with Go buttons, and session stats.
+   - If someone hits mid-scan: add the hit card now, then return to your place-marker.
+4. **Freeze drill** — the mini-round includes **Player 2 playing basic hit/stand**, so their hits interrupt you while you keep the count.
+5. **24h plan** — the compact six-block 24-hour path with Go buttons, session stats, a collapsed 6-step crash course, and practice tips.
 
 - **① Count — cancel pairs**: only lows (2–6, +1) and highs (10–A, −1) matter; 7–9 are invisible. Every low cancels one high — cross out pairs and count only leftovers, saying “plus”, “minus”, or “zero” for what remains, keeping one running total. Worked cancel examples are shown on the page.
 - **② Divide — RC ÷ whole decks left**: **round the tray to the nearest whole deck** (3, 4, 5…) and subtract (`decks left = shoe size − tray`). No half-decks needed. The 2-second rule: round the tray → subtract from the shoe → use the shortcut table:
