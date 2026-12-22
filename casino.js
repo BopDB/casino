@@ -22,6 +22,16 @@ const CASINO_GAME_NAMES = {
   blackjack: 'Blackjack', baccarat: 'Baccarat', craps: 'Crapless Craps', roulette: 'Roulette',
   videopoker: 'Video Poker', threecard: '3-Card Poker', slots: 'Slots'
 };
+const FLOOR_GAMES = [
+  { tab: 'table', name: 'Blackjack', glyph: '♠', accent: 'green', sub: '3:2 · counting tools', edge: 'House edge 0.43% base' },
+  { tab: 'baccarat', name: 'Baccarat', glyph: 'B', accent: 'blue', sub: 'Punto banco · 8 decks', edge: 'Banker house edge 1.06%' },
+  { tab: 'craps', name: 'Crapless Craps', glyph: '7', accent: 'emerald', sub: 'Standalone bubble machine', edge: 'Pass house edge 5.38%' },
+  { tab: 'roulette', name: 'Roulette', glyph: '0', accent: 'red', sub: 'American or European wheel', edge: 'House edge 2.70–5.26%' },
+  { tab: 'videopoker', name: 'Video Poker', glyph: '♥', accent: 'violet', sub: '9/6 Jacks or Better', edge: 'House edge 0.46%' },
+  { tab: 'threecard', name: '3-Card Poker', glyph: '3', accent: 'gold', sub: 'Ante + Play · Pair Plus', edge: 'House edge 2.01%' },
+  { tab: 'slots', name: 'Lucky Reels', glyph: '★', accent: 'gold', sub: '5 reels · 10 fixed lines', edge: 'House edge 3.96%' },
+  { tab: 'learn', name: 'Train', glyph: '♣', accent: 'emerald', sub: 'Counting school · drills', edge: 'Basic Strategy · Learn · Drills', info: true }
+];
 
 /* ============================================================
    GLOBAL LIVE LEADERBOARD (shared public JSON bin) + test friends
@@ -107,6 +117,9 @@ function csSelfEntry() {
   const rid = floor.role === 'guest' && floor.myId ? floor.myId : floor.role === 'host' ? 'h' : CASINO_PLAYER_ID;
   return { id: rid, name: casinoState.name, isYou: true, isHost: floor.role === 'host', snap: csSelfSnap() };
 }
+function csIsDefaultGhost(e) {
+  return !!e && e.name === 'Player' && e.id !== CASINO_PLAYER_ID;
+}
 function csLiveBoardEntries() {
   const self = csSelfEntry();
   const map = new Map();
@@ -114,7 +127,7 @@ function csLiveBoardEntries() {
   Object.keys(liveBoard.players).forEach((id) => {
     if (id === CASINO_PLAYER_ID) return;
     const e = csCleanLiveEntry(liveBoard.players[id]);
-    if (e) map.set(e.id, e);
+    if (e && !csIsDefaultGhost(e)) map.set(e.id, e);
   });
   return Array.from(map.values());
 }
@@ -136,9 +149,11 @@ function liveBoardFetch() {
       const players = data && data.players && typeof data.players === 'object' ? data.players : {};
       const cleaned = {};
       Object.keys(players).forEach((id) => {
+        if (id === CASINO_PLAYER_ID) return;
         const e = csCleanLiveEntry(players[id]);
-        if (e) { e.test = false; cleaned[e.id] = e; }
+        if (e && !csIsDefaultGhost(e)) { e.test = false; cleaned[e.id] = e; }
       });
+      if (liveBoard.players[CASINO_PLAYER_ID]) cleaned[CASINO_PLAYER_ID] = liveBoard.players[CASINO_PLAYER_ID];
       liveBoard.players = cleaned;
       liveBoard.loaded = true;
       liveBoard.loading = false;
@@ -160,6 +175,10 @@ function liveBoardFetch() {
 }
 function liveBoardPush() {
   if (liveBoard.pushing) { liveBoard.dirty = true; return Promise.resolve(true); }
+  /* Don't crowd the public board with unnamed default "Player" rows before the first bet. */
+  if ((casinoState.name === 'Player') && !(casinoState.handle > 0 || casinoState.rounds > 0)) {
+    return Promise.resolve(false);
+  }
   const own = csOwnLiveEntry();
   const ownKey = JSON.stringify({ name: own.name, snap: own.snap });
   if (liveBoard.lastPush && ownKey === liveBoard.lastPushKey && Date.now() - liveBoard.lastPush < 12000) {
@@ -175,7 +194,7 @@ function liveBoardPush() {
       Object.keys(players).forEach((id) => {
         if (id === CASINO_PLAYER_ID) return;
         const e = csCleanLiveEntry(players[id]);
-        if (e) { e.test = false; clean[e.id] = e; }
+        if (e && !csIsDefaultGhost(e)) { e.test = false; clean[e.id] = e; }
       });
       clean[CASINO_PLAYER_ID] = Object.assign({}, own, { updated: Date.now(), test: false });
       const ids = Object.keys(clean);
@@ -507,15 +526,34 @@ const Casino = {
   },
 
   /* ---------- UI: floor ---------- */
+  renderFloorGames() {
+    const box = document.getElementById('floorGames');
+    if (!box) return;
+    if (box.dataset.ready !== '1') {
+      box.innerHTML = FLOOR_GAMES.map((g) =>
+        '<button type="button" class="game-tile accent-' + g.accent + (g.info ? ' game-tile-info' : '') + '" data-goto-tab="' + g.tab + '">' +
+          '<span class="game-glyph" aria-hidden="true">' + g.glyph + '</span>' +
+          '<span class="game-tile-copy">' +
+            '<span class="game-tile-name">' + g.name + '</span>' +
+            '<span class="game-tile-sub">' + g.sub + '</span>' +
+            '<span class="game-tile-meta">' + g.edge + '</span>' +
+          '</span>' +
+          '<span class="game-tile-go" aria-hidden="true">›</span>' +
+        '</button>'
+      ).join('');
+      box.dataset.ready = '1';
+    }
+  },
   renderFloor() {
+    this.renderFloorGames();
     const statsEl = document.getElementById('floorStats');
     if (statsEl) {
       const ep = this.edgePct();
       const rank = this.myRank();
-      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · live board') : 'No bets yet';
+      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' on the live board') : 'Play a hand to start — EV ÷ wagered';
       statsEl.innerHTML =
         '<div class="fs-tile hero ' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' +
-          '<span>Advantage rating</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b><em title="' + rankNote + '">' + rankNote + '</em>' +
+          '<span>Your edge (Advantage Rating)</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b><em title="' + rankNote + '">' + rankNote + '</em>' +
         '</div>' +
         '<div class="fs-tile"><span>Vault</span><b>' + csMoney(casinoState.bankroll) + '</b></div>' +
         '<div class="fs-tile"><span>Net profit</span><b class="' + (casinoState.net > 0.004 ? 'pos' : casinoState.net < -0.004 ? 'neg' : '') + '">' + csSigned(casinoState.net) + '</b></div>' +
@@ -558,12 +596,12 @@ const Casino = {
     const i = r.findIndex((x) => x.e.isYou);
     return i >= 0 ? i + 1 : null;
   },
-  boardRowsHTML(limit) {
+  boardRowsHTML(limit, opts) {
+    const o = opts || {};
     const r = this.rankedEntries();
     const rows = r.ranked.concat(r.unranked);
     const shown = limit ? rows.slice(0, limit) : rows;
     const allMarks = this.benchMarks();
-    const marks = limit ? allMarks.slice(0, Math.max(0, limit - shown.length)) : allMarks;
     let html = '';
     if (!shown.length) html += '<div class="lb-empty">No players yet.</div>';
     shown.forEach((x) => {
@@ -572,21 +610,30 @@ const Casino = {
       html += '<div class="lb-row' + (x.e.isYou ? ' is-you' : '') + '">' +
         '<span class="lb-rank">' + rank + '</span>' +
         '<span class="lb-who"><b>' + this.esc(x.e.name) + '</b>' + (x.e.isYou ? '<em>you</em>' : '') + (x.e.isHost && !x.e.isYou ? '<em class="host">host</em>' : '') + (x.e.test ? '<em class="test">test</em>' : '') +
-          '<small>' + (x.e.test ? 'test friend' : x.handle > 0 ? csMoney(x.handle) + ' wagered' : 'no bets yet') + '</small></span>' +
+          '<small>' + (x.e.test ? 'test friend' : x.handle > 0 ? csMoney(x.handle) + ' wagered' : 'no bets yet — pick a table on the floor') + '</small></span>' +
         '<span class="lb-profit ' + (x.net > 0.004 ? 'pos' : x.net < -0.004 ? 'neg' : '') + '">' + csSigned(x.net) + '</span>' +
         '<span class="lb-edge ' + tone + '">' + (x.played ? csEdgeText(x.edge) : '—') + '</span>' +
       '</div>';
     });
-    if (marks.length) {
-      html += '<div class="lb-sep"><span>House marks to beat</span></div>';
-      marks.forEach((b, i) => {
-        html += '<div class="lb-row lb-mark">' +
-          '<span class="lb-rank">' + (b.edge > 0 ? '★' : (i + 1)) + '</span>' +
-          '<span class="lb-who"><b>' + b.name + '</b><small>' + b.sub + '</small></span>' +
-          '<span class="lb-profit mark">—</span>' +
-          '<span class="lb-edge ' + b.tone + '">' + csPct(b.edge) + '</span>' +
-        '</div>';
-      });
+    const realPlayed = r.ranked.filter((x) => !x.e.test).length;
+    if (!realPlayed) {
+      html += '<p class="lb-empty">No one has posted a score yet — be the first. Pick a table or machine and place a bet to get ranked.</p>';
+    }
+    const marks = o.compact ? allMarks.slice(0, 3) : allMarks;
+    const marksHTML = marks.map((b, i) => {
+      return '<div class="lb-row lb-mark">' +
+        '<span class="lb-rank">' + (b.edge > 0 ? '★' : (i + 1)) + '</span>' +
+        '<span class="lb-who"><b>' + b.name + '</b><small>' + b.sub + '</small></span>' +
+        '<span class="lb-profit mark">—</span>' +
+        '<span class="lb-edge ' + b.tone + '">' + csPct(b.edge) + '</span>' +
+      '</div>';
+    }).join('');
+    if (marksHTML) {
+      if (o.compact) {
+        html += '<div class="lb-sep"><span>House marks to beat</span></div>' + marksHTML;
+      } else {
+        html += '<details class="lb-marks-fold"><summary>House marks to beat (' + allMarks.length + ')</summary>' + marksHTML + '</details>';
+      }
     }
     return html;
   },
@@ -601,9 +648,9 @@ const Casino = {
   },
   renderBoards() {
     const f = document.getElementById('floorBoard');
-    if (f) f.innerHTML = this.boardRowsHTML(9);
+    if (f) f.innerHTML = this.boardRowsHTML(9, { compact: true });
     const m = document.getElementById('leaderBoardMain');
-    if (m) m.innerHTML = this.boardRowsHTML(0);
+    if (m) m.innerHTML = this.boardRowsHTML(0, { main: true });
   },
 
   renderLeaderboard() {
@@ -611,16 +658,24 @@ const Casino = {
     const byGame = document.getElementById('leaderByGame');
     if (byGame) {
       let html = '';
-      CASINO_GAME_ORDER.forEach((g) => {
+      const played = CASINO_GAME_ORDER.filter((g) => {
         const s = csGameStats(casinoState, g);
-        const ep = s.handle > 0 ? (s.ev / s.handle) * 100 : null;
-        html += '<div class="lgb-row">' +
-          '<span class="lgb-name">' + CASINO_GAME_NAMES[g] + '<small>' + s.rounds + ' settled</small></span>' +
-          '<span class="lgb-cell"><small>Wagered</small><b>' + csMoney(s.handle) + '</b></span>' +
-          '<span class="lgb-cell"><small>Edge</small><b class="' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' + csEdgeText(ep) + '</b></span>' +
-          '<span class="lgb-cell"><small>Net</small><b class="' + (s.net > 0.004 ? 'pos' : s.net < -0.004 ? 'neg' : '') + '">' + csSigned(s.net) + '</b></span>' +
-        '</div>';
+        return s.rounds > 0 || s.handle > 0;
       });
+      if (!played.length) {
+        html = '<p class="small lb-empty">No settled bets yet — play a hand on the floor and your record starts here.</p>';
+      } else {
+        played.forEach((g) => {
+          const s = csGameStats(casinoState, g);
+          const ep = s.handle > 0 ? (s.ev / s.handle) * 100 : null;
+          html += '<div class="lgb-row">' +
+            '<span class="lgb-name">' + CASINO_GAME_NAMES[g] + '<small>' + s.rounds + ' settled</small></span>' +
+            '<span class="lgb-cell"><small>Wagered</small><b>' + csMoney(s.handle) + '</b></span>' +
+            '<span class="lgb-cell"><small>Your edge</small><b class="' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' + csEdgeText(ep) + '</b></span>' +
+            '<span class="lgb-cell"><small>Net</small><b class="' + (s.net > 0.004 ? 'pos' : s.net < -0.004 ? 'neg' : '') + '">' + csSigned(s.net) + '</b></span>' +
+          '</div>';
+        });
+      }
       byGame.innerHTML = html;
     }
     this.renderRoomUI();
@@ -757,7 +812,7 @@ function floorHostAccept(conn) {
 }
 
 function floorHostCreate() {
-  if (typeof Peer === 'undefined') { floorMsg('PeerJS failed to load (peerjs.min.js is missing).', 'lose'); return; }
+  if (typeof Peer === 'undefined') { floorMsg('Private rooms are not available right now. The live board still works — try refreshing, or re-download the site.', 'lose'); return; }
   floorCloseNet(false);
   floor.leaving = false;
   floor.role = 'host';
@@ -805,7 +860,7 @@ function floorJoin() {
   const codeEl = document.getElementById('floorRoomCode');
   const code = String(codeEl ? codeEl.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   if (code.length !== 4) { floorMsg('Enter the 4-character room code from the host.', 'lose'); return; }
-  if (typeof Peer === 'undefined') { floorMsg('PeerJS failed to load (peerjs.min.js is missing).', 'lose'); return; }
+  if (typeof Peer === 'undefined') { floorMsg('Private rooms are not available right now. The live board still works — try refreshing, or re-download the site.', 'lose'); return; }
   floorCloseNet(false);
   floor.leaving = false;
   floor.role = 'guest';
@@ -1008,17 +1063,32 @@ function casinoInit() {
   const trainBtn = document.getElementById('navTrain');
   const trainMenu = document.getElementById('trainMenu');
   if (trainBtn && trainMenu) {
-    const closeMenu = () => { trainMenu.hidden = true; trainBtn.setAttribute('aria-expanded', 'false'); };
+    const items = $$('#trainMenu button[data-tab]');
+    const closeMenu = (returnFocus) => {
+      if (trainMenu.hidden) return;
+      trainMenu.hidden = true;
+      trainBtn.setAttribute('aria-expanded', 'false');
+      if (returnFocus) { try { trainBtn.focus(); } catch (e) {} }
+    };
     trainBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const open = trainMenu.hidden;
       trainMenu.hidden = !open;
       trainBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && items.length) { try { items[0].focus(); } catch (err) {} }
+    });
+    trainMenu.addEventListener('keydown', (e) => {
+      const idx = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#navTrain') && !e.target.closest('#trainMenu')) closeMenu();
+      if (!e.target.closest('#navTrain') && !e.target.closest('#trainMenu')) closeMenu(false);
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
   }
 
   window.addEventListener('beforeunload', () => { try { floorCloseNet(true); } catch (e) {} });

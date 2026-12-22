@@ -225,6 +225,20 @@ function baccPlace(spot) {
   baccRender();
 }
 
+function baccRemoveOne(spot) {
+  if (bacc.dealing || !BACC_SPOT_META[spot]) return;
+  const cur = bacc.bets[spot] || 0;
+  if (cur <= 0) return;
+  const amt = Math.min(bacc.chip, cur);
+  bacc.bankroll += amt;
+  bacc.bets[spot] = cur - amt;
+  if (bacc.bets[spot] <= 1e-9) bacc.bets[spot] = 0;
+  if (typeof Casino !== 'undefined') Casino.unrecordWager('baccarat', amt, BACC_EDGE[spot] || 0);
+  if (typeof sfx === 'function') { try { sfx('chip'); } catch (e) {} }
+  baccMsg('Removed ' + gm(amt) + ' from ' + BACC_SPOT_META[spot].label + '.', 'info');
+  baccRender();
+}
+
 function baccClear() {
   if (bacc.dealing) return;
   const refund = baccTotalBet();
@@ -447,7 +461,14 @@ function baccInit() {
   if (spots) spots.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-bacc-spot]');
     if (!b || b.disabled) return;
-    baccPlace(b.dataset.baccSpot);
+    if (e.shiftKey || e.altKey) { e.preventDefault(); baccRemoveOne(b.dataset.baccSpot); }
+    else baccPlace(b.dataset.baccSpot);
+  });
+  if (spots) spots.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('button[data-bacc-spot]');
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    baccRemoveOne(b.dataset.baccSpot);
   });
   const chips = document.getElementById('baccChips');
   if (chips) chips.addEventListener('click', (e) => {
@@ -487,10 +508,15 @@ function baccInit() {
     if (!play || play.hidden) return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      if (!e.repeat && !bacc.dealing && baccTotalBet() > 0) baccDeal();
+      if (!e.repeat && !bacc.dealing && baccTotalBet() > 0) {
+        const primary = document.getElementById('baccDeal');
+        if (e.target && e.target !== primary && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        baccDeal();
+      }
     }
   });
 

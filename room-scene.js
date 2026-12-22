@@ -32,12 +32,36 @@
     return svg;
   }
 
+  const THEME_SIGNS = {
+    baccarat: 'BACCARAT · PUNTO BANCO',
+    roulette: 'ROULETTE · 0 / 00',
+    threecard: 'THREE CARD POKER',
+    slots: 'SLOTS · LUCKY REELS',
+    videopoker: 'VIDEO POKER · 9/6'
+  };
+
+  /* The shared room art started as the blackjack pit. Strip its game-specific
+     props for other games so Roulette never sits under a framed "21" or a
+     CASHIER sign, then let CSS add each room's own light and vignette. */
+  function prepareRoom(svg, theme) {
+    if (!theme || theme === 'blackjack') return svg;
+    svg.querySelectorAll('text').forEach((t) => {
+      const txt = String(t.textContent || '').trim();
+      if (txt === 'CASHIER' || txt === '21' || txt === '♠ ♣') {
+        const g = t.closest('g') || t;
+        g.style.display = 'none';
+      }
+    });
+    return svg;
+  }
+
   function addScene(container, opts) {
     if (!container || container.dataset.sceneReady === '1') return;
     const o = opts || {};
+    const theme = o.theme || 'generic';
     const seq = ++sceneSeq;
     container.dataset.sceneReady = '1';
-    container.classList.add('casino-room-scene', 'theme-' + (o.theme || 'generic'));
+    container.classList.add('casino-room-scene', 'theme-' + theme);
 
     const roomSrc = document.querySelector('#tableFelt .room-art');
     if (roomSrc) {
@@ -46,7 +70,14 @@
       room.setAttribute('aria-hidden', 'true');
       const svg = scopeSvgIds(roomSrc.cloneNode(true), 'sc' + seq + 'room');
       svg.removeAttribute('style');
+      prepareRoom(svg, theme);
       room.appendChild(svg);
+      if (THEME_SIGNS[theme]) {
+        const sign = document.createElement('div');
+        sign.className = 'scene-sign';
+        sign.textContent = THEME_SIGNS[theme];
+        room.appendChild(sign);
+      }
       container.insertBefore(room, container.firstChild);
     }
 

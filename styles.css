@@ -2,6 +2,8 @@
    CountLab — shared design system
    Dark card-room theme · warm gold accent · emerald / crimson signs
    ============================================================ */
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:500 800;font-display:swap;src:url("assets/fonts/playfair-display-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:500 800;font-display:swap;src:url("assets/fonts/playfair-display-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   /* ---------- colour tokens ---------- */
   --bg:#0a0b0e;
@@ -35,7 +37,9 @@
 
   /* ---------- typography ---------- */
   --font-ui:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
-  --font-display:var(--font-display);
+  --font-display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --font-ui-strong:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;
+  --font-neon:"Arial Black",Impact,"Segoe UI",sans-serif;
   --font-mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
   --fs-2xs:10px;
   --fs-xs:11px;
@@ -78,7 +82,15 @@
 
   /* ---------- elevation + focus + motion ---------- */
   --grad-gold:linear-gradient(180deg,#f3d797 0%,#d9b262 48%,#bd9244 100%);
-  --grad-panel:linear-gradient(180deg,#181b22 0%,#111319 100%);
+  --grad-panel:
+    radial-gradient(ellipse at 86% -12%,rgba(217,178,98,.13),transparent 52%),
+    linear-gradient(180deg,#1b1d25 0%,#12141b 58%,#0e1016 100%);
+  --grad-felt:
+    radial-gradient(ellipse at 50% 0%,rgba(76,196,140,.12),transparent 58%),
+    linear-gradient(180deg,#0f2a20 0%,#0a1f18 55%,#07140f 100%);
+  --grad-wood:
+    linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 10px),
+    linear-gradient(180deg,#2a1d14 0%,#17100b 100%);
   --grad-inset:linear-gradient(180deg,#0f1116 0%,#0b0d11 100%);
   --shadow-sm:0 8px 16px -12px rgba(0,0,0,.8);
   --shadow-md:0 18px 40px -24px rgba(0,0,0,.9);
@@ -110,13 +122,17 @@ body{
   font-family:var(--font-ui);
   color:var(--text);
   background:
-    radial-gradient(1100px 520px at 50% -160px,rgba(217,178,98,.10),transparent 62%),
-    radial-gradient(900px 520px at 105% 0%,rgba(38,104,80,.10),transparent 60%),
-    linear-gradient(180deg,#0c0e13 0%,#090a0d 100%);
+    radial-gradient(1100px 560px at 50% -180px,rgba(217,178,98,.14),transparent 62%),
+    radial-gradient(900px 560px at 105% 0%,rgba(38,104,80,.13),transparent 60%),
+    radial-gradient(720px 520px at -5% 55%,rgba(120,72,38,.12),transparent 62%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 72px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 56px),
+    linear-gradient(180deg,#0d0e13 0%,#090a0d 46%,#0b0907 100%);
   background-attachment:fixed;
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
+  font-synthesis:none;
 }
 ::selection{background:rgba(217,178,98,.32);color:#fff}
 *::-webkit-scrollbar{width:10px;height:10px}
@@ -144,6 +160,7 @@ main{display:block}
 /* ============================================================
    HEADER + PILL NAVIGATION
    ============================================================ */
+h1,h2,h3,h4,.brand h1{font-family:var(--font-display);font-synthesis:none}
 header{
   position:sticky;top:var(--space-3);z-index:var(--z-header);
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-4) var(--space-5);flex-wrap:wrap;
@@ -194,10 +211,17 @@ h1{font-family:var(--font-display);font-size:23px;font-weight:700;margin:0;lette
 .panel{
   position:relative;
   background:var(--grad-panel);
-  border:1px solid var(--line);
+  border:1px solid var(--line2);
+  border-top-color:rgba(217,178,98,.28);
   border-radius:var(--radius-xl);
   padding:var(--space-6) var(--space-7);
-  box-shadow:var(--shadow-panel);
+  box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(255,255,255,.025);
+}
+.panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(ellipse at 50% -20%,rgba(255,220,150,.06),transparent 46%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 46px);
 }
 .panel + .panel{margin-top:var(--space-5)}
 .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:var(--space-5);margin-top:var(--space-5);align-items:start}

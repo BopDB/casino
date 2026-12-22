@@ -216,17 +216,18 @@ function rouRender() {
   if (rouStatsEl) {
     const st = rou.stats;
     if (!st || !st.spins) {
-      rouStatsEl.innerHTML = '<div class="adv-empty">Wheel tracker: spin to start tracking colours and hot numbers.</div>';
+      rouStatsEl.innerHTML = '<div class="adv-empty">Wheel tracker: spin to start tracking colours and numbers.</div>';
     } else {
-      const hot = Object.keys(st.numbers).map((n) => ({ n: n, c: st.numbers[n] }))
-        .sort((a, b) => b.c - a.c).slice(0, 3).map((x) => x.n + ' ×' + x.c).join(' · ') || '—';
+      const hotReady = st.spins >= 18;
+      const hot = hotReady ? Object.keys(st.numbers).map((n) => ({ n: n, c: st.numbers[n] }))
+        .sort((a, b) => b.c - a.c).slice(0, 3).map((x) => x.n + ' ×' + x.c).join(' · ') || '—' : '';
       rouStatsEl.innerHTML =
         '<div class="adv-title">Wheel tracker <span>' + st.spins + ' spin' + (st.spins === 1 ? '' : 's') + '</span></div>' +
         '<div class="adv-grid"><span>Red <b>' + Math.round((st.red || 0) / st.spins * 100) + '%</b></span>' +
         '<span>Black <b>' + Math.round((st.black || 0) / st.spins * 100) + '%</b></span>' +
         '<span>Green <b>' + Math.round((st.green || 0) / st.spins * 100) + '%</b></span>' +
         '<span>Unique <b>' + Object.keys(st.numbers).length + '</b></span></div>' +
-        '<div class="adv-seq">Hot numbers: ' + hot + '</div>' +
+        (hotReady ? '<div class="adv-seq">Most seen: ' + hot + '</div>' : '<div class="adv-seq">Collecting spins (' + st.spins + ' of 18)…</div>') +
         '<p class="adv-note">Short samples regress toward wheel maths — tracker is history, not a prediction.</p>';
     }
   }
@@ -272,6 +273,22 @@ function rouRender() {
 
 function rouSfx(name) { if (typeof sfx === 'function') { try { sfx(name); } catch (e) {} } }
 function rouDeny(text) { rouMsg(text, 'lose'); rouSfx('deny'); rouRender(); }
+
+function rouRemoveOne(key) {
+  if (rou.spinning) return;
+  const cur = rou.bets[key] || 0;
+  if (cur <= 0) return;
+  const W = ROU_WHEELS[rou.wheel];
+  const meta = rouBetMeta(key);
+  const amt = Math.min(rou.chip, cur);
+  rou.bankroll = rou.bankroll + amt;
+  rou.bets[key] = cur - amt;
+  if (rou.bets[key] <= 1e-9) delete rou.bets[key];
+  if (typeof Casino !== 'undefined') Casino.unrecordWager('roulette', amt, -W.edge);
+  rouSfx('chip');
+  rouMsg('Removed ' + rouDollar(amt) + ' from ' + (meta ? meta.label : key) + '.', 'info');
+  rouRender();
+}
 
 function rouPlace(key) {
   if (rou.spinning) return;
@@ -428,10 +445,20 @@ function rouInit() {
     if (b && !b.disabled) { rouSetWheel(b.dataset.rouWheel); rouSfx('tick'); }
   });
   const layout = document.getElementById('rouLayout');
-  if (layout) layout.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-rou-bet]');
-    if (b && !b.disabled) rouPlace(b.dataset.rouBet);
-  });
+  if (layout) {
+    layout.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rou-bet]');
+      if (!b || b.disabled) return;
+      if (e.shiftKey || e.altKey) { e.preventDefault(); rouRemoveOne(b.dataset.rouBet); }
+      else rouPlace(b.dataset.rouBet);
+    });
+    layout.addEventListener('contextmenu', (e) => {
+      const b = e.target.closest('[data-rou-bet]');
+      if (!b || b.disabled) return;
+      e.preventDefault();
+      rouRemoveOne(b.dataset.rouBet);
+    });
+  }
   const chips = document.getElementById('rouChips');
   if (chips) chips.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-rou-chip]');
@@ -467,10 +494,15 @@ function rouInit() {
     if (typeof activeTab === 'undefined' || activeTab !== 'roulette') return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
-      if (!e.repeat && !rou.spinning) rouSpin();
+      if (!e.repeat && !rou.spinning) {
+        const primary = document.getElementById('rouSpin');
+        if (e.target && e.target !== primary && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        rouSpin();
+      }
     }
   });
   rouRender();

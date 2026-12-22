@@ -146,6 +146,10 @@ function bcSetHopView(open) {
   if (hop) hop.hidden = !bcApp.hopView;
   const machine = document.getElementById('bcMachine');
   if (machine) machine.classList.toggle('hop-open', bcApp.hopView);
+  const hopBtn = document.getElementById('bcSpotHop');
+  if (hopBtn) { hopBtn.classList.toggle('on', bcApp.hopView); hopBtn.setAttribute('aria-pressed', bcApp.hopView ? 'true' : 'false'); }
+  const hardBtn = document.getElementById('bcHardToggle');
+  if (hardBtn) { hardBtn.classList.toggle('on', !bcApp.hopView); hardBtn.setAttribute('aria-pressed', bcApp.hopView ? 'false' : 'true'); }
   bcRenderHops();
 }
 
@@ -165,10 +169,12 @@ function bcRenderHops() {
     bar.classList.toggle('is-open', !!bcApp.hopView);
     bar.setAttribute('aria-pressed', bcApp.hopView ? 'true' : 'false');
   }
-  const title = document.getElementById('bcHopToggleTitle');
-  if (title) title.textContent = bcApp.hopView ? 'HARDWAYS' : 'HOP';
-  const sub = document.getElementById('bcHopToggleSub');
-  if (sub) sub.textContent = bcApp.hopView ? 'Switch Hop bets → Hardways' : 'Switch Hardways → Hop bets';
+  const hardBtn = document.getElementById('bcHardToggle');
+  if (hardBtn) {
+    hardBtn.disabled = bcApp.rolling;
+    hardBtn.classList.toggle('on', !bcApp.hopView);
+    hardBtn.setAttribute('aria-pressed', bcApp.hopView ? 'false' : 'true');
+  }
   const bbadge = document.getElementById('bcBetHop');
   if (bbadge) { bbadge.hidden = total <= 0; bbadge.textContent = gm(total); }
   const strip = document.getElementById('bcHopBets');
@@ -514,6 +520,45 @@ function bcClearBets() {
   bcRender();
 }
 
+function bcRemoveBet(spot) {
+  if (bcApp.rolling) return;
+  const chip = bcApp.chip;
+  const un = (amt, edge) => { if (amt > 0 && typeof Casino !== 'undefined') Casino.unrecordWager('craps', amt, edge); };
+  let amt = 0;
+  if (spot === 'pass') {
+    if (bcApp.point != null) { bcMsg('Pass Line is locked while the point is on.', 'info'); bcRender(); return; }
+    amt = Math.min(chip, bcApp.passBet); bcApp.passBet -= amt; un(amt, BC_EDGE.pass);
+  } else if (spot === 'odds') {
+    amt = Math.min(chip, bcApp.oddsBet); bcApp.oddsBet -= amt; un(amt, BC_EDGE.odds);
+  } else if (spot === 'come') {
+    amt = Math.min(chip, bcApp.comeBet); bcApp.comeBet -= amt; un(amt, BC_EDGE.come);
+  } else if (spot === 'field') {
+    amt = Math.min(chip, bcApp.fieldBet); bcApp.fieldBet -= amt; un(amt, BC_EDGE.field);
+  } else if (spot === 'any7') {
+    amt = Math.min(chip, bcApp.anySeven); bcApp.anySeven -= amt; un(amt, BC_EDGE.any7);
+  } else if (spot === 'anycraps') {
+    amt = Math.min(chip, bcApp.anyCraps); bcApp.anyCraps -= amt; un(amt, BC_EDGE.anycraps);
+  } else if (spot.indexOf('hop:') === 0) {
+    const k = spot.slice(4); const h = BC_HOP_BY_KEY[k];
+    const cur = (bcApp.hops && bcApp.hops[k]) || 0;
+    amt = Math.min(chip, cur);
+    if (amt > 0 && h) { un(amt, h.hard ? BC_HOP_EDGE.hard : BC_HOP_EDGE.easy); bcApp.hops[k] = cur - amt; if (bcApp.hops[k] <= 0) delete bcApp.hops[k]; }
+  } else if (spot.indexOf('hard') === 0) {
+    const hn = +spot.slice(4); const cur = (bcApp.hard && bcApp.hard[hn]) || 0;
+    amt = Math.min(chip, cur); if (amt > 0) { un(amt, BC_EDGE['hard' + hn] || 0); bcApp.hard[hn] = cur - amt; }
+  } else {
+    const n = +spot; if (!BC_PLACE_PAY[n]) return;
+    const cur = (bcApp.place && bcApp.place[n]) || 0;
+    amt = Math.min(chip, cur); if (amt > 0) { un(amt, BC_EDGE['place' + n] || 0); bcApp.place[n] = cur - amt; }
+  }
+  if (amt <= 0) { bcRender(); return; }
+  bcApp.bankroll += amt;
+  bcApp.hitNumber = null;
+  if (typeof sfx === 'function') { try { sfx('chip'); } catch (e) {} }
+  bcMsg('Removed ' + gm(amt) + ' from that bet.', 'info');
+  bcRender();
+}
+
 function bcResolveRoll(d1, d2) {
   const total = d1 + d2;
   const pointBefore = bcApp.point;
@@ -781,21 +826,31 @@ function bcInit() {
   if (nums) nums.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-spot]');
     if (!b || b.disabled) return;
-    bcPlaceBet(b.dataset.spot);
+    if (e.shiftKey || e.altKey) { e.preventDefault(); bcRemoveBet(b.dataset.spot); }
+    else bcPlaceBet(b.dataset.spot);
   });
   const passSpot = document.getElementById('bcSpotPass');
-  if (passSpot) passSpot.addEventListener('click', () => { if (!passSpot.disabled) bcPlaceBet('pass'); });
+  if (passSpot) passSpot.addEventListener('click', (e) => { if (!passSpot.disabled) { if (e.shiftKey || e.altKey) bcRemoveBet('pass'); else bcPlaceBet('pass'); } });
   const oddsSpot = document.getElementById('bcSpotOdds');
-  if (oddsSpot) oddsSpot.addEventListener('click', () => { if (!oddsSpot.disabled) bcPlaceBet('odds'); });
+  if (oddsSpot) oddsSpot.addEventListener('click', (e) => { if (!oddsSpot.disabled) { if (e.shiftKey || e.altKey) bcRemoveBet('odds'); else bcPlaceBet('odds'); } });
   /* COME, FIELD, Any 7, Any Craps and the four Hardways buttons */
   ['bcSpotCome', 'bcSpotField', 'bcSpotAny7', 'bcSpotAnyCraps', 'bcSpotHard4', 'bcSpotHard6', 'bcSpotHard8', 'bcSpotHard10'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('click', () => { if (!el.disabled) bcPlaceBet(el.dataset.spot); });
+    if (el) el.addEventListener('click', (e) => { if (!el.disabled) { if (e.shiftKey || e.altKey) bcRemoveBet(el.dataset.spot); else bcPlaceBet(el.dataset.spot); } });
+  });
+  const felt = document.getElementById('bcFelt');
+  if (felt) felt.addEventListener('contextmenu', (e) => {
+    const opt = e.target.closest('button[data-hop], button[data-spot]');
+    if (!opt || opt.disabled) return;
+    e.preventDefault();
+    bcRemoveBet(opt.dataset.hop ? 'hop:' + opt.dataset.hop : opt.dataset.spot);
   });
 
-  /* HOP button swaps the Hardways panel with the Hop bets panel */
+  /* Hardways / Hop bets selector swaps the side-bet panel */
   const hopBtn = document.getElementById('bcSpotHop');
-  if (hopBtn) hopBtn.addEventListener('click', () => { if (!hopBtn.disabled) bcToggleHopView(); });
+  if (hopBtn) hopBtn.addEventListener('click', () => { if (!hopBtn.disabled) bcSetHopView(true); });
+  const hardBtn = document.getElementById('bcHardToggle');
+  if (hardBtn) hardBtn.addEventListener('click', () => { if (!hardBtn.disabled && bcApp.hopView) bcSetHopView(false); });
   const hopPanel = document.getElementById('bcHopPanel');
   if (hopPanel) hopPanel.addEventListener('click', (e) => {
     const opt = e.target.closest('button[data-hop]');
@@ -838,10 +893,15 @@ function bcInit() {
     if (!play || play.hidden) return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
-      if (!e.repeat) bcRollDice();
+      if (!e.repeat) {
+        const primary = document.getElementById('bcRoll');
+        if (e.target && e.target !== primary && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        bcRollDice();
+      }
     }
   });
 

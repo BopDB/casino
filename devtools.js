@@ -12,6 +12,8 @@
     const drawer = document.getElementById('devDrawer');
     const openBtn = document.getElementById('openDevMenu');
     if (!drawer || !openBtn) return;
+    const devAllowed = /(?:\?|&)dev=1(?:&|$)/.test(location.search) || location.hash === '#dev';
+    if (!devAllowed) openBtn.hidden = true;
     let lastFocus = null;
 
     function updateStatus() {

@@ -9,17 +9,71 @@
 }
 .casino-room-scene > .scene-room .room-art{
   position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
-  filter:saturate(.95) brightness(.9);
+  filter:saturate(1.02) brightness(1.02) contrast(1.04);
+}
+.casino-room-scene > .scene-room::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,204,128,.16),transparent 42%),
+    radial-gradient(ellipse at 12% 34%,rgba(255,184,96,.12),transparent 24%),
+    radial-gradient(ellipse at 88% 34%,rgba(255,184,96,.12),transparent 24%),
+    linear-gradient(180deg,rgba(10,7,5,.05) 0%,rgba(10,7,5,.22) 58%,rgba(7,5,4,.62) 100%);
+}
+.theme-baccarat > .scene-room::after{
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,210,140,.17),transparent 42%),
+    radial-gradient(ellipse at 50% 74%,rgba(30,90,170,.16),transparent 52%),
+    linear-gradient(180deg,rgba(10,7,5,.04) 0%,rgba(6,9,16,.58) 100%);
+}
+.theme-roulette > .scene-room::after{
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,214,150,.17),transparent 42%),
+    radial-gradient(ellipse at 34% 62%,rgba(170,40,34,.15),transparent 46%),
+    linear-gradient(180deg,rgba(10,7,5,.04) 0%,rgba(10,7,5,.58) 100%);
+}
+.theme-threecard > .scene-room::after{
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,214,150,.16),transparent 42%),
+    radial-gradient(ellipse at 50% 70%,rgba(34,122,82,.16),transparent 54%),
+    linear-gradient(180deg,rgba(10,7,5,.04) 0%,rgba(7,9,7,.58) 100%);
+}
+.theme-slots > .scene-room::after,
+.theme-videopoker > .scene-room::after{
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(255,188,92,.2),transparent 42%),
+    radial-gradient(ellipse at 15% 42%,rgba(255,176,84,.12),transparent 20%),
+    radial-gradient(ellipse at 85% 42%,rgba(255,176,84,.12),transparent 20%),
+    linear-gradient(180deg,rgba(8,6,5,.16) 0%,rgba(6,5,4,.64) 100%);
+}
+.theme-videopoker > .scene-room::after{
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(84,132,255,.2),transparent 42%),
+    radial-gradient(ellipse at 15% 42%,rgba(255,176,84,.1),transparent 20%),
+    radial-gradient(ellipse at 85% 42%,rgba(255,176,84,.1),transparent 20%),
+    linear-gradient(180deg,rgba(6,7,11,.16) 0%,rgba(5,6,10,.64) 100%);
+}
+.scene-sign{
+  position:absolute;z-index:1;left:50%;top:22px;transform:translateX(-50%);
+  padding:5px 14px 4px;border-radius:4px;border:1px solid rgba(217,178,98,.5);
+  background:linear-gradient(180deg,rgba(30,20,12,.9),rgba(12,8,6,.92));
+  color:#f0d08a;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -10px #000;
+  pointer-events:none;
 }
 .scene-dealer{
-  position:absolute;z-index:2;left:50%;top:0;width:150px;transform:translateX(-50%);pointer-events:none;
+  position:absolute;z-index:2;left:50%;top:0;width:150px;transform:translateX(-50%);pointer-events:none;opacity:.96;
 }
-.scene-dealer .dealer-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.scene-dealer .dealer-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)) brightness(.94);animation:sceneSway 5.8s ease-in-out infinite;transform-origin:50% 100%}
 .scene-seats{position:absolute;inset:0;z-index:2;pointer-events:none}
-.scene-fig{position:absolute;width:96px;transform:translateX(-50%);pointer-events:none}
-.scene-fig svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.scene-fig{position:absolute;width:96px;transform:translateX(-50%);pointer-events:none;animation:sceneBreathe 6.4s ease-in-out infinite}
+.scene-fig:nth-child(2){animation-delay:-1.8s}
+.scene-fig:nth-child(3){animation-delay:-3.2s}
+.scene-fig:nth-child(4){animation-delay:-4.6s}
+.scene-fig svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) brightness(.8) saturate(.9)}
 .scene-fig.flip svg{transform:scaleX(-1)}
-.casino-room-scene .scene-fig{opacity:.98}
+.casino-room-scene .scene-fig{opacity:.88}
+@keyframes sceneSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.9deg)}}
+@keyframes sceneBreathe{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-1.5px)}}
 
 /* ---------- Baccarat: blue high-limit felt in the same room ---------- */
 #baccMachine{
@@ -88,7 +142,19 @@
   background:rgba(10,8,7,.72);border-color:rgba(255,255,255,.1);
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
-#tab-roulette .rou-stage{padding-top:104px}
+#tab-roulette .rou-stage{padding-top:116px}
+/* Dedicated roulette bowl around the wheel so it sits in a real table, not floating over the room. */
+#tab-roulette .rou-wheel-wrap{
+  width:292px;height:292px;border-radius:50%;padding:0;
+  background:
+    radial-gradient(circle at 50% 42%,#1f7a55 0%,#0f4c33 48%,#082b1d 70%,#26160d 71%,#5a371d 80%,#7c4e26 84%,#2a170d 94%,#140b07 100%);
+  box-shadow:0 0 0 3px rgba(217,178,98,.55),0 0 0 9px #3a2112,0 0 0 11px rgba(217,178,98,.28),inset 0 0 36px rgba(0,0,0,.72),0 26px 46px -22px #000,0 0 46px -16px rgba(255,186,92,.35);
+}
+#tab-roulette .rou-wheel{inset:26px}
+#tab-roulette .rou-ball-orbit{inset:35px}
+#tab-roulette .rou-pointer{top:16px}
+#tab-roulette .rou-wheel-glow{display:none}
+#tab-roulette .scene-sign{top:18px}
 #tab-roulette .rou-layout{
   border:2px solid rgba(217,178,98,.5);border-radius:24px;
   box-shadow:0 0 0 8px #342315,0 0 0 10px rgba(217,178,98,.32),inset 0 0 30px rgba(0,0,0,.5),0 14px 26px -18px rgba(0,0,0,.9);
@@ -112,7 +178,11 @@
   #tab-threecard .scene-dealer{top:42px;width:104px}
   #tab-threecard .scene-fig.fig-1{left:10%;top:56px;width:72px}
   #tab-threecard .scene-fig.fig-2{left:90%;top:56px;width:72px}
-  #tab-roulette .rou-stage{padding-top:78px}
+  #tab-roulette .rou-stage{padding-top:96px}
+  #tab-roulette .rou-wheel-wrap{width:226px;height:226px}
+  #tab-roulette .rou-wheel{inset:20px}
+  #tab-roulette .rou-ball-orbit{inset:28px}
+  #tab-roulette .rou-pointer{top:12px}
   #tab-roulette .scene-dealer{top:40px;width:104px}
   #tab-roulette .scene-fig.fig-1{left:10%;top:54px;width:72px}
   #tab-roulette .scene-fig.fig-2{left:90%;top:54px;width:72px}

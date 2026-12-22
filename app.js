@@ -178,6 +178,20 @@ function showTab(name) {
   if (name === 'learn') refreshStatsUI();
   if (typeof tableFitLater === 'function') requestAnimationFrame(tableFitLater);
   if (typeof Casino !== 'undefined' && Casino.onShowTab) Casino.onShowTab(name);
+  try { sessionStorage.setItem('countlab_tab', name); } catch (err) {}
+  try { if (location.hash !== '#/' + name) history.replaceState(null, '', '#/' + name); } catch (err) { try { location.hash = '#/' + name; } catch (e2) {} }
+  window.scrollTo(0, 0);
+  const tabsEl = document.getElementById('tabs');
+  if (tabsEl) {
+    const activeBtn = tabsEl.querySelector('button.active');
+    if (activeBtn) {
+      const r = activeBtn.getBoundingClientRect();
+      const tr = tabsEl.getBoundingClientRect();
+      if (r.left < tr.left || r.right > tr.right) {
+        tabsEl.scrollLeft += (r.left + r.width / 2) - (tr.left + tr.width / 2);
+      }
+    }
+  }
 }
 
 /* ============================================================
@@ -1098,6 +1112,29 @@ $$('[data-freeze-start]').forEach((b) => b.addEventListener('click', () => {
    ============================================================ */
 $$('#tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 $$('#trainMenu button[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-goto-tab]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  showTab(btn.dataset.gotoTab);
+});
+(function restoreLastTab() {
+  let wanted = '';
+  try { wanted = (location.hash || '').replace(/^#\/?/, ''); } catch (e) {}
+  const valid = ['casino', 'table', 'baccarat', 'craps', 'roulette', 'videopoker', 'threecard', 'slots', 'leaderboard', 'basic', 'learn', 'sprint', 'count', 'truecount'];
+  if (!valid.includes(wanted)) {
+    try { wanted = sessionStorage.getItem('countlab_tab') || ''; } catch (e) { wanted = ''; }
+  }
+  if (valid.includes(wanted) && wanted !== activeTab) {
+    if (document.readyState === 'complete') showTab(wanted);
+    else window.addEventListener('DOMContentLoaded', () => showTab(wanted));
+  }
+})();
+window.addEventListener('hashchange', () => {
+  const wanted = (location.hash || '').replace(/^#\/?/, '');
+  const valid = ['casino', 'table', 'baccarat', 'craps', 'roulette', 'videopoker', 'threecard', 'slots', 'leaderboard', 'basic', 'learn', 'sprint', 'count', 'truecount'];
+  if (valid.includes(wanted) && wanted !== activeTab) showTab(wanted);
+});
 
 const presets = {
   beginner: { n: 10, speed: 'manual', start: 0 },

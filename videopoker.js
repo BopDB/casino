@@ -10,14 +10,14 @@ const VP_BET = 5;
 const VP_EDGE = -0.004571; /* 99.5439% RTP at max coins */
 const VP_PAY_ROWS = [
   { key: 'royal', name: 'Royal Flush', short: 'Royal', pay: 4000 },
-  { key: 'sf', name: 'Straight Flush', short: 'Str. Flush', pay: 250 },
-  { key: 'quads', name: 'Four of a Kind', short: 'Four Kind', pay: 125 },
+  { key: 'sf', name: 'Straight Flush', short: 'Str Flush', pay: 250 },
+  { key: 'quads', name: 'Four of a Kind', short: 'Quads', pay: 125 },
   { key: 'full', name: 'Full House', short: 'Full House', pay: 45 },
   { key: 'flush', name: 'Flush', short: 'Flush', pay: 30 },
   { key: 'straight', name: 'Straight', short: 'Straight', pay: 20 },
-  { key: 'trips', name: 'Three of a Kind', short: 'Three Kind', pay: 15 },
+  { key: 'trips', name: 'Three of a Kind', short: 'Trips', pay: 15 },
   { key: 'twopair', name: 'Two Pair', short: 'Two Pair', pay: 10 },
-  { key: 'job', name: 'Jacks or Better', short: 'Jacks +', pay: 5 }
+  { key: 'job', name: 'Jacks or Better', short: 'Jacks+', pay: 5 }
 ];
 const VP_SUITS = [['♠', false], ['♥', true], ['♦', true], ['♣', false]];
 const VP_RANK_LABEL = { 14: 'A', 13: 'K', 12: 'Q', 11: 'J', 10: '10' };
@@ -353,10 +353,15 @@ function vpInit() {
     if (typeof activeTab === 'undefined' || activeTab !== 'videopoker') return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
-      if (!e.repeat) vpPrimary();
+      if (!e.repeat) {
+        const primary = document.getElementById('vpDeal');
+        if (e.target && e.target !== primary && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        vpPrimary();
+      }
     }
   });
   vpRender();

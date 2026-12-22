@@ -197,7 +197,7 @@
   .felt-scene .table-empty,
   .felt-scene .backoff-shade{left:calc(-1 * var(--scene-ext,134px));right:calc(-1 * var(--scene-ext,134px))}
 }
-.room-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;filter:saturate(.9) brightness(.92)}
+.room-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;filter:saturate(1.02) brightness(1.01) contrast(1.04)}
 
 /* ---- table in perspective: far rail peaks behind the dealer, curves down to the side players ---- */
 .table-stage{position:absolute;left:0;right:0;top:33.5%;bottom:0;z-index:3;pointer-events:none}
@@ -303,7 +303,7 @@
 /* Iron Man card tags: +1 / 0 / −1 on every counted face-up card */
 .felt.ironman .hand .card + .card{margin-left:-1.45cqw}
 .felt.ironman .you-area .hand .card + .card{margin-left:-2.6cqw}
-.felt.ironman .hand .card[data-hv]::after{content:attr(data-hv);position:absolute;left:.18cqw;bottom:.2cqw;min-width:1.22cqw;height:1.22cqw;padding:0 .22cqw;border-radius:99px;font-family:"Segoe UI",system-ui,sans-serif;font-size:.82cqw;font-weight:900;line-height:1.22cqw;text-align:center;box-shadow:0 .08cqw .25cqw rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.28);z-index:6;pointer-events:none;white-space:nowrap}
+.felt.ironman .hand .card[data-hv]::after{content:attr(data-hv);position:absolute;left:.18cqw;bottom:.2cqw;min-width:1.22cqw;height:1.22cqw;padding:0 .22cqw;border-radius:99px;font-family:var(--font-ui-strong);font-size:.82cqw;font-weight:900;line-height:1.22cqw;text-align:center;box-shadow:0 .08cqw .25cqw rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.28);z-index:6;pointer-events:none;white-space:nowrap}
 .felt.ironman .hand .card[data-hv="1"]::after{content:"+1";background:#3fc98a;color:#052415}
 .felt.ironman .hand .card[data-hv="0"]::after{content:"0";background:#959ba4;color:#101215}
 .felt.ironman .hand .card[data-hv="-1"]::after{content:"−1";background:#e66c6c;color:#2a0707}

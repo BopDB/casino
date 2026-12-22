@@ -236,6 +236,21 @@ function tcpPlace(spot) {
   tcpRender();
 }
 
+function tcpRemoveOne(spot) {
+  if (tcp.phase === 'decide') return;
+  if (spot !== 'ante' && spot !== 'pair') return;
+  const cur = tcp.bets[spot] || 0;
+  if (cur <= 0) return;
+  const amt = Math.min(tcp.chip, cur);
+  tcp.bankroll = tcp.bankroll + amt;
+  tcp.bets[spot] = cur - amt;
+  if (tcp.bets[spot] <= 1e-9) tcp.bets[spot] = 0;
+  if (typeof Casino !== 'undefined') Casino.unrecordWager('threecard', amt, spot === 'ante' ? TCP_ANTE_EDGE : TCP_PAIR_EDGE);
+  tcpSfx('chip');
+  tcpMsg('Removed ' + tcpDollar(amt) + ' from ' + (spot === 'ante' ? 'Ante' : 'Pair Plus') + '.', 'info');
+  tcpRender();
+}
+
 function tcpClear() {
   if (tcp.phase === 'decide') return;
   const refund = (tcp.bets.ante || 0) + (tcp.bets.pair || 0);
@@ -386,7 +401,14 @@ function tcpInit() {
     const b = e.target.closest('button[data-tcp-spot]');
     if (!b || b.disabled) return;
     if (b.dataset.tcpSpot === 'play') return;
-    tcpPlace(b.dataset.tcpSpot);
+    if (e.shiftKey || e.altKey) { e.preventDefault(); tcpRemoveOne(b.dataset.tcpSpot); }
+    else tcpPlace(b.dataset.tcpSpot);
+  });
+  if (spots) spots.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('button[data-tcp-spot]');
+    if (!b || b.disabled || b.dataset.tcpSpot === 'play') return;
+    e.preventDefault();
+    tcpRemoveOne(b.dataset.tcpSpot);
   });
   const chips = document.getElementById('tcpChips');
   if (chips) chips.addEventListener('click', (e) => {
@@ -427,7 +449,8 @@ function tcpInit() {
     if (typeof activeTab === 'undefined' || activeTab !== 'threecard') return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (tcp.phase === 'decide') {
       if (e.key === 'p' || e.key === 'P') { e.preventDefault(); tcpPlay(); }
       else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); tcpFold(); }
@@ -436,7 +459,10 @@ function tcpInit() {
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       const btn = document.getElementById('tcpDeal');
-      if (!e.repeat && btn && !btn.disabled) tcpDeal();
+      if (!e.repeat && btn && !btn.disabled) {
+        if (e.target && e.target !== btn && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        tcpDeal();
+      }
     }
   });
   tcpRender();

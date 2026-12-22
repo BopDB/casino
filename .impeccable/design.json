@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T12:14:10.781Z",
+  "title": "Design System: CountLab",
+  "extensions": {
+    "colorMeta": {
+      "antique-gold": {
+        "role": "primary",
+        "displayName": "Antique Gold",
+        "canonical": "#d9b262",
+        "tonalRamp": [
+          "#332b19",
+          "#614d24",
+          "#92702b",
+          "#c59430",
+          "#d7ae5b",
+          "#dfc590",
+          "#e7dac0",
+          "#f5f1eb"
+        ]
+      },
+      "candle-gold": {
+        "role": "primary",
+        "displayName": "Candle Gold",
+        "canonical": "#f2d593",
+        "tonalRamp": [
+          "#372d16",
+          "#69521b",
+          "#a1781c",
+          "#daa01a",
+          "#e9b849",
+          "#eacb85",
+          "#eddeba",
+          "#f6f2e9"
+        ]
+      },
+      "deep-brass": {
+        "role": "primary",
+        "displayName": "Deep Brass",
+        "canonical": "#b78c3d",
+        "tonalRamp": [
+          "#31291c",
+          "#5b4a29",
+          "#896b34",
+          "#b88c3d",
+          "#cca866",
+          "#d8c197",
+          "#e4d8c3",
+          "#f4f1eb"
+        ]
+      },
+      "ink-on-gold": {
+        "role": "primary",
+        "displayName": "Ink on Gold",
+        "canonical": "#1b1407",
+        "tonalRamp": [
+          "#332a1a",
+          "#604b25",
+          "#906d2c",
+          "#c29032",
+          "#d5ab5d",
+          "#ddc392",
+          "#e7d9c1",
+          "#f5f1eb"
+        ]
+      },
+      "midnight-bg": {
+        "role": "neutral",
+        "displayName": "Midnight Background",
+        "canonical": "#0a0b0e",
+        "tonalRamp": [
+          "#23242a",
+          "#3a3e4b",
+          "#50576d",
+          "#66708f",
+          "#8891aa",
+          "#adb2c2",
+          "#ced1d9",
+          "#eeeff1"
+        ]
+      },
+      "charcoal-panel": {
+        "role": "neutral",
+        "displayName": "Charcoal Panel",
+        "canonical": "#13151b",
+        "tonalRamp": [
+          "#23242a",
+          "#3a3e4b",
+          "#50576d",
+          "#657090",
+          "#8790ab",
+          "#acb2c3",
+          "#ced1d9",
+          "#eeeff1"
+        ]
+      },
+      "inset-black": {
+        "role": "neutral",
+        "displayName": "Inset Black",
+        "canonical": "#0d0f14",
+        "tonalRamp": [
+          "#22242b",
+          "#383e4d",
+          "#4c5770",
+          "#606f94",
+          "#8390af",
+          "#aab2c5",
+          "#cdd1db",
+          "#eeeff1"
+        ]
+      },
+      "ivory-strong": {
+        "role": "neutral",
+        "displayName": "Ivory Strong",
+        "canonical": "#f8f3e6",
+        "tonalRamp": [
+          "#322c1a",
+          "#5e4f26",
+          "#8e742f",
+          "#bf9936",
+          "#d2b260",
+          "#dcc893",
+          "#e6dcc1",
+          "#f4f2eb"
+        ]
+      },
+      "ivory-body": {
+        "role": "neutral",
+        "displayName": "Ivory Body",
+        "canonical": "#f2eee4",
+        "tonalRamp": [
+          "#2e291f",
+          "#544a31",
+          "#7c6b41",
+          "#a58d50",
+          "#bda875",
+          "#cec1a1",
+          "#dfd9c8",
+          "#f3f1ed"
+        ]
+      },
+      "warm-muted": {
+        "role": "neutral",
+        "displayName": "Warm Muted",
+        "canonical": "#a4a198",
+        "tonalRamp": [
+          "#282725",
+          "#45443f",
+          "#646159",
+          "#827e73",
+          "#9f9c93",
+          "#bcbab4",
+          "#d6d5d2",
+          "#f0f0ef"
+        ]
+      },
+      "felt-emerald": {
+        "role": "tertiary",
+        "displayName": "Felt Emerald",
+        "canonical": "#4cc48c",
+        "tonalRamp": [
+          "#1c3127",
+          "#295b44",
+          "#348961",
+          "#3db87f",
+          "#66cc9c",
+          "#97d8ba",
+          "#c3e4d5",
+          "#ebf4f0"
+        ]
+      },
+      "crimson-sign": {
+        "role": "tertiary",
+        "displayName": "Crimson Sign",
+        "canonical": "#e66d6d",
+        "tonalRamp": [
+          "#351717",
+          "#651f1f",
+          "#9a2222",
+          "#d12424",
+          "#e15151",
+          "#e58a8a",
+          "#ebbdbd",
+          "#f6eaea"
+        ]
+      },
+      "amber-warn": {
+        "role": "tertiary",
+        "displayName": "Amber Warn",
+        "canonical": "#e9a44d",
+        "tonalRamp": [
+          "#372816",
+          "#69471c",
+          "#a1661c",
+          "#da851b",
+          "#e9a249",
+          "#eabd85",
+          "#edd7ba",
+          "#f6f0e9"
+        ]
+      },
+      "ice-blue-info": {
+        "role": "secondary",
+        "displayName": "Ice-Blue Info",
+        "canonical": "#7ec3ff",
+        "tonalRamp": [
+          "#11283b",
+          "#114674",
+          "#0964b3",
+          "#0083f5",
+          "#33a0ff",
+          "#77bcf8",
+          "#b3d6f4",
+          "#e7f0f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Floor hero and game-page hero headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel and section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and game-tile titles, panel subheads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, rules, descriptions and supporting copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase eyebrows, control labels and small status labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 8px 16px -12px rgba(0,0,0,.8)",
+        "purpose": "Small lifted controls and default buttons."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 18px 40px -24px rgba(0,0,0,.9)",
+        "purpose": "Mid-level cards and menus."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 34px 80px -44px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05)",
+        "purpose": "Main panels (--shadow-panel alias)."
+      },
+      {
+        "name": "shadow-pop",
+        "value": "0 26px 54px -14px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.06)",
+        "purpose": "Sticky header, popovers, room-code panels and modals."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "Hover, focus and active micro-transitions."
+      },
+      {
+        "name": "dur-med",
+        "value": "180ms",
+        "purpose": "Medium UI transitions."
+      },
+      {
+        "name": "dur-slow",
+        "value": "240ms",
+        "purpose": "Larger surface transitions."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2,.7,.2,1)",
+        "purpose": "Standard easing for all UI motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop-lg",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "small-tablet",
+        "value": "760px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "small-phone",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single main action on a surface (Place bet, Deal, Spin, ROLL), lifted with the antique-gold gradient.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Place bet</button>",
+      "css": ".ds-btn{font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);font-weight:650;font-size:14px;letter-spacing:.01em;border-radius:var(--radius-sm,10px);padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2,rgba(255,255,255,.13));transition:background var(--dur-fast,120ms) var(--ease,cubic-bezier(.2,.7,.2,1)),color var(--dur-fast,120ms) var(--ease,cubic-bezier(.2,.7,.2,1)),border-color var(--dur-fast,120ms) var(--ease,cubic-bezier(.2,.7,.2,1)),box-shadow var(--dur-fast,120ms) var(--ease,cubic-bezier(.2,.7,.2,1)),transform var(--dur-fast,120ms) var(--ease,cubic-bezier(.2,.7,.2,1));}\n.ds-btn:focus-visible{outline:2px solid var(--focus,#f2d593);outline-offset:2px;}\n.ds-btn:active:not(:disabled){transform:translateY(1px);}\n.ds-btn:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.55);}\n.ds-btn-primary{background:linear-gradient(180deg,#f3d797 0%,#d9b262 48%,#bd9244 100%);border-color:rgba(255,228,170,.6);color:#1b1407;font-weight:750;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 24px -12px rgba(217,178,98,.65);text-shadow:0 1px 0 rgba(255,255,255,.22);}\n.ds-btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#f9dfa4 0%,#e0ba6c 48%,#c79c4d 100%);color:#1b1407;}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Neutral dark control for secondary actions (Clear bets, Copy, Setup).",
+      "html": "<button class=\"ds-btn\" type=\"button\">Clear bets</button>",
+      "css": ".ds-btn{font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);font-weight:650;font-size:14px;letter-spacing:.01em;border-radius:10px;padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(180deg,#262b36 0%,#1a1e27 100%);color:#f2eee4;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 16px -12px rgba(0,0,0,.8);transition:background 120ms cubic-bezier(.2,.7,.2,1),color 120ms cubic-bezier(.2,.7,.2,1),border-color 120ms cubic-bezier(.2,.7,.2,1),transform 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-btn:hover:not(:disabled){background:linear-gradient(180deg,#2d3340 0%,#20242e 100%);border-color:rgba(255,255,255,.22);color:#fff;}\n.ds-btn:active:not(:disabled){transform:translateY(1px);}\n.ds-btn:focus-visible{outline:2px solid #f2d593;outline-offset:2px;}\n.ds-btn:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.55);}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet outlined control for toggles and low-priority actions (Sound: On, Reload).",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Sound: On</button>",
+      "css": ".ds-btn-ghost{font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);font-weight:650;font-size:13px;border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid rgba(255,255,255,.13);color:#d6d1c5;transition:background 120ms cubic-bezier(.2,.7,.2,1),color 120ms cubic-bezier(.2,.7,.2,1),border-color 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.055);color:#fff;}\n.ds-btn-ghost:active:not(:disabled){transform:translateY(1px);}\n.ds-btn-ghost:focus-visible{outline:2px solid #f2d593;outline-offset:2px;}\n.ds-btn-ghost:disabled{opacity:.42;cursor:not-allowed;}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Primary charcoal surface that holds a game, lab tool, leaderboard or summary strip.",
+      "html": "<section class=\"ds-panel\"><p class=\"ds-eyebrow\">Casino floor</p><h3 class=\"ds-panel-title\">Crapless craps</h3><p class=\"ds-panel-copy\">Pick a chip, tap the green layout, then press ROLL for the come-out.</p></section>",
+      "css": ".ds-panel{box-sizing:border-box;padding:24px 32px;border-radius:20px;border:1px solid rgba(255,255,255,.075);background:radial-gradient(ellipse at 88% -10%,rgba(217,178,98,.11),rgba(0,0,0,0) 55%),linear-gradient(180deg,#181b22 0%,#111319 100%);box-shadow:0 34px 80px -44px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);color:#f2eee4;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);}\n.ds-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:11px;font-weight:750;letter-spacing:.2em;text-transform:uppercase;color:#d9b262;}\n.ds-eyebrow::before{content:'';width:16px;height:1px;flex:none;background:linear-gradient(90deg,transparent,#d9b262);}\n.ds-panel-title{margin:0 0 8px;font-size:28px;font-weight:750;line-height:1.15;color:#f8f3e6;}\n.ds-panel-copy{margin:0;font-size:14.5px;line-height:1.6;color:#d6d1c5;}\n@media (max-width:760px){.ds-panel{padding:16px;}}"
+    },
+    {
+      "name": "Floating Header / Navigation Pills",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "Sticky frosted header holding the brand and the single pill navigation row.",
+      "html": "<header class=\"ds-header\"><div class=\"ds-brand\"><span class=\"ds-logo\">&#9824;</span><div><b class=\"ds-brand-name\">CountLab</b><span class=\"ds-brand-sub\">Casino floor &middot; Beat the house</span></div></div><nav class=\"ds-tabs\" aria-label=\"Casino sections\"><button type=\"button\">Floor</button><button type=\"button\" class=\"ds-tab-active\">Craps</button><button type=\"button\">Leaderboard</button></nav></header>",
+      "css": ".ds-header{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 12px 10px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.075);background:rgba(13,15,20,.94);backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 26px 54px -14px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.06);font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);}\n.ds-brand{display:flex;align-items:center;gap:13px;}\n.ds-logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#f3d797 0%,#d9b262 48%,#bd9244 100%);color:#1b1407;font-size:25px;font-weight:800;line-height:1;}\n.ds-brand-name{display:block;font-size:20px;font-weight:700;color:#f8f3e6;line-height:1.1;}\n.ds-brand-sub{display:block;margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a4a198;}\n.ds-tabs{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);overflow-x:auto;}\n.ds-tabs button{border:1px solid transparent;background:transparent;color:#a4a198;font:inherit;font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background 120ms cubic-bezier(.2,.7,.2,1),color 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-tabs button:hover:not(.ds-tab-active){color:#f2eee4;background:rgba(255,255,255,.055);}\n.ds-tabs button:focus-visible{outline:2px solid #f2d593;outline-offset:2px;}\n.ds-tabs .ds-tab-active{background:linear-gradient(180deg,#f3d797 0%,#d9b262 48%,#bd9244 100%);color:#1b1407;font-weight:750;border-color:rgba(255,228,170,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px -8px rgba(217,178,98,.6);}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-active",
+      "description": "Recessed track for switching modes, stakes or lab tools.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Stake\"><button type=\"button\" class=\"ds-seg-on\">$10</button><button type=\"button\">$25</button><button type=\"button\">$50</button></div>",
+      "css": ".ds-seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:10px;background:#0d0f14;border:1px solid rgba(255,255,255,.075);box-shadow:inset 0 2px 6px rgba(0,0,0,.45);}\n.ds-seg button{border:1px solid transparent;background:transparent;color:#a4a198;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);font-weight:600;font-size:13px;padding:7px 13px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:background 120ms cubic-bezier(.2,.7,.2,1),color 120ms cubic-bezier(.2,.7,.2,1),box-shadow 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-seg button:hover:not(.ds-seg-on){color:#f2eee4;background:rgba(255,255,255,.05);}\n.ds-seg button:focus-visible{outline:2px solid #f2d593;outline-offset:2px;}\n.ds-seg .ds-seg-on{background:linear-gradient(180deg,#f3d797 0%,#d9b262 48%,#bd9244 100%);color:#1b1407;font-weight:750;border-color:rgba(255,228,170,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px -5px rgba(0,0,0,.6);}"
+    },
+    {
+      "name": "HUD Stat Tile",
+      "kind": "card",
+      "refersTo": null,
+      "description": "Inset readout tile for vault, bet, win, point or count metrics with tabular numerals.",
+      "html": "<div class=\"ds-hud\"><div class=\"ds-hud-tile\"><span>Vault</span><b>$1,000</b></div><div class=\"ds-hud-tile ds-hud-win\"><span>Win</span><b>$0</b></div></div>",
+      "css": ".ds-hud{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);}\n.ds-hud-tile{flex:1 1 0;min-width:110px;display:flex;flex-direction:column;gap:4px;padding:11px 14px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#0f1116 0%,#0b0d11 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}\n.ds-hud-tile span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a4a198;}\n.ds-hud-tile b{font-size:16px;font-weight:750;color:#f2eee4;font-variant-numeric:tabular-nums;}\n.ds-hud-win b{color:#4cc48c;}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed dark field for player name, room code, lab selectors and dev tools.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Player name</span><input class=\"ds-input\" type=\"text\" value=\"Player\" /></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);}\n.ds-field-label{font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#a4a198;}\n.ds-input{box-sizing:border-box;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:#0d0f14;color:#f2eee4;font:inherit;font-size:13px;font-weight:650;transition:border-color 120ms cubic-bezier(.2,.7,.2,1),box-shadow 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-input:hover{border-color:rgba(255,255,255,.22);}\n.ds-input:focus-visible{outline:2px solid #f2d593;outline-offset:2px;border-color:#d9b262;box-shadow:0 0 0 4px rgba(217,178,98,.24);}\n.ds-input:disabled{opacity:.55;cursor:not-allowed;}"
+    },
+    {
+      "name": "Game / Edge Pill",
+      "kind": "chip",
+      "refersTo": null,
+      "description": "Compact rounded badge for house edge, state or result labels.",
+      "html": "<span class=\"ds-pill ds-pill-pos\">+0.50% edge</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.035);color:#a4a198;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);font-size:10px;font-weight:750;letter-spacing:.02em;line-height:1.25;white-space:nowrap;}\n.ds-pill-pos{color:#8ff0c0;border-color:rgba(80,200,140,.42);background:rgba(76,196,140,.1);}"
+    },
+    {
+      "name": "Floor Game Tile",
+      "kind": "card",
+      "refersTo": null,
+      "description": "Clickable game entry tile on the Floor with gold glyph and short house-edge summary.",
+      "html": "<button class=\"ds-game-tile\" type=\"button\"><span class=\"ds-game-glyph\">&#9824;</span><span class=\"ds-game-copy\"><span class=\"ds-game-name\">Blackjack</span><span class=\"ds-game-desc\">Real rules and counting tools</span></span></button>",
+      "css": ".ds-game-tile{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#181b22 0%,#111319 100%);color:#f2eee4;cursor:pointer;font-family:var(--font-ui,'Segoe UI',system-ui,sans-serif);transition:border-color 120ms cubic-bezier(.2,.7,.2,1),transform 120ms cubic-bezier(.2,.7,.2,1),background 120ms cubic-bezier(.2,.7,.2,1);}\n.ds-game-tile:hover{border-color:rgba(217,178,98,.42);transform:translateY(-1px);}\n.ds-game-tile:focus-visible{outline:2px solid #f2d593;outline-offset:2px;}\n.ds-game-tile:active{transform:translateY(0);}\n.ds-game-glyph{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.075);color:#f2d593;font-size:19px;font-weight:750;}\n.ds-game-copy{display:flex;flex-direction:column;gap:2px;min-width:0;}\n.ds-game-name{font-size:19px;font-weight:750;letter-spacing:.01em;line-height:1.2;color:#f8f3e6;}\n.ds-game-desc{font-size:11px;line-height:1.35;color:#a4a198;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Late-Night Casino Floor",
+    "overview": "CountLab looks and feels like a real casino at night: dim wood-panelled table rooms, low pools of warm light, authentic felt, brass and cabinet trim, and glowing solo machines standing apart from the tables. The room, dealer and patron artwork belongs only where a real casino has it — tables carry a dealer and seated players, while solitary machines (Crapless bubble craps, Slots, Video Poker) stand alone with no dealer or crowd.\n\nThe voice is **quiet, adult and authentic**. Dark charcoal and near-black surfaces recede so the table, reels, cards and money readouts carry the scene. Antique gold is reserved for active controls, primary actions, trims and focus; emerald and crimson act as honest win/loss signs. Nothing is cartoon-bright, glitzy for its own sake, or borrowed from a generic SaaS dashboard: the design rejects anything that does not look and feel like a real casino at night.",
+    "keyCharacteristics": [
+      "Dark charcoal room with warm antique-gold accents and ivory text.",
+      "Real-casino staging: dealers and players at tables, solitary machines left solitary.",
+      "Layered, low-lit, tactile surfaces: inset wells, thin warm borders, ambient shadows.",
+      "Honest, readable numbers with tabular numerals and visible edge/EV feedback.",
+      "Consistent tokens and components across every game, lab, floor and trainer."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Means Action Rule.",
+        "body": "Antique gold only marks something active, primary, focused or part of the brass/felt casino material; never use it as decorative body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The House Lights Rule.",
+        "body": "Surfaces stay within charcoal, near-black and muted warm grays; bright color appears as a real light source (machine glow, felt/cabinet artwork, win/loss sign) rather than flat UI paint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Low-Light Layering Rule.",
+        "body": "Depth comes from darkness and inset wells, not bright borders: surfaces step from `#0a0b0e` background to `#13151b` panel to `#0d0f14` inset, with only thin `rgba(255,255,255,.075–.22)` lines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the base dark room and warm antique-gold accent; use `--gold` (#d9b262) for active/primary/focus and `--gold-hi` (#f2d593) for gradients and focus outlines.",
+      "**Do** match real-casino logic: dealers and players at Blackjack, Baccarat, Roulette and 3-Card Poker; no dealer, crowd or neighbours on Crapless Craps, Slots or Video Poker.",
+      "**Do** use `--space-*`, `--radius-*`, `--shadow-*`, `--dur-*` and `--ease` tokens from `styles.css` for every spacing, corner, elevation, transition and focus treatment.",
+      "**Do** keep primary actions gold, secondary controls dark charcoal, and semantic wins/losses emerald/crimson with tabular numerals.",
+      "**Do** keep the floating frosted header and single-pill navigation as the only primary navigation; keep game rules and odds readable in collapsible panels/asides.",
+      "**Do** verify text contrast at WCAG AA, keep visible focus rings, reduced-motion handling and the canonical 1100/900/760/600/480px breakpoints."
+    ],
+    "donts": [
+      "**Don’t** use bright arcade flash, cartoon mascots, oversaturated rainbow gradients, fake spectacle or anything that does not look and feel like a real casino at night.",
+      "**Don’t** add fake dealers, seated crowds or neighbours to solitary machines, or invent props/feature bloat that contradicts how the game exists in a real casino.",
+      "**Don’t** adopt a generic SaaS dashboard look (purple gradients, glassy cards, stock illustrations) or strip the interface down to a plain utilitarian table tool that loses casino atmosphere.",
+      "**Don’t** use gold for long body copy or as flat decoration; keep it for action, focus, trim and material light.",
+      "**Don’t** rely on `--font-display` as currently written (`--font-display: var(--font-display)` is self-referential and resolves headings to the UI sans); fix the token deliberately if a distinct display face is intended rather than layering another local font override.",
+      "**Don’t** hard-code one-off radii, shadows, colors or animation timings outside the shared tokens and `ui-consistency.css` layer."
+    ]
+  }
+}

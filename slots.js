@@ -10,15 +10,15 @@
 
 const SLOT_KEYS = ['7', 'D', 'B', 'R', 'C', 'P', 'L', 'A', 'K'];
 const SLOT_INFO = {
-  '7': { name: 'Lucky 7', glyph: '7', cls: 's7' },
-  'D': { name: 'Diamond', glyph: '◆', cls: 'sd' },
-  'B': { name: 'Bell', glyph: '🔔', cls: 'sb' },
-  'R': { name: 'BAR', glyph: 'BAR', cls: 'sr' },
-  'C': { name: 'Cherry', glyph: '🍒', cls: 'sc' },
-  'P': { name: 'Lemon', glyph: '🍋', cls: 'sp' },
-  'L': { name: 'Star', glyph: '⭐', cls: 'sl' },
-  'A': { name: 'Ace', glyph: 'A', cls: 'sa' },
-  'K': { name: 'King', glyph: 'K', cls: 'sk' }
+  '7': { name: 'Lucky 7', glyph: "7", cls: 's7' },
+  'D': { name: 'Diamond', glyph: "<svg viewBox=\"0 0 40 40\" class=\"sg sg-d\" aria-hidden=\"true\"><path d=\"M20 4 36 20 20 36 4 20Z\" fill=\"currentColor\"/><path d=\"M20 9 31 20 20 31 9 20Z\" fill=\"#bff4ff\" opacity=\".55\"/></svg>", cls: 'sd' },
+  'B': { name: 'Bell', glyph: "<svg viewBox=\"0 0 40 40\" class=\"sg sg-b\" aria-hidden=\"true\"><path d=\"M20 6c-7 0-10 5-10 12v7l-3 5h26l-3-5v-7c0-7-3-12-10-12Z\" fill=\"currentColor\"/><rect x=\"17\" y=\"31\" width=\"6\" height=\"4\" rx=\"2\" fill=\"currentColor\"/><rect x=\"19\" y=\"2\" width=\"2\" height=\"5\" rx=\"1\" fill=\"currentColor\"/></svg>", cls: 'sb' },
+  'R': { name: 'BAR', glyph: "BAR", cls: 'sr' },
+  'C': { name: 'Cherry', glyph: "<svg viewBox=\"0 0 40 40\" class=\"sg sg-c\" aria-hidden=\"true\"><path d=\"M20 8c4 5 2 10-3 13M20 8c-3 6-6 9-9 13\" stroke=\"#5fae4e\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"25\" r=\"6.5\" fill=\"#e33b46\"/><circle cx=\"27\" cy=\"25\" r=\"6.5\" fill=\"#c92834\"/><circle cx=\"11\" cy=\"23\" r=\"1.8\" fill=\"#ffb3b8\"/><circle cx=\"25\" cy=\"23\" r=\"1.8\" fill=\"#ff9aa3\"/></svg>", cls: 'sc' },
+  'P': { name: 'Lemon', glyph: "<svg viewBox=\"0 0 40 40\" class=\"sg sg-p\" aria-hidden=\"true\"><ellipse cx=\"20\" cy=\"21\" rx=\"11\" ry=\"14\" fill=\"#f4d24a\" transform=\"rotate(14 20 21)\"/><path d=\"M17 6c2-3 6-3 7 0-2 2-5 2-7 0Z\" fill=\"#78b84d\"/><ellipse cx=\"16\" cy=\"17\" rx=\"2.4\" ry=\"4\" fill=\"#fff2a8\" opacity=\".65\" transform=\"rotate(14 16 17)\"/></svg>", cls: 'sp' },
+  'L': { name: 'Star', glyph: "<svg viewBox=\"0 0 40 40\" class=\"sg sg-l\" aria-hidden=\"true\"><path d=\"M20 4 24.9 14.4 36 15.7 27.8 23.4 30 34.5 20 28.9 10 34.5 12.2 23.4 4 15.7 15.1 14.4Z\" fill=\"currentColor\"/></svg>", cls: 'sl' },
+  'A': { name: 'Ace', glyph: "A", cls: 'sa' },
+  'K': { name: 'King', glyph: "K", cls: 'sk' }
 };
 const SLOT_WEIGHTS = { '7': 1, 'D': 2, 'B': 3, 'R': 4, 'C': 5, 'P': 6, 'L': 7, 'A': 8, 'K': 9 };
 const SLOT_PAYS = {
@@ -374,10 +374,15 @@ function slotInit() {
     if (typeof activeTab === 'undefined' || activeTab !== 'slots') return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (typing) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
-      if (!e.repeat) slotSpin();
+      if (!e.repeat) {
+        const primary = document.getElementById('slotSpin');
+        if (e.target && e.target !== primary && e.target.blur) { try { e.target.blur(); } catch (err) {} }
+        slotSpin();
+      }
     }
   });
   slotRender();
