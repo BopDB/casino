@@ -290,19 +290,6 @@ const Casino = {
   },
 
   /* ---------- UI: floor ---------- */
-  floorCards() {
-    return [
-      { game: 'blackjack', glyph: '♠', accent: 'green', name: 'Blackjack', tab: 'table' },
-      { game: 'baccarat', glyph: '閒', accent: 'blue', name: 'Baccarat', tab: 'baccarat' },
-      { game: 'craps', glyph: '⚄', accent: 'emerald', name: 'Crapless Craps', tab: 'craps' },
-      { game: 'roulette', glyph: '◉', accent: 'red', name: 'Roulette', tab: 'roulette' },
-      { game: 'videopoker', glyph: '♥', accent: 'violet', name: 'Video Poker', tab: 'videopoker' },
-      { game: 'threecard', glyph: '♣', accent: 'gold', name: '3-Card Poker', tab: 'threecard' },
-      { game: 'slots', glyph: '7', accent: 'gold', name: 'Lucky Reels', tab: 'slots' },
-      { game: 'friends', glyph: '♣', accent: 'blue', name: 'Friends room', tab: 'leaderboard', action: 'friends', info: true }
-    ];
-  },
-
   renderFloor() {
     const statsEl = document.getElementById('floorStats');
     if (statsEl) {
@@ -323,17 +310,6 @@ const Casino = {
     if (nameInput && document.activeElement !== nameInput) nameInput.value = casinoState.name;
     const roomName = document.getElementById('floorRoomName');
     if (roomName && document.activeElement !== roomName) roomName.value = casinoState.name;
-
-    const gamesEl = document.getElementById('floorGames');
-    if (gamesEl && !gamesEl.dataset.built) {
-      gamesEl.dataset.built = '1';
-      gamesEl.innerHTML = this.floorCards().map((c) =>
-        '<button type="button" class="game-tile accent-' + c.accent + (c.info ? ' game-tile-info' : '') + '" data-goto-tab="' + c.tab + '"' + (c.action ? ' data-goto-action="' + c.action + '"' : '') + '>' +
-          '<span class="game-glyph" aria-hidden="true">' + c.glyph + '</span>' +
-          '<span class="game-tile-name">' + c.name + '</span>' +
-        '</button>'
-      ).join('');
-    }
     this.renderBoards();
   },
 
@@ -739,30 +715,6 @@ function casinoInit() {
     if (activeTab !== 'casino') showTab('casino');
     if (b.id === 'hdrNameBtn') { const n = document.getElementById('floorName'); if (n) { try { n.focus(); n.select(); } catch (err) {} } }
   });
-  const floorGames = document.getElementById('floorGames');
-  if (floorGames) floorGames.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-goto-tab]');
-    if (!b) return;
-    const tab = b.dataset.gotoTab;
-    const act = b.dataset.gotoAction;
-    showTab(tab);
-    if (act === 'baccLab' && typeof baccSetMode === 'function') baccSetMode('lab');
-    else if (act === 'baccPlay' && typeof baccSetMode === 'function') baccSetMode('play');
-    if (act === 'crapLab' && typeof bcSetMode === 'function') bcSetMode('lab');
-    else if (act === 'crapPlay' && typeof bcSetMode === 'function') bcSetMode('play');
-    if (act === 'howRating') {
-      const d = document.querySelector('.lb-method');
-      if (d) { d.open = true; try { d.scrollIntoView({ block: 'center' }); } catch (err) {} return; }
-    }
-    if (act === 'friends') {
-      const p = document.getElementById('floorRoomPanel');
-      if (p) { try { p.scrollIntoView({ block: 'center' }); } catch (err) {} }
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  });
-  const toLb = document.getElementById('floorToLeaderboard');
-  if (toLb) toLb.addEventListener('click', () => { showTab('leaderboard'); window.scrollTo({ top: 0, behavior: 'auto' }); });
 
   /* leaderboard / room controls */
   const createBtn = document.getElementById('floorRoomCreate');
