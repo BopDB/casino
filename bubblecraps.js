@@ -62,6 +62,7 @@ const bcApp = {
   anyCraps: 0,
   hard: { 4: 0, 6: 0, 8: 0, 10: 0 },
   hops: {},
+  hopView: false,
   place: {},
   point: null,
   rolling: false,
@@ -129,20 +130,45 @@ function bcBuildHopPanel() {
   const easy = document.getElementById('bcHopEasy');
   if (!hard || !easy) return;
   const opt = (h) =>
-    '<button type="button" class="bcb-hop-opt' + (h.hard ? ' is-hard' : '') + '" data-hop="' + h.key + '" title="Hop ' + h.a + ' + ' + h.b + ' — pays ' + h.payout + ':1 on the next roll">' +
-      '<b><i class="hop-die">' + h.a + '</i><span>+</span><i class="hop-die">' + h.b + '</i></b>' +
-      '<small>' + (h.hard ? 'hard' : 'easy') + ' · ' + h.payout + ':1</small>' +
+    '<button type="button" class="bcb-hop-opt' + (h.hard ? ' is-hard' : '') + '" data-hop="' + h.key + '" aria-label="Hop ' + h.a + ' + ' + h.b + ', pays ' + h.payout + ' to 1">' +
+      '<b>' + h.a + '<span>+</span>' + h.b + '</b>' +
       '<em data-hop-badge="' + h.key + '" hidden></em>' +
     '</button>';
   hard.innerHTML = BC_HOPS.filter((h) => h.hard).map(opt).join('');
   easy.innerHTML = BC_HOPS.filter((h) => !h.hard).map(opt).join('');
 }
 
+function bcSetHopView(open) {
+  bcApp.hopView = !!open;
+  const hard = document.getElementById('bcHardwaysPanel');
+  const hop = document.getElementById('bcHopPanel');
+  if (hard) hard.hidden = bcApp.hopView;
+  if (hop) hop.hidden = !bcApp.hopView;
+  const machine = document.getElementById('bcMachine');
+  if (machine) machine.classList.toggle('hop-open', bcApp.hopView);
+  bcRenderHops();
+}
+
+function bcToggleHopView() {
+  if (bcApp.rolling) return;
+  bcSetHopView(!bcApp.hopView);
+  if (typeof sfx === 'function') { try { sfx('tick'); } catch (e) {} }
+}
+
 function bcRenderHops() {
   const hops = bcApp.hops || {};
   const total = bcHopTotal();
   const bar = document.getElementById('bcSpotHop');
-  if (bar) { bar.disabled = bcApp.rolling; bar.classList.toggle('has-bet', total > 0); }
+  if (bar) {
+    bar.disabled = bcApp.rolling;
+    bar.classList.toggle('has-bet', total > 0);
+    bar.classList.toggle('is-open', !!bcApp.hopView);
+    bar.setAttribute('aria-pressed', bcApp.hopView ? 'true' : 'false');
+  }
+  const title = document.getElementById('bcHopToggleTitle');
+  if (title) title.textContent = bcApp.hopView ? 'HARDWAYS' : 'HOP';
+  const sub = document.getElementById('bcHopToggleSub');
+  if (sub) sub.textContent = bcApp.hopView ? 'Switch Hop bets → Hardways' : 'Switch Hardways → Hop bets';
   const bbadge = document.getElementById('bcBetHop');
   if (bbadge) { bbadge.hidden = total <= 0; bbadge.textContent = gm(total); }
   const strip = document.getElementById('bcHopBets');
@@ -157,7 +183,7 @@ function bcRenderHops() {
       }).join('');
     }
   }
-  document.querySelectorAll('#bcHopModal [data-hop]').forEach((b) => {
+  document.querySelectorAll('#bcHopPanel [data-hop]').forEach((b) => {
     const key = b.dataset.hop;
     const amt = hops[key] || 0;
     b.disabled = bcApp.rolling;
@@ -165,29 +191,6 @@ function bcRenderHops() {
     const badge = b.querySelector('[data-hop-badge]');
     if (badge) { badge.hidden = amt <= 0; badge.textContent = gm(amt); }
   });
-  document.querySelectorAll('#bcHopChips [data-hop-chip]').forEach((b) => {
-    const on = +b.dataset.hopChip === bcApp.chip;
-    b.classList.toggle('on', on);
-    b.disabled = bcApp.rolling;
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  const note = document.getElementById('bcHopNote');
-  if (note) {
-    note.textContent = 'Chip ' + gm(bcApp.chip) + ' · ' + (bcApp.point == null ? 'come-out roll: hops still work.' : 'point ' + bcApp.point + ': hops resolve on the next roll.') + ' Tap a dice pair to add a chip.';
-  }
-}
-
-function bcOpenHop() {
-  if (bcApp.rolling) return;
-  const modal = document.getElementById('bcHopModal');
-  if (!modal) return;
-  modal.hidden = false;
-  bcRenderHops();
-  if (typeof sfx === 'function') { try { sfx('tick'); } catch (e) {} }
-}
-function bcCloseHop() {
-  const modal = document.getElementById('bcHopModal');
-  if (modal) modal.hidden = true;
 }
 
 function bcRender() {
@@ -707,8 +710,6 @@ function bcResolveRoll(d1, d2) {
 
 function bcRollDice() {
   if (bcApp.rolling) return;
-  const hm = document.getElementById('bcHopModal');
-  if (hm && !hm.hidden) hm.hidden = true;
   bcApp.rolling = true;
   bcApp.win = 0;
   bcApp.hitNumber = null;
@@ -764,6 +765,7 @@ function bcSetMode(mode) {
 function bcInit() {
   bcBuildSpots();
   bcBuildHopPanel();
+  bcSetHopView(false);
   bcSetDie(document.getElementById('bcDie1'), 1);
   bcSetDie(document.getElementById('bcDie2'), 6);
 
@@ -791,19 +793,11 @@ function bcInit() {
     if (el) el.addEventListener('click', () => { if (!el.disabled) bcPlaceBet(el.dataset.spot); });
   });
 
-  /* Hop bets picker */
+  /* HOP button swaps the Hardways panel with the Hop bets panel */
   const hopBtn = document.getElementById('bcSpotHop');
-  if (hopBtn) hopBtn.addEventListener('click', () => { if (!hopBtn.disabled) bcOpenHop(); });
-  const hopModal = document.getElementById('bcHopModal');
-  if (hopModal) hopModal.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hop-close]')) { bcCloseHop(); return; }
-    const chipBtn = e.target.closest('[data-hop-chip]');
-    if (chipBtn && !chipBtn.disabled) {
-      bcApp.chip = +chipBtn.dataset.hopChip;
-      if (typeof sfx === 'function') { try { sfx('chip'); } catch (err) {} }
-      bcRender();
-      return;
-    }
+  if (hopBtn) hopBtn.addEventListener('click', () => { if (!hopBtn.disabled) bcToggleHopView(); });
+  const hopPanel = document.getElementById('bcHopPanel');
+  if (hopPanel) hopPanel.addEventListener('click', (e) => {
     const opt = e.target.closest('button[data-hop]');
     if (opt && !opt.disabled) bcPlaceBet('hop:' + opt.dataset.hop);
   });
@@ -843,12 +837,8 @@ function bcInit() {
     const play = document.getElementById('crapPlayPane');
     if (!play || play.hidden) return;
     if (document.querySelector('.round-modal:not([hidden])')) return;
-    const hm = document.getElementById('bcHopModal');
-    const hopOpen = !!(hm && !hm.hidden);
-    if (hopOpen && e.key === 'Escape') { e.preventDefault(); bcCloseHop(); return; }
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
-    if (hopOpen) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       if (!e.repeat) bcRollDice();

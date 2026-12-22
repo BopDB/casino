@@ -62,11 +62,12 @@
   <main>
     <!-- ============ CASINO FLOOR ============ -->
     <section id="tab-casino" class="tab active">
-      <div class="floor-hero panel">
-        <div class="floor-hero-copy">
-          <p class="eyebrow">Casino floor</p>
-          <h2>Beat the house. Climb the board.</h2>
-          <p class="muted">Every table here runs on real casino odds and real rules. Your <b>Advantage Rating</b> is the edge your own bets carry &mdash; pick low-edge games, count blackjack, and bet more when the true count is high. One vault, every game.</p>
+      <div class="panel floor-bar">
+        <div class="floor-bar-head">
+          <div>
+            <p class="eyebrow">Casino floor</p>
+            <h2>Pick a table. Beat the house.</h2>
+          </div>
           <div class="floor-name-row">
             <label for="floorName">Player name</label>
             <input id="floorName" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name">
@@ -77,26 +78,12 @@
         <div class="floor-stats" id="floorStats"></div>
       </div>
 
-      <div class="floor-grid">
-        <div class="panel floor-games-panel">
-          <div class="floor-panel-head">
-            <div>
-              <h3>Games</h3>
-              <p class="small">Pick a table. True odds, real rules, one shared vault.</p>
-            </div>
-          </div>
-          <div class="floor-games" id="floorGames"></div>
+      <div class="panel floor-games-panel">
+        <div class="floor-panel-head">
+          <h3>Games</h3>
+          <button type="button" class="linkbtn small" id="floorToLeaderboard">Leaderboard &amp; rank →</button>
         </div>
-        <aside class="panel floor-board-panel">
-          <div class="floor-panel-head">
-            <div>
-              <h3>Leaderboard</h3>
-              <p class="small">Ranked by Advantage Rating &middot; $100 min. wagered</p>
-            </div>
-          </div>
-          <div id="floorBoard" class="lb-list"></div>
-          <button class="btn small floor-board-btn" id="floorToLeaderboard" type="button">Full board &amp; friends room</button>
-        </aside>
+        <div class="floor-games" id="floorGames"></div>
       </div>
     </section>
 
@@ -1534,13 +1521,24 @@
             <div class="bcb-felt" id="bcFelt">
               <div class="bcb-layout-grid">
                 <div class="bcb-sidebets">
-                  <div class="bcb-panelbox">
+                  <div class="bcb-panelbox" id="bcHardwaysPanel">
                     <div class="bcb-panel-label">HARDWAYS <small>working while point on</small></div>
                     <div class="bcb-mini-grid">
                       <button type="button" class="bcb-mini" id="bcSpotHard4" data-spot="hard4"><b>HARD 4</b><small>7:1</small><span class="bcb-spot-bet" id="bcBetHard4" hidden></span></button>
                       <button type="button" class="bcb-mini" id="bcSpotHard6" data-spot="hard6"><b>HARD 6</b><small>9:1</small><span class="bcb-spot-bet" id="bcBetHard6" hidden></span></button>
                       <button type="button" class="bcb-mini" id="bcSpotHard8" data-spot="hard8"><b>HARD 8</b><small>9:1</small><span class="bcb-spot-bet" id="bcBetHard8" hidden></span></button>
                       <button type="button" class="bcb-mini" id="bcSpotHard10" data-spot="hard10"><b>HARD 10</b><small>7:1</small><span class="bcb-spot-bet" id="bcBetHard10" hidden></span></button>
+                    </div>
+                  </div>
+                  <div class="bcb-panelbox bcb-hop-panel" id="bcHopPanel" hidden>
+                    <div class="bcb-panel-label">HOP BETS <small id="bcBetHopWrap">next roll · <b id="bcBetHop" hidden></b></small></div>
+                    <div class="bcb-hop-row">
+                      <div class="bcb-hop-sub">Hard <small>30:1</small></div>
+                      <div class="bcb-hop-grid hard" id="bcHopHard"></div>
+                    </div>
+                    <div class="bcb-hop-row">
+                      <div class="bcb-hop-sub">Easy <small>15:1</small></div>
+                      <div class="bcb-hop-grid easy" id="bcHopEasy"></div>
                     </div>
                   </div>
                   <div class="bcb-panelbox">
@@ -1559,10 +1557,9 @@
                       <small id="bcComeSub">Available once a point is on - 7 wins, other totals travel</small>
                       <em class="bcb-bar-bet" id="bcBetCome" hidden></em>
                     </button>
-                    <button type="button" class="bcb-bar bcb-hop" id="bcSpotHop" aria-haspopup="dialog" aria-controls="bcHopModal">
-                      <span class="bcb-bar-title">HOP</span>
-                      <small>Next roll · 15:1 easy / 30:1 hard</small>
-                      <em class="bcb-bar-bet" id="bcBetHop" hidden></em>
+                    <button type="button" class="bcb-bar bcb-hop" id="bcSpotHop" aria-pressed="false" aria-controls="bcHardwaysPanel bcHopPanel" title="Switch between Hardways and Hop bets">
+                      <span class="bcb-bar-title" id="bcHopToggleTitle">HOP</span>
+                      <small id="bcHopToggleSub">Switch Hardways → Hop bets</small>
                     </button>
                     <button type="button" class="bcb-bar bcb-field" id="bcSpotField" data-spot="field">
                       <span class="bcb-bar-title">FIELD</span>
@@ -1613,6 +1610,7 @@
               <li><b>Place bets</b> — 2/12 11:2 · 3/11 11:4 · 4/10 9:5 · 5/9 7:5 · 6/8 7:6. Off on the come-out, working once a point is on.</li>
               <li><b>Field</b> — one roll: 2 or 12 pays 2:1; 3, 4, 9, 10, 11 pay 1:1; 5, 6, 7, 8 lose.</li>
               <li><b>Hardways</b> — working while a point is on: Hard 4/10 pays 7:1, Hard 6/8 pays 9:1; lose on 7 or the easy way.</li>
+              <li><b>Hop bets</b> — tap <b>HOP</b> to swap the Hardways panel for Hop bets (tap <b>HARDWAYS</b> to switch back). Hard hops (doubles) pay 30:1, easy hops pay 15:1; one roll, working on every roll.</li>
               <li><b>Any 7 / Any Craps</b> — one roll: Any 7 pays 4:1; Any Craps (2, 3, 12) pays 7:1.</li>
             </ul>
             <p class="small">Machine edges: Pass Line 5.38% · Odds 0% · Place 6/8 1.52% · Field 5.56% · Hard 6/8 9.09% · Any 7 16.67% · Any Craps 11.11% · Crapless Come 5.38%. Virtual credits only.</p>
@@ -2005,39 +2003,6 @@
   </div>
 </div>
 
-<!-- Hop bets picker (one-roll dice-combination bets) -->
-<div class="bcb-hop-modal" id="bcHopModal" hidden>
-  <div class="bcb-hop-backdrop" data-hop-close></div>
-  <div class="bcb-hop-card" role="dialog" aria-modal="true" aria-labelledby="bcHopTitle">
-    <div class="bcb-hop-head">
-      <div>
-  <h4 id="bcHopTitle">Hop bets</h4>
-  <p>Call the exact next roll. <b>Easy hops</b> (two different dice) pay <b>15:1</b>. <b>Hard hops</b> (doubles) pay <b>30:1</b>. One roll only — win or lose on the next roll.</p>
-      </div>
-      <button type="button" class="bcb-hop-close" data-hop-close aria-label="Close hop bets">×</button>
-    </div>
-    <div class="bcb-hop-section">
-      <div class="bcb-hop-label">Hard hops <small>doubles · 30:1</small></div>
-      <div class="bcb-hop-grid hard" id="bcHopHard"></div>
-    </div>
-    <div class="bcb-hop-section">
-      <div class="bcb-hop-label">Easy hops <small>two different dice · 15:1</small></div>
-      <div class="bcb-hop-grid easy" id="bcHopEasy"></div>
-    </div>
-    <div class="bcb-hop-foot">
-      <div class="bcb-hop-foot-left">
-  <div class="bcb-hop-chips" id="bcHopChips" aria-label="Hop bet chip size">
-    <button type="button" class="bcb-hop-chipbtn c5" data-hop-chip="5" aria-pressed="false">$5</button>
-    <button type="button" class="bcb-hop-chipbtn c10 on" data-hop-chip="10" aria-pressed="true">$10</button>
-    <button type="button" class="bcb-hop-chipbtn c25" data-hop-chip="25" aria-pressed="false">$25</button>
-    <button type="button" class="bcb-hop-chipbtn c100" data-hop-chip="100" aria-pressed="false">$100</button>
-  </div>
-  <span class="bcb-hop-note" id="bcHopNote">Tap a dice pair to place your chip. Tap again to add another.</span>
-      </div>
-      <button type="button" class="btn primary small" data-hop-close>Done</button>
-    </div>
-  </div>
-</div>
 
 <script src="app.js"></script>
 <script src="casino.js"></script>

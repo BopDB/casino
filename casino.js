@@ -294,57 +294,51 @@ const Casino = {
     const slotRtp = (typeof SLOTS_RTP === 'number') ? (SLOTS_RTP * 100).toFixed(2) : '96.04';
     return [
       {
-        game: 'blackjack', glyph: '♠', accent: 'green', name: 'Blackjack', tab: 'table', cta: 'Take a seat',
+        game: 'blackjack', glyph: '♠', accent: 'green', name: 'Blackjack', tab: 'table', cta: 'Play',
         pill: 'Counting beats it', pillTone: 'pos',
         text: '6 decks, 3:2, dealer stands on 17. Base edge ≈ 0.43% — spread big bets at high counts to flip it positive.',
-        extra: { label: 'Basic Strategy', tab: 'basic' }
+        extra: null
       },
       {
-        game: 'baccarat', glyph: '閒', accent: 'blue', name: 'Baccarat', tab: 'baccarat', cta: 'Play the table',
+        game: 'baccarat', glyph: '閒', accent: 'blue', name: 'Baccarat', tab: 'baccarat', cta: 'Play',
         pill: 'Banker 1.06%', pillTone: 'good',
         text: 'Banker 1.06% · Player 1.24% · Tie 14.36% · Dragon 7 7.61%. Real 8-deck third-card rules.',
         extra: { label: 'Odds lab', tab: 'baccarat', action: 'baccLab' }
       },
       {
-        game: 'craps', glyph: '⚄', accent: 'emerald', name: 'Crapless Craps', tab: 'craps', cta: 'Step up to the bubble',
+        game: 'craps', glyph: '⚄', accent: 'emerald', name: 'Crapless Craps', tab: 'craps', cta: 'Play',
         pill: 'Odds 0%', pillTone: 'good',
         text: 'Pass 5.38% · Place 6/8 1.52% · true 2x Odds 0%. Come, Field, Hardways and Hop bets (15:1 / 30:1).',
         extra: { label: 'Odds lab', tab: 'craps', action: 'crapLab' }
       },
       {
-        game: 'roulette', glyph: '◉', accent: 'red', name: 'Roulette', tab: 'roulette', cta: 'Place your bets',
+        game: 'roulette', glyph: '◉', accent: 'red', name: 'Roulette', tab: 'roulette', cta: 'Play',
         pill: '5.26% American', pillTone: 'bad',
         text: 'American 5.26% or European 2.70%. Straight 35:1, dozens and columns 2:1, even money 1:1.',
         extra: null
       },
       {
-        game: 'videopoker', glyph: '♥', accent: 'violet', name: 'Video Poker', tab: 'videopoker', cta: 'Deal a hand',
+        game: 'videopoker', glyph: '♥', accent: 'violet', name: 'Video Poker', tab: 'videopoker', cta: 'Play',
         pill: '0.46% edge', pillTone: 'good',
         text: '9/6 Jacks or Better at max coins. 0.46% house edge with perfect holds — built-in Best hold hint.',
         extra: null
       },
       {
-        game: 'threecard', glyph: '♣', accent: 'gold', name: '3-Card Poker', tab: 'threecard', cta: 'Sit down',
+        game: 'threecard', glyph: '♣', accent: 'gold', name: '3-Card Poker', tab: 'threecard', cta: 'Play',
         pill: 'Ante/Play 2.01%', pillTone: 'mid',
         text: 'Beat the dealer’s queen-high. Play Q-6-4 or better, ante bonus 1/4/5, Pair Plus 40/30/6/3/1.',
         extra: null
       },
       {
-        game: 'slots', glyph: '7', accent: 'gold', name: 'Lucky Reels', tab: 'slots', cta: 'Spin the reels',
+        game: 'slots', glyph: '7', accent: 'gold', name: 'Lucky Reels', tab: 'slots', cta: 'Play',
         pill: 'RTP ' + slotRtp + '%', pillTone: 'mid',
         text: '5 reels, 10 fixed lines. Exact reel math and Diamond scatter pays — full return is ' + slotRtp + '%.',
         extra: null
       },
       {
         game: 'friends', glyph: '♣', accent: 'blue', name: 'Friends room', tab: 'leaderboard', action: 'friends',
-        cta: 'Open friends room', pill: 'Live P2P', pillTone: 'pos', info: true,
+        cta: 'Open', pill: 'Live P2P', pillTone: 'pos', info: true,
         text: 'Start a 4-letter room. Friends join on any device and everyone’s rating, vault and profit update live.',
-        extra: null
-      },
-      {
-        game: 'howto', glyph: '★', accent: 'gold', name: 'How to climb', tab: 'leaderboard', action: 'howRating',
-        cta: 'How rating works', pill: 'Advantage Rating', pillTone: 'mid', info: true,
-        text: 'One vault, real odds. Rating = EV ÷ total wagered — count blackjack and pick low-edge bets to move up.',
         extra: null
       }
     ];
@@ -355,16 +349,14 @@ const Casino = {
     if (statsEl) {
       const ep = this.edgePct();
       const rank = this.myRank();
-      const rankText = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : '') : 'Unranked';
-      const rankSub = rank ? (floor.role !== 'off' ? 'live friends board' : 'solo board') : 'wager ' + csMoney(Math.max(0, CASINO_MIN_HANDLE - casinoState.handle)) + ' more';
+      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · solo board') : 'Wager ' + csMoney(Math.max(0, CASINO_MIN_HANDLE - casinoState.handle)) + ' more to rank';
       statsEl.innerHTML =
         '<div class="fs-tile hero ' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' +
-          '<span>Advantage rating</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b>' +
-          '<em>' + (ep == null ? 'Place your first bet' : ep > 0.0005 ? 'You have the edge' : 'Player edge · ' + csPct(-ep) + ' to the house') + '</em>' +
+          '<span>Advantage rating</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b><em title="' + rankNote + '">' + rankNote + '</em>' +
         '</div>' +
-        '<div class="fs-tile"><span>Vault</span><b>' + csMoney(casinoState.bankroll) + '</b><em>' + (casinoState.reloaded > 0 ? csMoney(casinoState.reloaded) + ' reloaded' : 'no reloads') + '</em></div>' +
-        '<div class="fs-tile"><span>Net profit</span><b class="' + (casinoState.net > 0.004 ? 'pos' : casinoState.net < -0.004 ? 'neg' : '') + '">' + csSigned(casinoState.net) + '</b><em>' + casinoState.rounds + ' settled ' + (casinoState.rounds === 1 ? 'bet' : 'bets') + '</em></div>' +
-        '<div class="fs-tile"><span>Wagered</span><b>' + csMoney(casinoState.handle) + '</b><em>' + rankText + ' · ' + rankSub + '</em></div>';
+        '<div class="fs-tile"><span>Vault</span><b>' + csMoney(casinoState.bankroll) + '</b></div>' +
+        '<div class="fs-tile"><span>Net profit</span><b class="' + (casinoState.net > 0.004 ? 'pos' : casinoState.net < -0.004 ? 'neg' : '') + '">' + csSigned(casinoState.net) + '</b></div>' +
+        '<div class="fs-tile"><span>Wagered</span><b>' + csMoney(casinoState.handle) + '</b></div>';
     }
     const reloadBtn = document.getElementById('floorReload');
     if (reloadBtn) reloadBtn.hidden = !this.canReload();
@@ -377,11 +369,10 @@ const Casino = {
     if (gamesEl && !gamesEl.dataset.built) {
       gamesEl.dataset.built = '1';
       gamesEl.innerHTML = this.floorCards().map((c) =>
-        '<article class="game-card accent-' + c.accent + (c.info ? ' game-card-info' : '') + '">' +
+        '<article class="game-card accent-' + c.accent + (c.info ? ' game-card-info' : '') + '" title="' + this.esc(c.text || '') + '">' +
           '<div class="game-card-top"><span class="game-glyph" aria-hidden="true">' + c.glyph + '</span>' +
             '<span class="game-pill ' + c.pillTone + '">' + c.pill + '</span></div>' +
           '<h3>' + c.name + '</h3>' +
-          '<p>' + c.text + '</p>' +
           '<div class="game-card-foot">' +
             '<button type="button" class="btn small ' + (c.info ? '' : 'primary') + '" data-goto-tab="' + c.tab + '"' + (c.action ? ' data-goto-action="' + c.action + '"' : '') + '>' + c.cta + '</button>' +
             (c.extra ? '<button type="button" class="btn small ghost" data-goto-tab="' + c.extra.tab + '"' + (c.extra.action ? ' data-goto-action="' + c.extra.action + '"' : '') + '>' + c.extra.label + '</button>' : '') +

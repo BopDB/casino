@@ -549,3 +549,30 @@
 @media (max-width:420px){
   .bcb-hop-grid.easy{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ============================================================
+   IN-MACHINE HOP BETS: HOP button swaps Hardways <-> Hop panel
+   ============================================================ */
+.bcb-hop-panel[hidden],#bcHardwaysPanel[hidden]{display:none!important}
+.bcb-machine.hop-open .bcb-layout-grid{grid-template-columns:minmax(260px,300px) minmax(0,1fr)}
+.bcb-hop-panel .bcb-panel-label{align-items:baseline}
+#bcBetHop{color:#fff3c7;font-weight:850;font-size:9px}
+.bcb-hop-panel .bcb-hop-row{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.bcb-hop-sub{display:flex;align-items:baseline;justify-content:space-between;font-size:8px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#ffe3a3;line-height:1.1}
+.bcb-hop-sub small{font-size:8px;font-weight:700;letter-spacing:.02em;color:rgba(255,246,205,.75)}
+.bcb-hop-panel .bcb-hop-grid{gap:3px}
+.bcb-hop-panel .bcb-hop-grid.hard{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bcb-hop-panel .bcb-hop-grid.easy{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bcb-hop-panel .bcb-hop-opt{min-height:24px;height:24px;padding:0 2px;border-width:1px;border-radius:6px;flex-direction:row;gap:0}
+.bcb-hop-panel .bcb-hop-opt b{display:inline;font-family:inherit;font-size:10px;font-weight:850;letter-spacing:-.01em;line-height:1;color:#fff8e2}
+.bcb-hop-panel .bcb-hop-opt b span{font-size:7.5px;color:rgba(255,246,205,.55);font-weight:600;margin:0 1px}
+.bcb-hop-panel .bcb-hop-opt em{top:-5px;right:-3px;min-width:19px;height:13px;padding:0 3px;font-size:7px;border-width:1px;border-radius:99px}
+.bcb-hop-panel .bcb-hop-opt.is-hard{border-color:rgba(255,170,95,.55);background:linear-gradient(180deg,rgba(74,34,12,.72),rgba(34,16,5,.85))}
+.bcb-hop-panel .bcb-hop-opt:not(.is-hard){border-color:rgba(150,230,170,.38);background:linear-gradient(180deg,rgba(16,58,38,.72),rgba(7,28,18,.85))}
+.bcb-hop.is-open{border-color:#fff3a8;box-shadow:inset 0 0 16px rgba(255,220,110,.22),0 0 0 1px rgba(255,236,160,.45)}
+@media (max-width:760px){
+  .bcb-machine.hop-open .bcb-layout-grid{grid-template-columns:1fr}
+  .bcb-machine.hop-open .bcb-sidebets{grid-template-columns:1fr}
+  .bcb-hop-panel .bcb-hop-opt{min-height:27px;height:27px}
+  .bcb-hop-panel .bcb-hop-opt b{font-size:11px}
+}
