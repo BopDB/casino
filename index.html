@@ -1470,7 +1470,7 @@
     <!-- ============ CRAPS LAB ============ -->
     <section id="tab-craps" class="tab">
       <div class="lab-tabs" id="crapModeTabs" role="tablist" aria-label="Crapless craps modes">
-        <button type="button" class="on" data-crap-mode="play" role="tab" aria-selected="true">Play the machine</button>
+        <button type="button" class="on" data-crap-mode="play" role="tab" aria-selected="true">Play the table</button>
         <button type="button" data-crap-mode="lab" role="tab" aria-selected="false">Odds &amp; simulator lab</button>
       </div>
 
@@ -1762,28 +1762,33 @@
         </div>
 
         <div class="vp-machine panel">
-          <div class="gm-meters">
-            <div class="gm-meter"><span>Vault</span><b id="vpBank">$1,000</b></div>
-            <div class="gm-meter"><span>Bet</span><b>$5</b></div>
-            <div class="gm-meter win"><span>Win</span><b id="vpWin">$0</b></div>
-            <div class="gm-meter"><span>Hands</span><b id="vpHands">0</b></div>
-          </div>
-
-          <div class="vp-pay-row" id="vpPayRow" aria-label="9/6 Jacks or Better paytable, max coins"></div>
-
-          <div class="vp-table">
-            <div class="vp-cards" id="vpCards" aria-label="Your five cards"></div>
-          </div>
-          <div class="gm-msg" id="vpMsg" role="status" aria-live="polite">Press DEAL to start a $5 max-coin hand.</div>
-
-          <div class="gm-deck">
-            <div class="gm-deck-info"><b>9/6 Jacks or Better</b><span>Click cards to HOLD, then DRAW. One 52-card deck, reshuffled every hand.</span></div>
-            <div class="gm-actions">
-              <button type="button" class="btn ghost small" id="vpReload" hidden>Reload +$500</button>
-              <button type="button" class="btn ghost small" id="vpHint" aria-pressed="false">Best hold: Off</button>
-              <button type="button" class="btn ghost small" id="vpSound">Sound: On</button>
-              <button type="button" class="btn primary gm-go" id="vpDeal"><span class="gm-go-dot" aria-hidden="true"></span>DEAL</button>
+          <div class="vp-cabinet">
+            <div class="cab-canopy" aria-hidden="true"></div>
+            <div class="cab-marquee"><span>VIDEO POKER</span><b>JACKS OR BETTER &middot; 9/6</b></div>
+            <div class="gm-meters">
+              <div class="gm-meter"><span>Vault</span><b id="vpBank">$1,000</b></div>
+              <div class="gm-meter"><span>Bet</span><b>$5</b></div>
+              <div class="gm-meter win"><span>Win</span><b id="vpWin">$0</b></div>
+              <div class="gm-meter"><span>Hands</span><b id="vpHands">0</b></div>
             </div>
+
+            <div class="vp-pay-row" id="vpPayRow" aria-label="9/6 Jacks or Better paytable, max coins"></div>
+
+            <div class="vp-table">
+              <div class="vp-cards" id="vpCards" aria-label="Your five cards"></div>
+            </div>
+            <div class="gm-msg" id="vpMsg" role="status" aria-live="polite">Press DEAL to start a $5 max-coin hand.</div>
+
+            <div class="gm-deck">
+              <div class="gm-deck-info"><b>9/6 Jacks or Better</b><span>Click cards to HOLD, then DRAW. One 52-card deck, reshuffled every hand.</span></div>
+              <div class="gm-actions">
+                <button type="button" class="btn ghost small" id="vpReload" hidden>Reload +$500</button>
+                <button type="button" class="btn ghost small" id="vpHint" aria-pressed="false">Best hold: Off</button>
+                <button type="button" class="btn ghost small" id="vpSound">Sound: On</button>
+                <button type="button" class="btn primary gm-go" id="vpDeal"><span class="gm-go-dot" aria-hidden="true"></span>DEAL</button>
+              </div>
+            </div>
+            <div class="cab-coin-tray" aria-hidden="true"><span>COIN TRAY</span></div>
           </div>
         </div>
 
@@ -1897,34 +1902,38 @@
         </div>
 
         <div class="slot-machine panel" id="slotMachine">
-          <div class="slot-cabinet-top">
-            <div class="slot-brand" aria-hidden="true"><span>LUCKY</span><b>REELS</b></div>
-            <div class="gm-meters">
-              <div class="gm-meter"><span>Vault</span><b id="slotBank">$1,000</b></div>
-              <div class="gm-meter"><span>Bet</span><b id="slotBet">$5</b></div>
-              <div class="gm-meter win"><span>Win</span><b id="slotWin">$0</b></div>
-              <div class="gm-meter"><span>Lines</span><b>10</b></div>
+          <div class="slot-cabinet" id="slotCabinet">
+            <div class="cab-canopy" aria-hidden="true"></div>
+            <div class="slot-cabinet-top">
+              <div class="slot-brand" aria-hidden="true"><span>LUCKY</span><b>REELS</b></div>
+              <div class="gm-meters">
+                <div class="gm-meter"><span>Vault</span><b id="slotBank">$1,000</b></div>
+                <div class="gm-meter"><span>Bet</span><b id="slotBet">$5</b></div>
+                <div class="gm-meter win"><span>Win</span><b id="slotWin">$0</b></div>
+                <div class="gm-meter"><span>Lines</span><b>10</b></div>
+              </div>
             </div>
-          </div>
 
-          <div class="slot-screen" id="slotScreen">
-            <div class="slot-grid" id="slotGrid" aria-label="Slot reels"></div>
-            <div class="slot-paylines" id="slotPaylines" aria-hidden="true"></div>
-          </div>
-          <div class="gm-msg" id="slotMsg" role="status" aria-live="polite">Choose a bet and press SPIN.</div>
+            <div class="slot-screen" id="slotScreen">
+              <div class="slot-grid" id="slotGrid" aria-label="Slot reels"></div>
+              <div class="slot-paylines" id="slotPaylines" aria-hidden="true"></div>
+            </div>
+            <div class="gm-msg" id="slotMsg" role="status" aria-live="polite">Choose a bet and press SPIN.</div>
 
-          <div class="gm-deck">
-            <div class="gm-chips" id="slotBets" aria-label="Bet per spin">
-              <button type="button" class="gm-chip c5" data-slot-bet="1" aria-pressed="false">$1</button>
-              <button type="button" class="gm-chip c25" data-slot-bet="5" aria-pressed="true">$5</button>
-              <button type="button" class="gm-chip c100" data-slot-bet="10" aria-pressed="false">$10</button>
-              <button type="button" class="gm-chip c500" data-slot-bet="25" aria-pressed="false">$25</button>
+            <div class="gm-deck">
+              <div class="gm-chips" id="slotBets" aria-label="Bet per spin">
+                <button type="button" class="gm-chip c5" data-slot-bet="1" aria-pressed="false">$1</button>
+                <button type="button" class="gm-chip c25" data-slot-bet="5" aria-pressed="true">$5</button>
+                <button type="button" class="gm-chip c100" data-slot-bet="10" aria-pressed="false">$10</button>
+                <button type="button" class="gm-chip c500" data-slot-bet="25" aria-pressed="false">$25</button>
+              </div>
+              <div class="gm-actions">
+                <button type="button" class="btn ghost small" id="slotReload" hidden>Reload +$500</button>
+                <button type="button" class="btn ghost small" id="slotSound">Sound: On</button>
+                <button type="button" class="btn primary gm-go" id="slotSpin"><span class="gm-go-dot" aria-hidden="true"></span>SPIN</button>
+              </div>
             </div>
-            <div class="gm-actions">
-              <button type="button" class="btn ghost small" id="slotReload" hidden>Reload +$500</button>
-              <button type="button" class="btn ghost small" id="slotSound">Sound: On</button>
-              <button type="button" class="btn primary gm-go" id="slotSpin"><span class="gm-go-dot" aria-hidden="true"></span>SPIN</button>
-            </div>
+            <div class="cab-coin-tray" aria-hidden="true"><span>COIN TRAY</span></div>
           </div>
         </div>
 

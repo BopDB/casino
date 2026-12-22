@@ -3,9 +3,39 @@
    Clones the Blackjack room backdrop + dealer, and reuses the Blackjack seat-figure
    generator so Baccarat, Roulette, 3-Card Poker and Craps share one visual style. */
 (function () {
+  let sceneSeq = 0;
+
+  /* SVG paints are referenced by id (url(#rmWall), url(#dlSkin)).
+     Duplicate ids across cloned scenes make Chrome resolve fills against the
+     hidden Blackjack scene and paint black. Rename every id + reference per scene. */
+  function scopeSvgIds(svg, prefix) {
+    const map = new Map();
+    svg.querySelectorAll('[id]').forEach((el) => {
+      const old = el.id;
+      if (!old) return;
+      const neu = prefix + '-' + old;
+      map.set(old, neu);
+      el.id = neu;
+    });
+    if (!map.size) return svg;
+    svg.querySelectorAll('*').forEach((el) => {
+      Array.from(el.attributes).forEach((attr) => {
+        if (attr.name === 'id') return;
+        const v = attr.value;
+        let nv = v.replace(/url\(\s*#([^)\s]+)\s*\)/g, (m, id) => (map.has(id) ? 'url(#' + map.get(id) + ')' : m));
+        if ((attr.name === 'href' || attr.name === 'xlink:href') && nv.startsWith('#') && map.has(nv.slice(1))) {
+          nv = '#' + map.get(nv.slice(1));
+        }
+        if (nv !== v) el.setAttribute(attr.name, nv);
+      });
+    });
+    return svg;
+  }
+
   function addScene(container, opts) {
     if (!container || container.dataset.sceneReady === '1') return;
     const o = opts || {};
+    const seq = ++sceneSeq;
     container.dataset.sceneReady = '1';
     container.classList.add('casino-room-scene', 'theme-' + (o.theme || 'generic'));
 
@@ -14,7 +44,7 @@
       const room = document.createElement('div');
       room.className = 'scene-room';
       room.setAttribute('aria-hidden', 'true');
-      const svg = roomSrc.cloneNode(true);
+      const svg = scopeSvgIds(roomSrc.cloneNode(true), 'sc' + seq + 'room');
       svg.removeAttribute('style');
       room.appendChild(svg);
       container.insertBefore(room, container.firstChild);
@@ -25,7 +55,7 @@
       const dealer = document.createElement('div');
       dealer.className = 'scene-dealer';
       dealer.setAttribute('aria-hidden', 'true');
-      dealer.appendChild(dealerSrc.cloneNode(true));
+      dealer.appendChild(scopeSvgIds(dealerSrc.cloneNode(true), 'sc' + seq + 'dealer'));
       container.appendChild(dealer);
     }
 

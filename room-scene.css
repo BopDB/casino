@@ -9,7 +9,7 @@
 }
 .casino-room-scene > .scene-room .room-art{
   position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
-  filter:saturate(.92) brightness(.78);
+  filter:saturate(.95) brightness(.9);
 }
 .scene-dealer{
   position:absolute;z-index:2;left:50%;top:0;width:150px;transform:translateX(-50%);pointer-events:none;
@@ -99,9 +99,9 @@
 #tab-roulette .scene-fig.fig-3{left:19%;top:50px;width:78px}
 #tab-roulette .scene-fig.fig-4{left:81%;top:50px;width:78px}
 
-/* ---------- Craps: bubble-craps table in the same room ---------- */
+/* ---------- Craps: craps table in the same room, dealer clearly behind the layout ---------- */
 #bcMachine{
-  position:relative;overflow:hidden;isolation:isolate;padding:94px 12px 12px;border-radius:24px;
+  position:relative;overflow:hidden;isolation:isolate;padding:148px 12px 12px;border-radius:24px;
   background:linear-gradient(180deg,#15110e 0%,#0a0807 100%);
   border:1px solid rgba(217,178,98,.36);
   box-shadow:0 34px 74px -36px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.07);
@@ -109,18 +109,23 @@
 #bcMachine::before,#bcMachine::after{display:none}
 #bcMachine .bcb-marquee{display:none}
 #bcMachine .bcb-stage{position:relative;z-index:4}
-#bcMachine .bcb-meters .bcb-meter{background:rgba(10,8,7,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#bcMachine .bcb-stage::before{
+  content:"";position:absolute;left:-12px;right:-12px;top:-14px;height:14px;z-index:3;
+  background:linear-gradient(180deg,#6b4729 0%,#412917 45%,#180f09 100%);
+  border-top:1px solid rgba(255,224,170,.28);box-shadow:0 8px 18px -6px rgba(0,0,0,.7);
+}
+#bcMachine .bcb-meters .bcb-meter{background:rgba(10,8,7,.78);border-color:rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #bcMachine .bcb-felt{
   position:relative;z-index:4;border:2px solid rgba(217,178,98,.46);border-radius:16px;
   box-shadow:0 0 0 5px #2c1e10,inset 0 0 22px rgba(0,0,0,.35);
 }
-#bcMachine .bcb-message{position:relative;z-index:4;background:rgba(8,7,6,.78)}
+#bcMachine .bcb-message{position:relative;z-index:4;background:rgba(8,7,6,.82)}
 #bcMachine .bcb-deck{position:relative;z-index:4}
-#bcMachine .scene-dealer{top:8px;width:clamp(108px,13%,146px)}
-#bcMachine .scene-fig.fig-1{left:5%;top:26px;width:88px}
-#bcMachine .scene-fig.fig-2{left:95%;top:26px;width:88px}
-#bcMachine .scene-fig.fig-3{left:16%;top:14px;width:74px}
-#bcMachine .scene-fig.fig-4{left:84%;top:14px;width:74px}
+#bcMachine .scene-dealer{top:14px;width:clamp(128px,15%,170px)}
+#bcMachine .scene-fig.fig-1{left:8%;top:32px;width:104px}
+#bcMachine .scene-fig.fig-2{left:92%;top:32px;width:104px}
+#bcMachine .scene-fig.fig-3{left:22%;top:18px;width:88px}
+#bcMachine .scene-fig.fig-4{left:78%;top:18px;width:88px}
 
 /* ---------- Mobile: tighter room band, keep only two seated friends ---------- */
 @media (max-width:760px){
@@ -139,10 +144,10 @@
   #tab-roulette .scene-dealer{top:40px;width:104px}
   #tab-roulette .scene-fig.fig-1{left:10%;top:54px;width:72px}
   #tab-roulette .scene-fig.fig-2{left:90%;top:54px;width:72px}
-  #bcMachine{padding-top:78px}
-  #bcMachine .scene-dealer{top:6px;width:102px}
-  #bcMachine .scene-fig.fig-1{left:9%;top:20px;width:70px}
-  #bcMachine .scene-fig.fig-2{left:91%;top:20px;width:70px}
+  #bcMachine{padding-top:118px}
+  #bcMachine .scene-dealer{top:8px;width:116px}
+  #bcMachine .scene-fig.fig-1{left:10%;top:26px;width:78px}
+  #bcMachine .scene-fig.fig-2{left:90%;top:26px;width:78px}
 }
 
 /* ---------- Seated slot + video poker cabinets in the same room ---------- */
@@ -175,4 +180,129 @@
 @media (max-width:760px){
   #slotMachine,#tab-videopoker .vp-machine{padding:14px 10px 12px}
   #slotMachine .scene-fig,#tab-videopoker .scene-fig{display:none}
+}
+
+/* ============================================================
+   IMMERSIVE SEATED CABINETS — Slots & Video Poker
+   ============================================================ */
+#slotMachine,
+#tab-videopoker .vp-machine{
+  position:relative;overflow:hidden;isolation:isolate;padding:18px 24px 92px;border-radius:26px;
+  border:1px solid rgba(217,178,98,.38);
+  background:#0b0908;
+  box-shadow:0 36px 80px -36px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.06);
+}
+#slotMachine::after,
+#tab-videopoker .vp-machine::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:106px;z-index:5;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 120%,rgba(217,178,98,.14),transparent 55%),
+    linear-gradient(180deg,rgba(5,4,4,0) 0%,rgba(7,6,6,.74) 46%,#060505 100%);
+  box-shadow:inset 0 24px 36px -22px rgba(0,0,0,.8);
+}
+#slotMachine > .slot-cabinet,
+#tab-videopoker .vp-machine > .vp-cabinet{
+  position:relative;z-index:4;width:min(100%,860px);max-width:860px;margin:0 auto;
+  padding:24px 30px 16px;border-radius:26px 26px 18px 18px;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(255,185,70,.17),transparent 55%),
+    linear-gradient(180deg,#3b1a1f 0%,#241014 32%,#140b0d 100%);
+  border:3px solid #b7893f;
+  box-shadow:0 0 0 6px #2c1b0b,0 0 0 8px rgba(217,178,98,.36),0 34px 60px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,240,190,.16),inset 0 22px 44px rgba(0,0,0,.45);
+}
+#tab-videopoker .vp-machine > .vp-cabinet{
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(70,135,255,.2),transparent 55%),
+    linear-gradient(180deg,#1b2942 0%,#0e1728 35%,#080c15 100%);
+  box-shadow:0 0 0 6px #2c1b0b,0 0 0 8px rgba(217,178,98,.36),0 34px 60px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(210,230,255,.15),inset 0 22px 44px rgba(0,0,0,.45);
+}
+#slotMachine .slot-cabinet::before,
+#tab-videopoker .vp-cabinet::before{
+  content:"";position:absolute;inset:-16px -28px -12px;z-index:-1;pointer-events:none;border-radius:36px 36px 22px 22px;
+  background:linear-gradient(90deg,#170e08 0%,#3b2412 11%,transparent 24%,transparent 76%,#3b2412 89%,#170e08 100%);
+  box-shadow:0 44px 74px -30px #000,inset 0 0 0 1px rgba(217,178,98,.26);
+}
+.cab-canopy{
+  position:relative;height:16px;margin:-13px -16px 12px;border-radius:12px 12px 6px 6px;
+  background:linear-gradient(180deg,#22140c,#0d0806);border:1px solid rgba(217,178,98,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 14px -8px rgba(0,0,0,.85);
+}
+.cab-canopy::before{
+  content:"";position:absolute;left:12px;right:12px;top:3px;height:9px;border-radius:99px;
+  background:radial-gradient(circle at 12px 50%,#ffe7a1 0 3px,rgba(255,200,90,.25) 3.8px,transparent 7px) 0 0/40px 100% repeat-x;
+  filter:drop-shadow(0 0 5px rgba(255,204,90,.85));opacity:.92;
+}
+.cab-marquee{
+  display:flex;flex-direction:column;align-items:center;gap:1px;margin:0 auto 12px;padding:8px 24px 9px;
+  border-radius:12px;border:1px solid rgba(140,195,255,.48);
+  background:radial-gradient(ellipse at 50% 20%,rgba(80,155,255,.24),transparent 65%),linear-gradient(180deg,#121d33,#070b14);
+  box-shadow:inset 0 0 20px rgba(0,0,0,.68),0 0 24px -6px rgba(80,150,255,.55);
+}
+.cab-marquee span{font-family:var(--font-display);font-size:23px;font-weight:700;letter-spacing:.16em;color:#fff3d2;text-shadow:0 0 10px rgba(255,215,120,.55)}
+.cab-marquee b{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#b9d2ff;font-weight:800}
+#slotMachine .slot-cabinet-top{align-items:flex-start;margin-bottom:6px}
+#slotMachine .slot-cabinet-top .gm-meter,
+#tab-videopoker .vp-cabinet .gm-meter{background:rgba(8,7,7,.76);border-color:rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#slotMachine .slot-brand{box-shadow:inset 0 0 20px rgba(0,0,0,.7),0 0 28px -5px rgba(255,180,70,.62),0 8px 14px -8px rgba(0,0,0,.85)}
+#slotMachine .slot-screen{
+  position:relative;z-index:4;margin-top:12px;padding:14px;border-radius:18px;border:4px solid #c59a47;
+  transform:perspective(1100px) rotateX(1.4deg);transform-origin:50% 100%;
+  box-shadow:0 0 0 3px #3a270b,0 0 0 7px #1a1208,inset 0 0 46px rgba(0,0,0,.86),inset 0 18px 28px rgba(255,255,255,.07),0 24px 34px -18px rgba(0,0,0,.9);
+}
+#slotMachine .slot-screen::after{
+  content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:4;
+  background:linear-gradient(112deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 14%,transparent 30%,transparent 76%,rgba(255,255,255,.06) 100%);
+}
+#tab-videopoker .vp-pay-row{
+  margin-top:10px;padding:8px;border-radius:14px;
+  background:linear-gradient(180deg,#0c1830,#07101f);border:1px solid rgba(140,185,255,.28);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.65);
+}
+#tab-videopoker .vp-table{
+  position:relative;z-index:4;margin-top:12px;padding:22px 14px 24px;border-radius:18px;border:4px solid #b8893d;
+  background:radial-gradient(ellipse at 50% 25%,#1a5da3 0%,#0e3b73 55%,#08244b 100%);
+  box-shadow:0 0 0 3px #2a1c0b,0 0 0 7px #120c07,inset 0 0 44px rgba(0,0,0,.55),inset 0 16px 26px rgba(255,255,255,.08),0 24px 34px -18px rgba(0,0,0,.95);
+  transform:perspective(1100px) rotateX(1.2deg);transform-origin:50% 100%;
+}
+#tab-videopoker .vp-table::after{
+  content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;z-index:3;
+  background:linear-gradient(115deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.04) 14%,transparent 28%,transparent 78%,rgba(255,255,255,.05) 100%);
+}
+.cab-coin-tray{
+  position:relative;display:flex;align-items:flex-end;justify-content:center;height:34px;max-width:380px;margin:9px auto 0;padding-bottom:4px;
+  border-radius:8px 8px 14px 14px;border:1px solid rgba(217,178,98,.42);
+  background:radial-gradient(ellipse at 50% 120%,#231811,#080605 72%);
+  box-shadow:inset 0 6px 12px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:7px;letter-spacing:.2em;color:rgba(217,178,98,.55);font-weight:800;
+}
+.cab-coin-tray::before{
+  content:"";position:absolute;left:23%;right:23%;top:6px;height:8px;border-radius:99px;
+  background:#030303;box-shadow:inset 0 2px 4px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.08);
+}
+#slotMachine .slot-cabinet .gm-deck,
+#tab-videopoker .vp-cabinet .gm-deck{
+  margin-top:9px;padding:11px 14px;border-radius:16px;
+  background:linear-gradient(180deg,#2a1a10,#120b08);border:1px solid rgba(217,178,98,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -10px 18px rgba(0,0,0,.5),0 8px 14px -8px #000;
+}
+#slotMachine .slot-cabinet .gm-msg,
+#tab-videopoker .vp-cabinet .gm-msg{
+  border-radius:10px;border-color:rgba(217,178,98,.3);
+  background:linear-gradient(180deg,#05070c,#0c1018);box-shadow:inset 0 2px 10px rgba(0,0,0,.7);
+}
+#slotMachine .scene-fig.fig-1{left:7.5%;top:132px;width:124px;z-index:2}
+#slotMachine .scene-fig.fig-2{left:92.5%;top:132px;width:124px;z-index:2}
+#tab-videopoker .scene-fig.fig-1{left:7.5%;top:122px;width:124px;z-index:2}
+#tab-videopoker .scene-fig.fig-2{left:92.5%;top:122px;width:124px;z-index:2}
+@media (max-width:1100px){
+  #slotMachine .scene-fig,#tab-videopoker .scene-fig{display:none}
+}
+@media (max-width:760px){
+  #slotMachine,#tab-videopoker .vp-machine{padding:14px 10px 64px}
+  #slotMachine > .slot-cabinet,#tab-videopoker .vp-machine > .vp-cabinet{padding:16px 12px 12px;border-width:2px}
+  #slotMachine .slot-cabinet::before,#tab-videopoker .vp-cabinet::before{inset:-8px -7px -6px}
+  #slotMachine .slot-screen,#tab-videopoker .vp-table{transform:none}
+  .cab-marquee{padding:7px 14px 8px}
+  .cab-marquee span{font-size:19px}
+  #slotMachine::after,#tab-videopoker .vp-machine::after{height:72px}
 }
