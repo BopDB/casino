@@ -144,3 +144,35 @@
   #bcMachine .scene-fig.fig-1{left:9%;top:20px;width:70px}
   #bcMachine .scene-fig.fig-2{left:91%;top:20px;width:70px}
 }
+
+/* ---------- Seated slot + video poker cabinets in the same room ---------- */
+#slotMachine,
+#tab-videopoker .vp-machine{
+  position:relative;overflow:hidden;isolation:isolate;padding:20px 24px 16px;border-radius:24px;
+  background:linear-gradient(180deg,#15110e 0%,#0a0807 100%);
+  border:1px solid rgba(217,178,98,.36);
+  box-shadow:0 34px 74px -36px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#slotMachine > *:not(.scene-room):not(.scene-seats),
+#tab-videopoker .vp-machine > *:not(.scene-room):not(.scene-seats){
+  position:relative;z-index:4;max-width:920px;margin-left:auto;margin-right:auto;
+}
+#slotMachine .scene-fig.fig-1{left:9%;top:104px;width:112px;z-index:2}
+#slotMachine .scene-fig.fig-2{left:91%;top:104px;width:112px;z-index:2}
+#tab-videopoker .scene-fig.fig-1{left:9%;top:96px;width:112px;z-index:2}
+#tab-videopoker .scene-fig.fig-2{left:91%;top:96px;width:112px;z-index:2}
+#slotMachine .slot-cabinet-top{margin-bottom:8px}
+#slotMachine .slot-screen{
+  border-width:4px;border-color:#c59a47;
+  box-shadow:0 0 0 3px #3a270b,0 0 0 6px #1a1208,inset 0 0 36px rgba(0,0,0,.8),0 0 36px -10px rgba(255,190,80,.3);
+}
+#slotMachine .slot-cabinet-top .gm-meter,
+#tab-videopoker .gm-meter{background:rgba(10,8,7,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#tab-videopoker .vp-table{
+  border:4px solid #b8893d;
+  box-shadow:0 0 0 3px #2a1c0b,inset 0 0 44px rgba(0,0,0,.55),0 14px 28px -18px rgba(0,0,0,.9);
+}
+@media (max-width:760px){
+  #slotMachine,#tab-videopoker .vp-machine{padding:14px 10px 12px}
+  #slotMachine .scene-fig,#tab-videopoker .scene-fig{display:none}
+}

@@ -128,7 +128,7 @@ header{display:block;padding:10px 12px 9px;margin-bottom:16px;border-radius:19px
 
 /* ---------- LEADERBOARD LIST ---------- */
 .lb-list{display:flex;flex-direction:column}
-.lb-head-row,.lb-row{display:grid;grid-template-columns:32px minmax(0,1fr) 76px 86px;gap:7px;align-items:center}
+.lb-head-row,.lb-row{display:grid;grid-template-columns:32px minmax(0,1fr) 86px 76px;gap:7px;align-items:center}
 .lb-head-row{padding:0 8px 6px;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:750;border-bottom:1px solid var(--line)}
 .lb-row{padding:7px 8px;border-bottom:1px solid var(--line);border-radius:8px}
 .lb-row:last-child{border-bottom:0}
@@ -146,7 +146,7 @@ header{display:block;padding:10px 12px 9px;margin-bottom:16px;border-radius:19px
 .lb-edge.good{color:#a9e6c3}
 .lb-edge.mid{color:var(--gold-hi)}
 .lb-edge.bad{color:#ffa898}
-.lb-profit{color:var(--muted);font-size:12px}
+.lb-profit{color:var(--text-strong);font-size:13px;font-weight:850}
 .lb-profit.pos{color:var(--green-hi)}
 .lb-profit.neg{color:var(--red-hi)}
 .lb-profit.mark{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -159,7 +159,7 @@ header{display:block;padding:10px 12px 9px;margin-bottom:16px;border-radius:19px
 /* ---------- LEADERBOARD TAB ---------- */
 .lb-layout{display:grid;grid-template-columns:minmax(0,1fr) 364px;gap:16px;align-items:start}
 .lb-main{padding:20px 22px 18px}
-.lb-main .lb-head-row,.lb-main .lb-row{grid-template-columns:38px minmax(0,1fr) 96px 104px;gap:9px}
+.lb-main .lb-head-row,.lb-main .lb-row{grid-template-columns:38px minmax(0,1fr) 108px 92px;gap:9px}
 .lb-main .lb-row{padding:9px 10px}
 .lb-main .lb-who b{font-size:13.5px}
 .lb-main .lb-edge{font-size:14px}
@@ -258,8 +258,8 @@ header{display:block;padding:10px 12px 9px;margin-bottom:16px;border-radius:19px
   .floor-games-panel{padding:14px 12px 14px}
   .floor-board-panel{padding:15px 12px 12px}
   .lb-main{padding:16px 12px 14px}
-  .lb-main .lb-head-row,.lb-main .lb-row{grid-template-columns:28px minmax(0,1fr) 68px 78px;gap:6px}
-  .lb-head-row,.lb-row{grid-template-columns:28px minmax(0,1fr) 64px 76px;gap:6px}
+  .lb-main .lb-head-row,.lb-main .lb-row{grid-template-columns:28px minmax(0,1fr) 88px 70px;gap:6px}
+  .lb-head-row,.lb-row{grid-template-columns:28px minmax(0,1fr) 82px 68px;gap:6px}
   .lb-row{padding:7px 6px}
   .lb-main .lb-row{padding:8px 6px}
   .lb-main .lb-who b{font-size:12.5px}

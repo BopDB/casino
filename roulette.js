@@ -33,6 +33,7 @@ const rou = {
   winKeys: [],
   winning: null,
   history: [],
+  stats: { spins: 0, red: 0, black: 0, green: 0, numbers: {} },
   message: 'Pick a chip, tap the layout, then press SPIN.',
   msgKind: '',
   token: 0,
@@ -211,6 +212,24 @@ function rouRender() {
       '<span class="rou-hist ' + h.color + '">' + h.n + '</span>'
     ).join('');
   }
+  const rouStatsEl = document.getElementById('rouStats');
+  if (rouStatsEl) {
+    const st = rou.stats;
+    if (!st || !st.spins) {
+      rouStatsEl.innerHTML = '<div class="adv-empty">Wheel tracker: spin to start tracking colours and hot numbers.</div>';
+    } else {
+      const hot = Object.keys(st.numbers).map((n) => ({ n: n, c: st.numbers[n] }))
+        .sort((a, b) => b.c - a.c).slice(0, 3).map((x) => x.n + ' ×' + x.c).join(' · ') || '—';
+      rouStatsEl.innerHTML =
+        '<div class="adv-title">Wheel tracker <span>' + st.spins + ' spin' + (st.spins === 1 ? '' : 's') + '</span></div>' +
+        '<div class="adv-grid"><span>Red <b>' + Math.round((st.red || 0) / st.spins * 100) + '%</b></span>' +
+        '<span>Black <b>' + Math.round((st.black || 0) / st.spins * 100) + '%</b></span>' +
+        '<span>Green <b>' + Math.round((st.green || 0) / st.spins * 100) + '%</b></span>' +
+        '<span>Unique <b>' + Object.keys(st.numbers).length + '</b></span></div>' +
+        '<div class="adv-seq">Hot numbers: ' + hot + '</div>' +
+        '<p class="adv-note">Short samples regress toward wheel maths — tracker is history, not a prediction.</p>';
+    }
+  }
   const wheelEl = document.getElementById('rouWheel');
   if (wheelEl) {
     wheelEl.classList.toggle('is-spinning', rou.spinning);
@@ -309,6 +328,7 @@ function rouSetWheel(wheel) {
   rou.winning = null;
   rou.win = 0;
   rou.history = [];
+  rou.stats = { spins: 0, red: 0, black: 0, green: 0, numbers: {} };
   rou.angle = 0;
   try { localStorage.setItem('countlab_rou_wheel', wheel); } catch (e) {}
   rouMsg('Switched to the ' + ROU_WHEELS[wheel].label + ' — ' + ROU_WHEELS[wheel].edgeText + ' house edge.', 'info');
@@ -382,6 +402,10 @@ function rouResolveSpin(win, stake) {
   const color = rouColorOf(win);
   rou.history.unshift({ n: win, color: color });
   if (rou.history.length > 14) rou.history.length = 14;
+  rou.stats = rou.stats || { spins: 0, red: 0, black: 0, green: 0, numbers: {} };
+  rou.stats.spins += 1;
+  rou.stats[color] = (rou.stats[color] || 0) + 1;
+  rou.stats.numbers[String(win)] = (rou.stats.numbers[String(win)] || 0) + 1;
   if (typeof Casino !== 'undefined') Casino.recordResult('roulette', net);
   const head = String(win) + ' ' + color + (color === 'green' ? ' — house number' : '');
   const kind = net > 0.004 ? 'win' : net < -0.004 ? 'lose' : 'info';

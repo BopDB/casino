@@ -512,7 +512,7 @@ const Casino = {
     if (statsEl) {
       const ep = this.edgePct();
       const rank = this.myRank();
-      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · live board') : 'Wager ' + csMoney(Math.max(0, CASINO_MIN_HANDLE - casinoState.handle)) + ' more to rank';
+      const rankNote = rank ? '#' + rank + (floor.role !== 'off' ? ' of ' + this.boardEntries().length : ' · live board') : 'No bets yet';
       statsEl.innerHTML =
         '<div class="fs-tile hero ' + (ep == null ? '' : ep > 0.0005 ? 'pos' : ep < -0.0005 ? 'neg' : '') + '">' +
           '<span>Advantage rating</span><b id="floorEdgeBig">' + csEdgeText(ep) + '</b><em title="' + rankNote + '">' + rankNote + '</em>' +
@@ -540,11 +540,17 @@ const Casino = {
     return list;
   },
   rankedEntries() {
-    const list = this.boardEntries().map((e) => ({ e: e, edge: csSnapEdge(e.snap), handle: +e.snap.handle || 0, net: +e.snap.net || 0 }));
-    const ranked = list.filter((x) => x.handle >= CASINO_MIN_HANDLE - 1e-9)
-      .sort((a, b) => (b.edge - a.edge) || (b.net - a.net) || (b.handle - a.handle));
-    const unranked = list.filter((x) => x.handle < CASINO_MIN_HANDLE - 1e-9)
-      .sort((a, b) => (b.handle - a.handle));
+    const list = this.boardEntries().map((e) => {
+      const handle = +e.snap.handle || 0;
+      const net = +e.snap.net || 0;
+      const rounds = +e.snap.rounds || 0;
+      return { e: e, edge: csSnapEdge(e.snap), handle: handle, net: net, played: handle > 0 || rounds > 0 || Math.abs(net) > 0.004 };
+    });
+    /* Primary standing: net profit. Edge breaks ties, then wager handle. */
+    const ranked = list.filter((x) => x.played)
+      .sort((a, b) => (b.net - a.net) || ((b.edge == null ? -999 : b.edge) - (a.edge == null ? -999 : a.edge)) || (b.handle - a.handle));
+    const unranked = list.filter((x) => !x.played)
+      .sort((a, b) => (b.handle - a.handle) || (b.net - a.net));
     return { ranked: ranked, unranked: unranked };
   },
   myRank() {
@@ -561,14 +567,14 @@ const Casino = {
     let html = '';
     if (!shown.length) html += '<div class="lb-empty">No players yet.</div>';
     shown.forEach((x) => {
-      const rank = x.handle >= CASINO_MIN_HANDLE - 1e-9 ? '#' + (r.ranked.indexOf(x) + 1) : '—';
+      const rank = x.played ? '#' + (r.ranked.indexOf(x) + 1) : '—';
       const tone = x.edge == null ? '' : x.edge > 0.0005 ? 'pos' : x.edge < -0.0005 ? 'neg' : '';
       html += '<div class="lb-row' + (x.e.isYou ? ' is-you' : '') + '">' +
         '<span class="lb-rank">' + rank + '</span>' +
         '<span class="lb-who"><b>' + this.esc(x.e.name) + '</b>' + (x.e.isYou ? '<em>you</em>' : '') + (x.e.isHost && !x.e.isYou ? '<em class="host">host</em>' : '') + (x.e.test ? '<em class="test">test</em>' : '') +
           '<small>' + (x.e.test ? 'test friend' : x.handle > 0 ? csMoney(x.handle) + ' wagered' : 'no bets yet') + '</small></span>' +
-        '<span class="lb-edge ' + tone + '">' + (x.handle >= CASINO_MIN_HANDLE - 1e-9 ? csEdgeText(x.edge) : '—') + '</span>' +
         '<span class="lb-profit ' + (x.net > 0.004 ? 'pos' : x.net < -0.004 ? 'neg' : '') + '">' + csSigned(x.net) + '</span>' +
+        '<span class="lb-edge ' + tone + '">' + (x.played ? csEdgeText(x.edge) : '—') + '</span>' +
       '</div>';
     });
     if (marks.length) {
@@ -577,8 +583,8 @@ const Casino = {
         html += '<div class="lb-row lb-mark">' +
           '<span class="lb-rank">' + (b.edge > 0 ? '★' : (i + 1)) + '</span>' +
           '<span class="lb-who"><b>' + b.name + '</b><small>' + b.sub + '</small></span>' +
+          '<span class="lb-profit mark">—</span>' +
           '<span class="lb-edge ' + b.tone + '">' + csPct(b.edge) + '</span>' +
-          '<span class="lb-profit mark">par</span>' +
         '</div>';
       });
     }

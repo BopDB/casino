@@ -143,6 +143,31 @@ function baccRender() {
     ).join('');
   }
 
+  const baccStatsEl = document.getElementById('baccStats');
+  if (baccStatsEl) {
+    const arr = bacc.beads;
+    if (!arr.length) {
+      baccStatsEl.innerHTML = '<div class="adv-empty">Pattern tracker: play a hand to start.</div>';
+    } else {
+      const p = arr.filter((x) => x.t === 'P').length;
+      const b = arr.filter((x) => x.t === 'B').length;
+      const t = arr.filter((x) => x.t === 'T').length;
+      const last = arr[arr.length - 1].t;
+      let streak = 0;
+      for (let i = arr.length - 1; i >= 0 && arr[i].t === last; i--) streak++;
+      let longest = 0, run = 0, prev = null;
+      arr.forEach((x) => { if (x.t === prev) run++; else { run = 1; prev = x.t; } if (run > longest) longest = run; });
+      const seq = arr.slice(-8).map((x) => x.t).join(' · ');
+      baccStatsEl.innerHTML =
+        '<div class="adv-title">Shoe patterns <span>' + arr.length + ' hands</span></div>' +
+        '<div class="adv-grid"><span>Banker <b>' + Math.round(b / arr.length * 100) + '%</b></span><span>Player <b>' + Math.round(p / arr.length * 100) + '%</b></span>' +
+        '<span>Tie <b>' + Math.round(t / arr.length * 100) + '%</b></span><span>Streak <b>' + last + ' ×' + streak + '</b></span>' +
+        '<span>Longest <b>×' + longest + '</b></span></div>' +
+        '<div class="adv-seq">Last ' + Math.min(8, arr.length) + ': ' + seq + '</div>' +
+        '<p class="adv-note">Patterns are history, not a future edge.</p>';
+    }
+  }
+
   document.querySelectorAll('#baccChips .bcb-chip').forEach((b) => {
     const on = +b.dataset.baccChip === bacc.chip;
     b.classList.toggle('on', on);

@@ -91,19 +91,19 @@
             <div>
               <p class="eyebrow">Advantage race</p>
               <h2>Leaderboard</h2>
-              <p class="muted">Ranked by <b>Advantage Rating</b> &mdash; the theoretical player edge across every bet you make (expected value &divide; total wagered). Positive means your bets beat the house. Minimum $100 wagered to rank; net profit breaks ties. This is the <b>live board</b>: every player who opens the site syncs here automatically.</p>
+              <p class="muted">Ranked by <b>net profit</b> &mdash; your virtual bankroll change across every game (reloads excluded). Advantage Rating is the skill edge behind the profit and breaks ties. This is the <b>live board</b>: every player who opens the site syncs here automatically.</p>
             </div>
             <button type="button" class="linkbtn" id="leaderReset">Reset career</button>
           </div>
           <div class="lb-head-row" aria-hidden="true">
-            <span class="lb-rank">#</span><span class="lb-who">Player</span><span class="lb-edge">Edge</span><span class="lb-profit">Net</span>
+            <span class="lb-rank">#</span><span class="lb-who">Player</span><span class="lb-profit">Net</span><span class="lb-edge">Edge</span>
           </div>
           <div id="leaderBoardMain" class="lb-list"></div>
           <p class="small lb-foot">House marks are reference benchmarks, not real players. A perfect blackjack counter with a big bet spread can run about +1.5%; every other game on this floor carries a negative edge even with perfect play.</p>
           <details class="lb-method">
             <summary>How the Advantage Rating is calculated</summary>
             <div class="lb-method-body">
-              <p class="small"><b>Rating = expected value &divide; total wagered</b> across every bet you settle. Each bet contributes its wager &times; the game&rsquo;s true theoretical return (positive when you have the edge), so a positive rating means your own betting decisions beat the house on average. It is a skill measure, not a guarantee: variance still decides short-run profit.</p>
+              <p class="small"><b>Leaderboard rank = net profit</b> across every bet you settle (ending bankroll minus starting bankroll minus reloads). <b>Advantage Rating = expected value &divide; total wagered</b> and breaks net-profit ties: each bet contributes its wager &times; the game&rsquo;s true theoretical return. It is a skill measure, not a guarantee: variance still decides short-run profit.</p>
               <ul class="small">
                 <li><b>Blackjack</b> &mdash; 6 decks, S17, DAS, 3:2. Edge at each round&rsquo;s bet = &minus;0.43% + 0.50% &times; the whole true count when the bet went down. Betting the minimum at low counts and spreading at high counts is what pushes this positive.</li>
                 <li><b>Baccarat</b> &mdash; 8-deck edges: Banker 1.06% (5% commission), Player 1.24%, Tie 14.36%, Dragon 7 &asymp; 7.61%, Panda 8 &asymp; 10.19%.</li>
@@ -1397,6 +1397,7 @@
               <div class="bacc-road-head"><span>BEAD PLATE</span><span id="baccShoeNo">SHOE 1</span></div>
               <div class="bacc-beads" id="baccBeads"><span class="bacc-bead-empty">No hands yet</span></div>
               <div class="bacc-road-legend"><span><i class="b-b"></i>Banker</span><span><i class="b-p"></i>Player</span><span><i class="b-t"></i>Tie</span><span><i class="b-x"></i>Bonus</span></div>
+            <div class="adv-tracker bacc-stats" id="baccStats"></div>
             </div>
             <details class="rules-details"><summary>Rules &amp; payouts</summary>
             <ul class="bacc-rules">
@@ -1711,6 +1712,7 @@
                 <span class="rou-mini-label">Recent numbers</span>
                 <div class="rou-history" id="rouHistory"><span class="rou-hist-empty">No spins yet</span></div>
               </div>
+              <div class="adv-tracker rou-stats" id="rouStats"></div>
             </div>
           </div>
 

@@ -21,7 +21,7 @@
     }
 
     const dealerSrc = document.querySelector('#dealerZone .dealer-svg');
-    if (dealerSrc) {
+    if (dealerSrc && o.dealer !== false) {
       const dealer = document.createElement('div');
       dealer.className = 'scene-dealer';
       dealer.setAttribute('aria-hidden', 'true');
@@ -49,6 +49,8 @@
     addScene(document.querySelector('#tab-roulette .rou-machine'), { theme: 'roulette', figures: [0, 1, 3, 2] });
     addScene(document.querySelector('#tab-threecard .tcp-machine'), { theme: 'threecard', figures: [1, 0, 2, 3] });
     addScene(document.getElementById('bcMachine'), { theme: 'craps', figures: [0, 1, 3, 2] });
+    addScene(document.getElementById('slotMachine'), { theme: 'slots', dealer: false, figures: [0, 1] });
+    addScene(document.querySelector('#tab-videopoker .vp-machine'), { theme: 'videopoker', dealer: false, figures: [1, 0] });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

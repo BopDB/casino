@@ -201,3 +201,17 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
   footer{gap:10px}
   .foot-links{width:100%;justify-content:space-between}
 }
+
+/* ---------- Advantage-play trackers (Baccarat / Roulette) ---------- */
+.adv-tracker{
+  margin-top:10px;padding:9px 10px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background:var(--grad-inset);font-size:10.5px;color:var(--muted);line-height:1.45;
+}
+.adv-title{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:var(--fw-bold);color:var(--gold-hi);margin-bottom:6px}
+.adv-title span{color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:none}
+.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-bottom:5px}
+.adv-grid span{display:flex;justify-content:space-between;gap:6px;color:var(--muted)}
+.adv-grid b{color:var(--text);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums}
+.adv-seq{font-size:10px;color:var(--text2);margin-bottom:4px;overflow-wrap:anywhere}
+.adv-note{font-size:9.5px !important;line-height:1.4 !important;color:var(--dim) !important;margin:0 !important}
+.adv-empty{font-size:10.5px;color:var(--muted)}
