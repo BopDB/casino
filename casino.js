@@ -22,16 +22,7 @@ const CASINO_GAME_NAMES = {
   blackjack: 'Blackjack', baccarat: 'Baccarat', craps: 'Crapless Craps', roulette: 'Roulette',
   videopoker: 'Video Poker', threecard: '3-Card Poker', slots: 'Slots'
 };
-const FLOOR_GAMES = [
-  { tab: 'table', name: 'Blackjack', glyph: '♠', accent: 'green', sub: '3:2 · counting tools', edge: 'House edge 0.43% base' },
-  { tab: 'baccarat', name: 'Baccarat', glyph: 'B', accent: 'blue', sub: 'Punto banco · 8 decks', edge: 'Banker house edge 1.06%' },
-  { tab: 'craps', name: 'Crapless Craps', glyph: '7', accent: 'emerald', sub: 'Standalone bubble machine', edge: 'Pass house edge 5.38%' },
-  { tab: 'roulette', name: 'Roulette', glyph: '0', accent: 'red', sub: 'American or European wheel', edge: 'House edge 2.70–5.26%' },
-  { tab: 'videopoker', name: 'Video Poker', glyph: '♥', accent: 'violet', sub: '9/6 Jacks or Better', edge: 'House edge 0.46%' },
-  { tab: 'threecard', name: '3-Card Poker', glyph: '3', accent: 'gold', sub: 'Ante + Play · Pair Plus', edge: 'House edge 2.01%' },
-  { tab: 'slots', name: 'Lucky Reels', glyph: '★', accent: 'gold', sub: '5 reels · 10 fixed lines', edge: 'House edge 3.96%' },
-  { tab: 'learn', name: 'Train', glyph: '♣', accent: 'emerald', sub: 'Counting school · drills', edge: 'Basic Strategy · Learn · Drills', info: true }
-];
+
 
 /* ============================================================
    GLOBAL LIVE LEADERBOARD (shared public JSON bin) + test friends
@@ -460,13 +451,13 @@ const Casino = {
     casinoState.updated = Date.now();
     this.persist(true);
   },
-  /* blackjack: vault is credited/debited here along with the career record */
-  recordBlackjack(wager, net, tc) {
+  /* blackjack: record career stats/EV; the shared Vault already moved with the table bets */
+  recordBlackjack(wager, net, tc, opts) {
     const w = +wager || 0;
     if (!(w > 0) && Math.abs(+net || 0) < 0.005) return;
     const edge = this.blackjackEdge(tc);
     this.recordWager('blackjack', w, edge);
-    this.recordResult('blackjack', net, { vault: true });
+    this.recordResult('blackjack', net, { vault: !(opts && opts.skipVault) });
   },
   blackjackEdge(tc) {
     /* 6D, S17, DAS, 3:2. Base edge ≈ 0.43%; each true-count point ≈ 0.50%. */
@@ -526,26 +517,7 @@ const Casino = {
   },
 
   /* ---------- UI: floor ---------- */
-  renderFloorGames() {
-    const box = document.getElementById('floorGames');
-    if (!box) return;
-    if (box.dataset.ready !== '1') {
-      box.innerHTML = FLOOR_GAMES.map((g) =>
-        '<button type="button" class="game-tile accent-' + g.accent + (g.info ? ' game-tile-info' : '') + '" data-goto-tab="' + g.tab + '">' +
-          '<span class="game-glyph" aria-hidden="true">' + g.glyph + '</span>' +
-          '<span class="game-tile-copy">' +
-            '<span class="game-tile-name">' + g.name + '</span>' +
-            '<span class="game-tile-sub">' + g.sub + '</span>' +
-            '<span class="game-tile-meta">' + g.edge + '</span>' +
-          '</span>' +
-          '<span class="game-tile-go" aria-hidden="true">›</span>' +
-        '</button>'
-      ).join('');
-      box.dataset.ready = '1';
-    }
-  },
   renderFloor() {
-    this.renderFloorGames();
     const statsEl = document.getElementById('floorStats');
     if (statsEl) {
       const ep = this.edgePct();

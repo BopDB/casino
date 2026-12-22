@@ -258,7 +258,7 @@ function tcpClear() {
   tcp.bankroll = tcp.bankroll + refund;
   tcp.bets.ante = 0; tcp.bets.pair = 0; tcp.playBet = 0;
   tcpSfx('chip');
-  tcpMsg('Bets cleared — ' + tcpDollar(refund) + ' returned to your vault.', 'info');
+  tcpMsg('Bets cleared — ' + tcpDollar(refund) + ' returned to your Vault.', 'info');
   tcpRender();
 }
 
@@ -434,7 +434,7 @@ function tcpInit() {
     tcp.bankroll = tcp.bankroll + 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     tcpSfx('chip');
-    tcpMsg('Reload accepted — +$500 credits.', 'info');
+    tcpMsg('Reloaded — +$500 to your Vault.', 'info');
     tcpRender();
   });
   const soundBtn = document.getElementById('tcpSound');

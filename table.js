@@ -51,8 +51,23 @@ const tbl = {
   resetActive: false, rcReset: 0, resetShoeIdx: 0, resetFromNextCard: false,
   mode: 'count', seatMode: 'random', seatPos: null, seatOrder: [],
   bookRoundMoves: [], bookAdvice: null, bookStreak: 0,
-  cutMode: 'standard', joinMode: 'fresh', pendingMidJoin: false, midJoin: false, midJoinDealt: 0
+  cutMode: 'standard', joinMode: 'fresh', pendingMidJoin: false, midJoin: false, midJoinDealt: 0,
+  sessionNet: 0
 };
+
+/* Solo blackjack uses the same shared Vault as every other game. Multiplayer rooms
+   keep their own per-room practice stack via window.mpActive. */
+let tableLocalBankroll = START_BANKROLL;
+function tableUsesVault() {
+  return !window.mpActive && typeof Casino !== 'undefined' && typeof Casino.bank === 'function';
+}
+function tableGetBank() { return tableUsesVault() ? Casino.bank() : tableLocalBankroll; }
+function tableSetBank(v) {
+  const nv = Math.max(0, Math.round(((+v || 0) + Number.EPSILON) * 100) / 100);
+  if (tableUsesVault()) Casino.setBank(nv);
+  else tableLocalBankroll = nv;
+}
+Object.defineProperty(tbl, 'bankroll', { get: tableGetBank, set: tableSetBank, enumerable: true, configurable: true });
 
 let callTimer = null, replyTimer = null, sweepTimer = null, dealTimer = null, shuffleTimer = null;
 
@@ -126,15 +141,15 @@ function tableSetMode(mode) {
     tab.classList.toggle('mode-book', tbl.mode === 'book');
     tab.classList.toggle('mode-count', tbl.mode === 'count');
   }
-  const eb = $('#tableEyebrow'), ti = $('#tableTitle'), ld = $('#tableLead');
+  const eb = $('#tableEyebrow'), ti = $('#tableTitle'), ft = $('#tableFact');
   if (tbl.mode === 'book') {
-    if (eb) eb.textContent = 'Basic Strategy';
-    if (ti) ti.textContent = 'Normal blackjack — play by the book';
-    if (ld) ld.textContent = 'House rules, real seat order and basic-strategy grading — with the same Iron Man, tray guide, Lost count reset and suspicion meter as Table Play. Count on your own — there is no count quiz at the bottom in this mode.';
+    if (eb) eb.textContent = 'Basic Strategy · graded by the book';
+    if (ti) ti.textContent = 'Blackjack';
+    if (ft) ft.textContent = 'House rules · BJ pays 3:2 · DAS · split to 4 · no surrender';
   } else {
-    if (eb) eb.textContent = 'Table Play';
-    if (ti) ti.textContent = 'Blackjack, from your seat';
-    if (ld) ld.textContent = "A real 4–6 deck shoe, 1–5 players, and no deck counter on the felt. Count every card, read the discard tray, call your own hands, and stay off the pit's radar.";
+    if (eb) eb.textContent = 'Blackjack · 6-deck shoe · 3:2';
+    if (ti) ti.textContent = 'Blackjack';
+    if (ft) ft.textContent = 'Dealer stands on all 17s · Double after split · Split to 4 hands';
   }
   updateTableUI();
 }
@@ -625,6 +640,8 @@ function updateTableUI() {
 
   const live = !(tbl.phase === 'idle' || tbl.phase === 'over');
   $('#tableStart').disabled = live;
+  const reloadBtn = $('#tableReload');
+  if (reloadBtn) reloadBtn.hidden = !(tableUsesVault() && tbl.bankroll < MIN_BET - 1e-9);
   const shoeLocked = !(tbl.phase === 'idle' || tbl.phase === 'betting' || tbl.phase === 'checkpoint' || tbl.phase === 'feedback');
   $$('#tableDecksCtl button').forEach((b) => { b.disabled = shoeLocked; });
   $$('#tableSeatCtl button').forEach((b) => {
@@ -1730,8 +1747,9 @@ function tableSettle() {
   tbl.bankroll += payoutSum;
   const net = payoutSum - wagerSum;
   tbl.lastNet = net;
+  tbl.sessionNet = (tbl.sessionNet || 0) + net;
   if (!window.mpActive && typeof Casino !== 'undefined' && typeof Casino.recordBlackjack === 'function') {
-    try { Casino.recordBlackjack(wagerSum, net, tbl.betTC); } catch (e) {}
+    try { Casino.recordBlackjack(wagerSum, net, tbl.betTC, { skipVault: true }); } catch (e) {}
   }
 
   const netEl = $('#tbNet');
@@ -2138,7 +2156,7 @@ async function tableBackedOff(tok) {
   const acc = tbl.sRounds ? pct(tbl.sCorrect, tbl.sRounds) : '—';
   const estAcc = stats.tableEstRounds ? pct(stats.tableEstGood, stats.tableEstRounds) : '—';
   const bookAcc = stats.bookMoves ? pct(stats.bookMovesCorrect || 0, stats.bookMoves) : '—';
-  const net = tbl.bankroll - START_BANKROLL;
+  const net = tbl.sessionNet || 0;
   const backTail = tbl.mode === 'book'
     ? 'Book decisions matched: <b>' + (stats.bookMoves ? (stats.bookMovesCorrect || 0) + ' of ' + stats.bookMoves : '—') + '</b> (' + bookAcc + ').'
     : 'Tray reads within half a deck: <b>' + (stats.tableEstRounds ? stats.tableEstGood + ' of ' + stats.tableEstRounds : '—') + '</b> (' + estAcc + ').';
@@ -2557,17 +2575,14 @@ function tableRunShuffleIntro(tok, done) {
 }
 
 function tableEnterBetting(notes) {
-  if (tbl.bankroll < MIN_BET - 1e-9) {
+  notes = notes || [];
+  if (!tableUsesVault() && tbl.bankroll < MIN_BET - 1e-9) {
     tbl.bankroll += START_BANKROLL;
     notes.push('Bankroll topped up by ' + money(START_BANKROLL) + ' — keep practicing.');
+  } else if (tableUsesVault() && tbl.bankroll < MIN_BET - 1e-9) {
+    notes.push('Vault is below $10 — press Reload +$500 to keep playing.');
   }
-  /* auto-place your last bet (rounded down to what the bankroll can cover) */
-  const maxBet = Math.floor((tbl.bankroll + 1e-9) / UNIT) * UNIT;
-  const want = Math.min(tbl.lastBet || MIN_BET, maxBet);
-  if (want >= MIN_BET) {
-    tbl.bet = want;
-    tbl.bankroll -= want;
-  }
+  tbl.bet = 0;
 
   tbl.phase = 'betting';
   tbl.busy = false;
@@ -2612,6 +2627,14 @@ function tableBeginBetting() {
     if (mid) {
       tableApplyMidJoin();
       notes.push('Joined mid-shoe — the tray already has cards in it. Count starts at 0 from your arrival; no true count until the next shuffle.');
+      tableEnterBetting(notes);
+      return;
+    }
+    if (tbl.instantStart) {
+      tbl.instantStart = false;
+      makeShoe();
+      tableBuildTrayGuide();
+      if (tbl.seatMode === 'random') tbl.seatPos = null;
       tableEnterBetting(notes);
       return;
     }
@@ -2682,8 +2705,9 @@ function tableStart() {
   tbl.phase = 'idle';
   tbl.round = 0;
   tbl.streak = 0;
-  tbl.bankroll = START_BANKROLL;
-  tbl.bet = 0;
+  if (tbl.bet > 0) { tbl.bankroll += tbl.bet; tbl.bet = 0; }
+  if (!tableUsesVault()) tbl.bankroll = START_BANKROLL;
+  tbl.sessionNet = 0;
   tbl.baseBet = 0;
   tbl.heatBet = 0;
   tbl.lastBet = MIN_BET;
@@ -2736,8 +2760,9 @@ function tableAbort() {
   tbl.tray = 0;
   tbl.round = 0;
   tbl.streak = 0;
-  tbl.bankroll = START_BANKROLL;
-  tbl.bet = 0;
+  if (tbl.bet > 0) { tbl.bankroll += tbl.bet; tbl.bet = 0; }
+  if (!tableUsesVault()) tbl.bankroll = START_BANKROLL;
+  tbl.sessionNet = 0;
   tbl.baseBet = 0;
   tbl.heatBet = 0;
   tbl.lastBet = MIN_BET;
@@ -2759,7 +2784,7 @@ function tableAbort() {
   tbl.pendingBetNote = '';
   tableResetSceneFlags();
   tableClearFelt();
-  $('#tableEmpty').hidden = false;
+  $('#tableEmpty').hidden = true;
   $('#tableLive').hidden = true;
   $('#tableCheckpoint').hidden = true;
   tableHideHint();
@@ -2774,7 +2799,22 @@ function tableAbort() {
 /* ============================================================
    WIRING
    ============================================================ */
+function tableEnsureStarted() {
+  if (window.mpActive) return;
+  if (tbl.phase === 'idle' || (!tbl.shoe.length && tbl.phase !== 'shuffling')) {
+    tbl.instantStart = true;
+    tableStart();
+  }
+}
+
 $('#tableStart').addEventListener('click', () => { if (window.mpActive) return; tableStart(); });
+const tableReloadBtn = $('#tableReload');
+if (tableReloadBtn) tableReloadBtn.addEventListener('click', () => {
+  if (window.mpActive || typeof Casino === 'undefined') return;
+  Casino.reload(500);
+  tableStatus('Reloaded $500 to your Vault.');
+  updateTableUI();
+});
 $('#tableNewShoe').addEventListener('click', () => { if (window.mpActive) return; tableNewShoeClick(); });
 $('#tableForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -3041,3 +3081,5 @@ tableBuildTrayGuide();
 tableSetMode('count');
 updateTableUI();
 tableFitScreen();
+window.tableEnsureStarted = tableEnsureStarted;
+if (typeof activeTab !== 'undefined' && (activeTab === 'table' || activeTab === 'basic')) tableEnsureStarted();

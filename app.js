@@ -148,7 +148,6 @@ function showTab(name) {
   if (window.mpActive && typeof mpLeaveOnTabSwitch === 'function') mpLeaveOnTabSwitch();
   if (activeTab === 'sprint') sprintAbort();
   if (activeTab === 'count') countAbort();
-  if (activeTab === 'table' || activeTab === 'basic') tableAbort();
   if (activeTab === 'learn') freezeAbort();
   activeTab = name;
   const section = name === 'basic' ? 'table' : name;
@@ -171,6 +170,8 @@ function showTab(name) {
   }
   $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + section));
   if (typeof tableSetMode === 'function') tableSetMode(name === 'basic' ? 'book' : 'count');
+  if ((name === 'table' || name === 'basic') && typeof window.tableEnsureStarted === 'function') window.tableEnsureStarted();
+  if ((name === 'table' || name === 'basic') && typeof updateTableUI === 'function') updateTableUI();
   if (name === 'truecount') {
     if (tc.phase === 'dev') tcNew();
     else if (tc.phase === 'ask') setTimeout(() => $('#tcInput').focus(), 30);

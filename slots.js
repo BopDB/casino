@@ -359,7 +359,7 @@ function slotInit() {
     slot.bankroll = slot.bankroll + 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     slotSfx('chip');
-    slotMsg('Reload accepted — +$500 credits.', 'info');
+    slotMsg('Reloaded — +$500 to your Vault.', 'info');
     slotRender();
   });
   const soundBtn = document.getElementById('slotSound');

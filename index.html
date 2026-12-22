@@ -76,7 +76,7 @@
         <div class="floor-hero-copy">
           <p class="eyebrow">Casino floor</p>
           <h2>The floor is open.</h2>
-          <p class="muted">Seven real-rules tables and machines under one late-night roof. Pick a seat or cabinet below &mdash; virtual credits only. <b>Your edge</b> is expected value &divide; total wagered; play a hand to start yours. House edge is always shown positive.</p>
+          <p class="muted">Seven real-rules tables and machines under one late-night roof &mdash; virtual credits only. <b>Your edge</b> is expected value &divide; total wagered; play a hand to start yours. House edge is always shown positive.</p>
           <div class="floor-name-row">
             <label for="floorName">Player name</label>
             <input id="floorName" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name">
@@ -86,55 +86,42 @@
         </div>
         <div class="floor-stats" id="floorStats"></div>
       </div>
-      <div class="floor-grid">
-        <div class="panel floor-games-panel">
+      <div class="floor-grid floor-grid-home">
+        <div class="panel floor-board-panel">
           <div class="floor-panel-head">
             <div>
-              <p class="eyebrow">Pick your spot</p>
-              <h3>The tables &amp; machines</h3>
-              <p class="small">Every game shows its real house edge. Your edge (signed) shows whether your decisions beat it.</p>
+              <p class="eyebrow">Live board</p>
+              <h3>Players on the floor</h3>
+              <p class="small">Ranked by net profit &middot; Your edge breaks ties.</p>
             </div>
           </div>
-          <div class="floor-games" id="floorGames"></div>
+          <div id="floorBoard" class="lb-list"></div>
         </div>
-        <aside class="floor-side">
-          <div class="panel floor-board-panel">
-            <div class="floor-panel-head">
-              <div>
-                <p class="eyebrow">Live board</p>
-                <h3>Players on the floor</h3>
-                <p class="small">Ranked by net profit &middot; Your edge breaks ties.</p>
-              </div>
-            </div>
-            <div id="floorBoard" class="lb-list"></div>
-            <button type="button" class="btn small primary floor-board-btn" data-goto-tab="leaderboard">Open leaderboard</button>
+        <div class="panel lb-room" id="floorRoomPanel">
+          <div class="lb-room-head">
+            <h3>Private friends room</h3>
+            <span id="floorRoomStatus" class="lb-room-status">Live board</span>
           </div>
-          <div class="panel lb-room" id="floorRoomPanel">
-            <div class="lb-room-head">
-              <h3>Private friends room</h3>
-              <span id="floorRoomStatus" class="lb-room-status">Live board</span>
+          <p class="small">The main board is already live for every player. Prefer a private board just for friends? Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit sync there too.</p>
+          <div id="floorRoomSolo" class="lb-room-controls">
+            <label class="lb-field"><span>Player name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
+            <div class="lb-room-btns">
+              <button type="button" class="btn primary" id="floorRoomCreate">Create room</button>
+              <span class="lb-or">or</span>
+              <input id="floorRoomCode" class="lb-code-input" type="text" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code">
+              <button type="button" class="btn" id="floorRoomJoin">Join room</button>
             </div>
-            <p class="small">The main board is already live for every player. Prefer a private board just for friends? Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit sync there too.</p>
-            <div id="floorRoomSolo" class="lb-room-controls">
-              <label class="lb-field"><span>Player name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
-              <div class="lb-room-btns">
-                <button type="button" class="btn primary" id="floorRoomCreate">Create room</button>
-                <span class="lb-or">or</span>
-                <input id="floorRoomCode" class="lb-code-input" type="text" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code">
-                <button type="button" class="btn" id="floorRoomJoin">Join room</button>
-              </div>
-            </div>
-            <div id="floorRoomActive" hidden>
-              <div class="lb-room-live">
-                <span class="lb-room-code"><small>Room code</small><b id="floorRoomCodeShow">&mdash;&mdash;&mdash;&mdash;</b></span>
-                <span class="lb-room-role" id="floorRoomRole">host</span>
-                <button type="button" class="btn small" id="floorRoomCopy">Copy code</button>
-                <button type="button" class="btn small ghost" id="floorRoomLeave">Leave room</button>
-              </div>
-            </div>
-            <div id="floorRoomMsg" class="small lb-msg" role="status" aria-live="polite"></div>
           </div>
-        </aside>
+          <div id="floorRoomActive" hidden>
+            <div class="lb-room-live">
+              <span class="lb-room-code"><small>Room code</small><b id="floorRoomCodeShow">&mdash;&mdash;&mdash;&mdash;</b></span>
+              <span class="lb-room-role" id="floorRoomRole">host</span>
+              <button type="button" class="btn small" id="floorRoomCopy">Copy code</button>
+              <button type="button" class="btn small ghost" id="floorRoomLeave">Leave room</button>
+            </div>
+          </div>
+          <div id="floorRoomMsg" class="small lb-msg" role="status" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
@@ -178,26 +165,23 @@
           <div class="panel lb-bygame">
             <h3>Your floor record</h3>
             <div id="leaderByGame"></div>
-            <div class="lb-room-btns lb-quick">
-              <button type="button" class="btn small" data-goto-tab="casino">Back to the floor</button>
-              <button type="button" class="btn small primary" data-goto-tab="table">Play blackjack</button>
-            </div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- ============ TABLE PLAY ============ -->
+    <!-- ============ BLACKJACK ============ -->
     <section id="tab-table" class="tab mode-count">
+      <div class="game-shell">
+      <div class="game-top">
+        <div>
+          <p class="eyebrow" id="tableEyebrow">Blackjack &middot; 6-deck shoe &middot; 3:2</p>
+          <h2 id="tableTitle">Blackjack</h2>
+        </div>
+        <div class="game-fact" id="tableFact">Dealer stands on all 17s &middot; Double after split &middot; Split to 4 hands</div>
+      </div>
       <div class="table-layout">
       <div class="panel table-panel">
-        <div class="panel-head table-intro">
-          <div>
-            <p class="eyebrow" id="tableEyebrow">Table Play</p>
-            <h2 id="tableTitle">Blackjack, from your seat</h2>
-            <p class="muted" id="tableLead">A real 4–6 deck shoe, 1–5 players, and no deck counter on the felt. Count every card, read the discard tray, call your own hands, and stay off the pit's radar.</p>
-          </div>
-        </div>
 
         <!-- One-screen game console: actions + stats + suspicion stay in view with the table -->
         <div class="table-console">
@@ -215,11 +199,12 @@
             <button id="tableFriends" class="btn ghost small" type="button" title="Host or join a room and play with friends">Play with friends</button>
             <button id="tableIron" class="btn ghost small" type="button" aria-pressed="false" title="Training aid: live running count, true-count equations, and +1 / 0 / −1 tags on every face-up card">Iron Man: Off</button>
             <button id="tableSound" class="btn ghost small" type="button" aria-pressed="true" title="Table sound effects">Sound: On</button>
-            <button id="tableNewShoe" class="btn ghost" type="button" hidden>New shoe</button>
-            <button id="tableStart" class="btn primary" type="button">Start playing</button>
+            <button id="tableReload" class="btn ghost small" type="button" hidden>Reload +$500</button>
+            <button id="tableNewShoe" class="btn ghost small" type="button" hidden>New shoe</button>
+            <button id="tableStart" class="btn primary" type="button" hidden>Start playing</button>
           </div>
           <div class="hud table-hud">
-            <div><span title="Practice stack for this table — separate from your shared casino Vault">Practice bankroll</span><b id="tbBank">$1,000</b></div>
+            <div><span title="Your shared casino Vault (virtual credits)">Vault</span><b id="tbBank">$1,000</b></div>
             <div><span>Round</span><b id="tbRound">0</b></div>
             <div data-count-only><span>Count acc.</span><b id="tbAcc">—</b></div>
             <div data-count-only><span>Tray acc.</span><b id="tbEstAcc">—</b></div>
@@ -833,6 +818,7 @@
           </div>
         </details>
       </aside>
+      </div>
       </div>
     </section>
     <!-- ============ LEARN ============ -->
@@ -1530,13 +1516,13 @@
               <div class="bcb-limits">MIN $5 · MAX $500 · 2× ODDS</div>
             </div>
 
+            <div class="bcb-meters">
+              <div class="bcb-meter"><span>Vault</span><b id="bcCredits">$1,000</b></div>
+              <div class="bcb-meter"><span>Total bet</span><b id="bcTotalBet">$0</b></div>
+              <div class="bcb-meter win"><span>Win</span><b id="bcWin">$0</b></div>
+              <div class="bcb-meter point"><span>Point</span><b id="bcPoint">OFF</b></div>
+            </div>
             <div class="bcb-stage">
-              <div class="bcb-meters">
-                <div class="bcb-meter"><span>Vault</span><b id="bcCredits">$1,000</b></div>
-                <div class="bcb-meter"><span>Total bet</span><b id="bcTotalBet">$0</b></div>
-                <div class="bcb-meter win"><span>Win</span><b id="bcWin">$0</b></div>
-                <div class="bcb-meter point"><span>Point</span><b id="bcPoint">OFF</b></div>
-              </div>
               <div class="bcb-popper-wrap">
                 <div class="bcb-popper" id="bcDome">
                   <div class="bcb-popper-cap" aria-hidden="true"></div>
@@ -1747,7 +1733,7 @@
         <div class="rou-machine panel">
           <div class="gm-meters">
             <div class="gm-meter"><span>Vault</span><b id="rouBank">$1,000</b></div>
-            <div class="gm-meter"><span>On the felt</span><b id="rouTotalBet">$0</b></div>
+            <div class="gm-meter"><span>Total bet</span><b id="rouTotalBet">$0</b></div>
             <div class="gm-meter win"><span>Win</span><b id="rouWin">$0</b></div>
             <div class="gm-meter"><span>House edge</span><b id="rouEdge">5.26%</b></div>
           </div>
@@ -1878,7 +1864,7 @@
         <div class="tcp-machine panel">
           <div class="gm-meters">
             <div class="gm-meter"><span>Vault</span><b id="tcpBank">$1,000</b></div>
-            <div class="gm-meter"><span>On the table</span><b id="tcpTotalBet">$0</b></div>
+            <div class="gm-meter"><span>Total bet</span><b id="tcpTotalBet">$0</b></div>
             <div class="gm-meter win"><span>Win</span><b id="tcpWin">$0</b></div>
             <div class="gm-meter"><span>Hands</span><b id="tcpHands">0</b></div>
           </div>
@@ -1946,8 +1932,8 @@
       <div class="game-shell">
         <div class="game-top">
           <div>
-            <p class="eyebrow">Slots &middot; 5 reels &middot; 10 fixed lines</p>
-            <h2>Lucky Reels</h2>
+            <p class="eyebrow">Slots &middot; Lucky Reels &middot; 5 reels &middot; 10 fixed lines</p>
+            <h2>Slots</h2>
           </div>
           <div class="game-fact" id="slotFact">RTP 96.04% &middot; exact reel math</div>
         </div>

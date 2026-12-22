@@ -515,7 +515,7 @@ function bcClearBets() {
       (lockedPass ? ' Pass Line stays locked while the point is on.' : '') +
       (lockedCome ? ' Come bets on numbers stay working until they resolve.' : ''), 'info');
   } else {
-    bcMsg('Bets cleared — ' + gm(refund) + ' returned to credits.', 'info');
+    bcMsg('Bets cleared — ' + gm(refund) + ' returned to your Vault.', 'info');
   }
   bcRender();
 }
@@ -873,7 +873,7 @@ function bcInit() {
     bcApp.bankroll += 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     if (typeof sfx === 'function') { try { sfx('chip'); } catch (err) {} }
-    bcMsg('Cash-in accepted — +$500 credits.', 'info');
+    bcMsg('Reloaded — +$500 to your Vault.', 'info');
     bcRender();
   });
   const rollBtn = document.getElementById('bcRoll');

@@ -338,7 +338,7 @@ function vpInit() {
     vp.bankroll = vp.bankroll + 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     vpSfx('chip');
-    vpMsg('Reload accepted — +$500 credits.', 'info');
+    vpMsg('Reloaded — +$500 to your Vault.', 'info');
     vpRender();
   });
   const soundBtn = document.getElementById('vpSound');

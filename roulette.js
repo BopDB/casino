@@ -315,7 +315,7 @@ function rouClear() {
   rou.bets = {};
   rou.winKeys = [];
   rouSfx('chip');
-  rouMsg('Bets cleared — ' + rouDollar(refund) + ' returned to your vault.', 'info');
+  rouMsg('Bets cleared — ' + rouDollar(refund) + ' returned to your Vault.', 'info');
   rouRender();
 }
 
@@ -477,7 +477,7 @@ function rouInit() {
     rou.bankroll = rou.bankroll + 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     rouSfx('chip');
-    rouMsg('Reload accepted — +$500 credits.', 'info');
+    rouMsg('Reloaded — +$500 to your Vault.', 'info');
     rouRender();
   });
   const spinBtn = document.getElementById('rouSpin');

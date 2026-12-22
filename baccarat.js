@@ -250,7 +250,7 @@ function baccClear() {
   });
   bacc.winSpots = [];
   if (typeof sfx === 'function') { try { sfx('chip'); } catch (e) {} }
-  baccMsg('Bets cleared — ' + gm(refund) + ' returned to balance.', 'info');
+  baccMsg('Bets cleared — ' + gm(refund) + ' returned to your Vault.', 'info');
   baccRender();
 }
 
@@ -488,7 +488,7 @@ function baccInit() {
     bacc.bankroll += 500;
     if (typeof Casino !== 'undefined') Casino.noteReload(500);
     if (typeof sfx === 'function') { try { sfx('chip'); } catch (err) {} }
-    baccMsg('Cash-in accepted — +$500 credits.', 'info');
+    baccMsg('Reloaded — +$500 to your Vault.', 'info');
     baccRender();
   });
   const dealBtn = document.getElementById('baccDeal');

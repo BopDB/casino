@@ -18,6 +18,96 @@ h1 { letter-spacing: .02em; }
 }
 .bcb-neon, .bcb-limits, .bcb-panel-label, .bcb-bar-title { font-family: var(--font-neon); }
 
+/* ---------- Realistic seated rooms: far rail, grounded figures, table wheel ---------- */
+#baccMachine::after,
+#tab-threecard .tcp-machine::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 136px; height: 44px; z-index: 3;
+  pointer-events: none; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #6b4729 0%, #412917 30%, #25150c 68%, #120a06 100%);
+  border-top: 1px solid rgba(255,224,170,.38);
+  box-shadow: 0 -14px 24px -12px rgba(0,0,0,.82), inset 0 2px 0 rgba(255,228,180,.22);
+}
+#tab-threecard .tcp-machine::after { top: 156px; height: 40px; }
+#tab-threecard .scene-fig.fig-1,
+#tab-threecard .scene-fig.fig-2 { top: 86px; }
+#tab-threecard .scene-fig.fig-3,
+#tab-threecard .scene-fig.fig-4 { top: 90px; }
+#baccMachine .scene-fig.fig-1,
+#baccMachine .scene-fig.fig-2 { top: 78px; }
+#baccMachine .scene-fig.fig-3,
+#baccMachine .scene-fig.fig-4 { top: 66px; }
+.scene-fig svg { filter: drop-shadow(0 8px 12px rgba(0,0,0,.6)) brightness(.82) saturate(.92); }
+
+#tab-roulette .rou-stage {
+  position: relative; z-index: 4; margin: 104px 4px 0; padding: 22px 26px 24px;
+  border-radius: 46% 46% 20px 20px / 28px 28px 18px 18px;
+  background:
+    radial-gradient(ellipse at 50% 18%, #1d7654 0%, #0f4d34 52%, #082b1e 100%);
+  border: 2px solid rgba(217,178,98,.52);
+  box-shadow: 0 0 0 10px #3a2112, 0 0 0 13px rgba(217,178,98,.35),
+    inset 0 0 48px rgba(0,0,0,.56), 0 24px 44px -20px #000;
+}
+#tab-roulette .rou-stage::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.045) .7px, transparent 1px);
+  background-size: 7px 7px; opacity: .55;
+}
+#tab-roulette .rou-stage > * { position: relative; z-index: 1; }
+#tab-roulette .scene-dealer { top: 42px; }
+#tab-roulette .scene-fig.fig-1,
+#tab-roulette .scene-fig.fig-2 { top: 93px; }
+#tab-roulette .scene-fig.fig-3,
+#tab-roulette .scene-fig.fig-4 { top: 106px; }
+#tab-roulette .rou-layout { margin-top: 18px; }
+
+/* ---------- All games share the same four-cell Vault meter row ---------- */
+.gm-meters, .bcb-meters, .bacc-topbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.bcb-meters { padding: 8px 6px 2px; position: relative; z-index: 5; }
+.bcb-meter, .gm-meter {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  gap: 2px; min-width: 0; padding: 8px 12px 9px; border-radius: 12px;
+  background: var(--grad-inset); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.bcb-meter span, .gm-meter span, .bacc-topbar .bcb-meter span {
+  font-size: 10.5px !important; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); font-weight: 750; line-height: 1.2;
+}
+.bcb-meter b, .gm-meter b, .bacc-topbar .bcb-meter b {
+  font-family: var(--font-ui) !important; font-size: 18px !important; font-weight: 800;
+  color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: none !important; font-variant-numeric: tabular-nums;
+}
+.bcb-meter:first-child b, .bacc-topbar .bcb-meter:first-child b { font-size: 18px !important; color: var(--text) !important; }
+.gm-meter.win b, .bcb-meter.win b, .bcb-meter.point.is-on b { color: var(--gold-hi) !important; }
+.bacc-topbar .bcb-meter {
+  flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important;
+  gap: 2px !important; padding: 8px 12px 9px !important; background: var(--grad-inset) !important;
+}
+/* Craps stage now holds just the bubble cabinet and its side screen */
+.bcb-stage {
+  display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 18px; align-items: center;
+  max-width: 780px; margin: 0 auto; padding: 8px 8px 4px;
+}
+.bcb-popper-wrap { justify-self: center; }
+
+/* ---------- All game pages share the same shell width and page header ---------- */
+.game-shell { max-width: 1320px; }
+#tab-table .table-layout { gap: 14px; }
+#tab-table .table-panel { padding-top: 16px; }
+#tab-table .table-console { margin-top: 0; }
+#tableEmpty, #tableStart { display: none !important; }
+#tableReload { min-height: 34px; }
+
+/* ---------- Floor home: summary + live board + friends room (no duplicate game directory) ---------- */
+.floor-grid-home { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: start; }
+.floor-grid-home .floor-board-panel { padding: 18px 18px 15px; }
+.floor-grid-home .floor-board-panel .floor-panel-head { margin-bottom: 6px; }
+
 /* ---------- Floor hub + material shell ---------- */
 .floor-hero {
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
@@ -295,6 +385,7 @@ h1 { letter-spacing: .02em; }
   .hdr-chip b { font-size: 12.5px; }
   .hdr-edit { display: none; }
   .floor-grid { grid-template-columns: 1fr; }
+  .floor-grid-home { grid-template-columns: 1fr; }
   .floor-hero { grid-template-columns: 1fr; padding: 15px 14px; }
   .floor-hero .floor-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .floor-hero .fs-tile.hero { padding: 9px 11px; }
@@ -309,17 +400,25 @@ h1 { letter-spacing: .02em; }
   .game-tile-meta { font-size: 10px; }
   .game-tile-go { display: none; }
   #baccMachine .bacc-topbar { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; padding: 4px; }
+  #baccMachine::after { top: 172px; height: 36px; }
+  #tab-threecard .tcp-machine::after { top: 164px; height: 34px; }
+  .bcb-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bcb-meter:first-child { grid-column: auto !important; }
+  .bcb-stage { grid-template-columns: 1fr; gap: 10px; max-width: none; }
+  .gm-meters, .bacc-topbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #baccMachine .bacc-scene { margin: 100px 4px 0; }
   #baccMachine .scene-dealer { top: 98px; width: 104px; }
-  #baccMachine .scene-fig.fig-1 { top: 112px; left: 10%; width: 74px; }
-  #baccMachine .scene-fig.fig-2 { top: 112px; left: 90%; width: 74px; }
-  #tab-roulette .rou-stage { padding-top: 114px; }
-  #tab-roulette .scene-dealer { top: 108px; width: 104px; }
-  #tab-roulette .scene-fig.fig-1 { left: 10%; top: 120px; width: 72px; }
-  #tab-roulette .scene-fig.fig-2 { left: 90%; top: 120px; width: 72px; }
-  #tab-threecard .tcp-machine .scene-dealer { top: 112px; width: 104px; }
-  #tab-threecard .tcp-machine .scene-fig.fig-1 { left: 10%; top: 124px; width: 72px; }
-  #tab-threecard .tcp-machine .scene-fig.fig-2 { left: 90%; top: 124px; width: 72px; }
+  #baccMachine .scene-fig.fig-1 { top: 114px; left: 10%; width: 74px; }
+  #baccMachine .scene-fig.fig-2 { top: 114px; left: 90%; width: 74px; }
+  #tab-threecard .tcp-machine .tcp-felt { margin-top: 108px; }
+  #tab-threecard .tcp-machine .scene-dealer { top: 104px; width: 104px; }
+  #tab-threecard .tcp-machine .scene-fig.fig-1 { left: 10%; top: 116px; width: 72px; }
+  #tab-threecard .tcp-machine .scene-fig.fig-2 { left: 90%; top: 116px; width: 72px; }
+  #tab-roulette .rou-stage { margin: 100px 2px 0; padding: 16px 12px 18px; }
+  #tab-roulette .scene-dealer { top: 120px; width: 104px; }
+  #tab-roulette .scene-fig.fig-1 { left: 10%; top: 135px; width: 72px; }
+  #tab-roulette .scene-fig.fig-2 { left: 90%; top: 135px; width: 72px; }
+  #tab-roulette .scene-fig.fig-3, #tab-roulette .scene-fig.fig-4 { display: none; }
   .scene-sign { top: 12px; font-size: 10px; padding: 4px 10px; letter-spacing: .12em; }
   .gm-meter span { font-size: 10px; }
   .bcb-panel-label { font-size: 10px; }
