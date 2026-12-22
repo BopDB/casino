@@ -76,8 +76,11 @@ function baccResetShoe() {
 
 function baccCardHTML(card, isNew) {
   return '<div class="bacc-card' + (card.red ? ' red' : '') + (isNew ? ' is-new' : '') + '">' +
-    '<span class="bacc-card-corner">' + card.r + '<small>' + card.s + '</small></span>' +
-    '<span class="bacc-card-pip">' + card.s + '</span>' +
+    '<div class="bacc-card-face bacc-front">' +
+      '<span class="bacc-card-corner">' + card.r + '<small>' + card.s + '</small></span>' +
+      '<span class="bacc-card-pip">' + card.s + '</span>' +
+    '</div>' +
+    '<div class="bacc-card-face bacc-back" aria-hidden="true"></div>' +
   '</div>';
 }
 
@@ -85,10 +88,8 @@ function baccRenderHand(hand, cardsSel, totalSel) {
   const cardsEl = document.querySelector(cardsSel);
   const totalEl = document.querySelector(totalSel);
   const cards = bacc[hand];
-  if (cardsEl) {
-    cardsEl.innerHTML = cards.map((c, i) =>
-      baccCardHTML(c, !!(bacc.newCard && bacc.newCard.hand === hand && bacc.newCard.idx === i))
-    ).join('');
+  if (cardsEl && cardsEl.children.length !== cards.length) {
+    cardsEl.innerHTML = cards.map((c) => baccCardHTML(c, false)).join('');
   }
   if (totalEl) {
     if (!cards.length) {
@@ -340,6 +341,47 @@ function baccFinishHand(pTotal, bTotal, prefix) {
   BACC_SPOTS.forEach((k) => { bacc.bets[k] = 0; });
 }
 
+function baccDealCard(hand, card) {
+  const host = document.querySelector(hand === 'player' ? '#baccPlayerCards' : '#baccBankerCards');
+  if (!host) return;
+  const holder = document.createElement('div');
+  holder.innerHTML = baccCardHTML(card, false);
+  const el = holder.firstElementChild;
+  host.appendChild(el);
+  const totalEl = document.querySelector(hand === 'player' ? '#baccPlayerTotal' : '#baccBankerTotal');
+  if (totalEl) {
+    const cards = bacc[hand];
+    const t = baccTotal(cards);
+    const natural = cards.length === 2 && t >= 8;
+    totalEl.textContent = t + (natural ? ' · NATURAL' : '');
+    totalEl.className = 'bacc-total' + (natural ? ' natural' : '');
+  }
+  if (typeof el.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const fromLeft = -(180 + (hand === 'banker' ? 150 : 0));
+  const elAnim = el.animate([
+    { transform: 'translate3d(' + fromLeft + 'px,-86px,0) rotateY(180deg) rotateZ(-13deg) scale(.86)', opacity: 0 },
+    { transform: 'translate3d(' + (fromLeft * 0.34) + 'px,-26px,0) rotateY(132deg) rotateZ(-4deg) scale(.97)', opacity: 1, offset: 0.46 },
+    { transform: 'translate3d(0,0,0) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1 }
+  ], { duration: 430, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' });
+  return elAnim.finished.catch(() => {}).then(() => { try { elAnim.cancel(); } catch (e) {} });
+}
+
+function baccRenderDealState() {
+  baccSetText('baccShoeCount', String(bacc.shoe.length));
+  const res = document.getElementById('baccResult');
+  if (res) {
+    res.textContent = bacc.message;
+    res.className = 'bacc-result' + (bacc.msgKind ? ' ' + bacc.msgKind : '');
+  }
+  const dealBtn = document.getElementById('baccDeal');
+  if (dealBtn) {
+    dealBtn.disabled = bacc.dealing || baccTotalBet() <= 0;
+    dealBtn.classList.toggle('is-dealing', bacc.dealing);
+    dealBtn.innerHTML = '<span class="bacc-deal-dot" aria-hidden="true"></span>' + (bacc.dealing ? 'DEALING…' : 'DEAL');
+  }
+  document.querySelectorAll('#baccChips .bcb-chip').forEach((b) => { b.disabled = bacc.dealing; });
+}
+
 async function baccDeal() {
   if (bacc.dealing) return;
   const totalBet = baccTotalBet();
@@ -358,79 +400,105 @@ async function baccDeal() {
   bacc.result = null;
   bacc.winSpots = [];
   bacc.win = 0;
+  const pCards = document.getElementById('baccPlayerCards');
+  const bCards = document.getElementById('baccBankerCards');
+  if (pCards) pCards.innerHTML = '';
+  if (bCards) bCards.innerHTML = '';
+  baccSetText('baccPlayerTotal', '—');
+  baccSetText('baccBankerTotal', '—');
   let prefix = '';
   if (bacc.shoe.length < 14) { baccResetShoe(); prefix = 'New shoe — 8 decks shuffled. '; }
   baccMsg(prefix + 'Dealing…', 'info');
   const scene = document.getElementById('baccScene');
   if (scene) scene.classList.add('is-dealing');
   baccRender();
-  await baccSleep(280);
+  baccRenderDealState();
 
-  const pause = 440;
+  const pause = 500;
+  let dealerAnim = null;
+  const nudgeDealer = () => {
+    const dealer = document.querySelector('#baccMachine .scene-dealer');
+    if (!dealer || typeof dealer.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (dealerAnim) { try { dealerAnim.cancel(); } catch (e) {} }
+    dealerAnim = dealer.animate([
+      { transform: 'translateX(-50%) translateY(0)' },
+      { transform: 'translateX(-50%) translateY(7px)' },
+      { transform: 'translateX(-50%) translateY(0)' }
+    ], { duration: 380, easing: 'ease-in-out' });
+  };
+
   const drawTo = async (hand) => {
     if (tok !== bacc.token) return false;
     const card = bacc.shoe.pop();
     bacc[hand].push(card);
-    bacc.newCard = { hand: hand, idx: bacc[hand].length - 1 };
     if (typeof sfx === 'function') { try { sfx('card'); } catch (e) {} }
     baccMsg((hand === 'player' ? 'Player' : 'Banker') + ' draws ' + card.r + card.s + '…', 'info');
-    baccRender();
-    const dealer = document.getElementById('baccDealer');
-    if (dealer) { dealer.classList.remove('is-dealing'); void dealer.offsetWidth; dealer.classList.add('is-dealing'); }
-    await baccSleep(pause);
+    baccRenderDealState();
+    nudgeDealer();
+    const anim = baccDealCard(hand, card);
+    const started = performance.now();
+    await anim;
+    const rest = Math.max(40, pause - (performance.now() - started));
+    await baccSleep(rest);
     return tok === bacc.token;
   };
 
-  /* initial four cards: Player, Banker, Player, Banker */
-  if (!(await drawTo('player'))) return;
-  if (!(await drawTo('banker'))) return;
-  if (!(await drawTo('player'))) return;
-  if (!(await drawTo('banker'))) return;
+  try {
+    await baccSleep(220);
 
-  let pTotal = baccTotal(bacc.player);
-  let bTotal = baccTotal(bacc.banker);
-  const natural = pTotal >= 8 || bTotal >= 8;
-  let playerThird = null;
+    /* initial four cards: Player, Banker, Player, Banker */
+    if (!(await drawTo('player'))) return;
+    if (!(await drawTo('banker'))) return;
+    if (!(await drawTo('player'))) return;
+    if (!(await drawTo('banker'))) return;
 
-  if (!natural) {
-    if (pTotal <= 5) {
-      baccMsg('Player draws a third card…', 'info');
-      baccRender();
-      await baccSleep(200);
-      if (!(await drawTo('player'))) return;
-      playerThird = bacc.player[2];
-      pTotal = baccTotal(bacc.player);
+    let pTotal = baccTotal(bacc.player);
+    let bTotal = baccTotal(bacc.banker);
+    const natural = pTotal >= 8 || bTotal >= 8;
+    let playerThird = null;
+
+    if (!natural) {
+      if (pTotal <= 5) {
+        baccMsg('Player draws a third card…', 'info');
+        baccRenderDealState();
+        await baccSleep(180);
+        if (!(await drawTo('player'))) return;
+        playerThird = bacc.player[2];
+        pTotal = baccTotal(bacc.player);
+      }
+      let bankerDraws = false;
+      if (!playerThird) {
+        bankerDraws = bTotal <= 5;
+      } else {
+        const t = playerThird.v;
+        if (bTotal <= 2) bankerDraws = true;
+        else if (bTotal === 3) bankerDraws = t !== 8;
+        else if (bTotal === 4) bankerDraws = t >= 2 && t <= 7;
+        else if (bTotal === 5) bankerDraws = t >= 4 && t <= 7;
+        else if (bTotal === 6) bankerDraws = t === 6 || t === 7;
+        else bankerDraws = false;
+      }
+      if (bankerDraws) {
+        baccMsg('Banker draws a third card…', 'info');
+        baccRenderDealState();
+        await baccSleep(180);
+        if (!(await drawTo('banker'))) return;
+        bTotal = baccTotal(bacc.banker);
+      }
     }
-    let bankerDraws = false;
-    if (!playerThird) {
-      bankerDraws = bTotal <= 5;
-    } else {
-      const t = playerThird.v;
-      if (bTotal <= 2) bankerDraws = true;
-      else if (bTotal === 3) bankerDraws = t !== 8;
-      else if (bTotal === 4) bankerDraws = t >= 2 && t <= 7;
-      else if (bTotal === 5) bankerDraws = t >= 4 && t <= 7;
-      else if (bTotal === 6) bankerDraws = t === 6 || t === 7;
-      else bankerDraws = false;
-    }
-    if (bankerDraws) {
-      baccMsg('Banker draws a third card…', 'info');
+
+    if (tok !== bacc.token) return;
+    pTotal = baccTotal(bacc.player);
+    bTotal = baccTotal(bacc.banker);
+    baccFinishHand(pTotal, bTotal, prefix);
+  } finally {
+    if (tok === bacc.token) {
+      if (scene) scene.classList.remove('is-dealing');
+      if (dealerAnim) { try { dealerAnim.cancel(); } catch (e) {} }
+      bacc.dealing = false;
       baccRender();
-      await baccSleep(200);
-      if (!(await drawTo('banker'))) return;
-      bTotal = baccTotal(bacc.banker);
     }
   }
-
-  if (tok !== bacc.token) return;
-  pTotal = baccTotal(bacc.player);
-  bTotal = baccTotal(bacc.banker);
-  baccFinishHand(pTotal, bTotal, prefix);
-  if (scene) scene.classList.remove('is-dealing');
-  const dealer = document.getElementById('baccDealer');
-  if (dealer) dealer.classList.remove('is-dealing');
-  bacc.dealing = false;
-  baccRender();
 }
 
 function baccSetMode(mode) {

@@ -138,6 +138,35 @@ function bcBuildHopPanel() {
   easy.innerHTML = BC_HOPS.filter((h) => !h.hard).map(opt).join('');
 }
 
+function bcMiniDie(face) {
+  return '<span class="die-mini" aria-hidden="true">' + bcDieHTML(face) + '</span>';
+}
+function bcDecorateDice() {
+  const hardMap = { bcSpotHard4: 4, bcSpotHard6: 6, bcSpotHard8: 8, bcSpotHard10: 10 };
+  Object.keys(hardMap).forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el || el.querySelector('.bcb-dice-pair')) return;
+    const half = hardMap[id] / 2;
+    el.insertAdjacentHTML('afterbegin', '<span class="bcb-dice-pair" aria-hidden="true">' + bcMiniDie(half) + bcMiniDie(half) + '</span>');
+  });
+  document.querySelectorAll('#bcHopPanel button[data-hop]').forEach((btn) => {
+    const h = BC_HOP_BY_KEY[btn.dataset.hop];
+    const b = btn.querySelector('b');
+    if (h && b && !b.querySelector('.die-mini')) {
+      b.innerHTML = bcMiniDie(h.a) + '<span class="plus" aria-hidden="true">+</span>' + bcMiniDie(h.b);
+    }
+  });
+  const hardBtn = document.getElementById('bcHardToggle');
+  const hopBtn = document.getElementById('bcSpotHop');
+  if (hardBtn && !hardBtn.querySelector('b')) hardBtn.insertAdjacentHTML('beforeend', ' <b id="bcHardAmt" hidden></b>');
+  if (hopBtn && !hopBtn.querySelector('b')) hopBtn.insertAdjacentHTML('beforeend', ' <b id="bcHopAmt" hidden></b>');
+}
+function bcHardTotal() {
+  let t = 0;
+  [4, 6, 8, 10].forEach((n) => { t += (bcApp.hard && bcApp.hard[n]) || 0; });
+  return t;
+}
+
 function bcSetHopView(open) {
   bcApp.hopView = !!open;
   const hard = document.getElementById('bcHardwaysPanel');
@@ -177,6 +206,10 @@ function bcRenderHops() {
   }
   const bbadge = document.getElementById('bcBetHop');
   if (bbadge) { bbadge.hidden = total <= 0; bbadge.textContent = gm(total); }
+  const hardAmt = document.getElementById('bcHardAmt');
+  if (hardAmt) { const ht = bcHardTotal(); hardAmt.hidden = ht <= 0; hardAmt.textContent = gm(ht); }
+  const hopAmt = document.getElementById('bcHopAmt');
+  if (hopAmt) { hopAmt.hidden = total <= 0; hopAmt.textContent = gm(total); }
   const strip = document.getElementById('bcHopBets');
   if (strip) {
     const keys = Object.keys(hops).filter((k) => (hops[k] || 0) > 0);
@@ -810,6 +843,7 @@ function bcSetMode(mode) {
 function bcInit() {
   bcBuildSpots();
   bcBuildHopPanel();
+  bcDecorateDice();
   bcSetHopView(false);
   bcSetDie(document.getElementById('bcDie1'), 1);
   bcSetDie(document.getElementById('bcDie2'), 6);
@@ -854,7 +888,9 @@ function bcInit() {
   const hopPanel = document.getElementById('bcHopPanel');
   if (hopPanel) hopPanel.addEventListener('click', (e) => {
     const opt = e.target.closest('button[data-hop]');
-    if (opt && !opt.disabled) bcPlaceBet('hop:' + opt.dataset.hop);
+    if (!opt || opt.disabled) return;
+    if (e.shiftKey || e.altKey) { e.preventDefault(); bcRemoveBet('hop:' + opt.dataset.hop); }
+    else bcPlaceBet('hop:' + opt.dataset.hop);
   });
 
   const chips = document.getElementById('bcChips');
