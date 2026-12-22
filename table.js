@@ -1730,6 +1730,9 @@ function tableSettle() {
   tbl.bankroll += payoutSum;
   const net = payoutSum - wagerSum;
   tbl.lastNet = net;
+  if (!window.mpActive && typeof Casino !== 'undefined' && typeof Casino.recordBlackjack === 'function') {
+    try { Casino.recordBlackjack(wagerSum, net, tbl.betTC); } catch (e) {}
+  }
 
   const netEl = $('#tbNet');
   if (netEl) {

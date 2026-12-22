@@ -1,0 +1,79 @@
+/* ============================================================
+   CountLab — Three Card Poker
+   ============================================================ */
+.tcp-machine{padding:16px 18px 14px;background:radial-gradient(ellipse at 50% -10%,rgba(40,140,95,.16),transparent 55%),linear-gradient(180deg,#171d1c 0%,#0f1513 45%,#090c0b 100%);border-color:rgba(130,200,160,.2)}
+.tcp-felt{
+  position:relative;margin-top:10px;padding:14px 16px 16px;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 20%,#1a7a58 0%,#0f563e 45%,#083525 100%);
+  border:1px solid rgba(255,222,140,.4);
+  box-shadow:inset 0 0 0 1px rgba(255,240,190,.12),inset 0 0 46px rgba(0,0,0,.5),0 16px 30px -20px rgba(0,0,0,.9);
+}
+.tcp-felt::before{content:"";position:absolute;inset:7px;border-radius:14px;border:1px solid rgba(255,232,160,.14);pointer-events:none}
+.tcp-row{position:relative;z-index:1;display:grid;grid-template-columns:150px minmax(0,1fr) 180px;align-items:center;gap:10px;padding:4px 0}
+.tcp-side-label{font-size:11px;letter-spacing:.15em;font-weight:850;color:#d7f5e4;text-transform:uppercase;display:flex;flex-direction:column;gap:4px;line-height:1.2}
+.tcp-side-label small{font-size:10px;letter-spacing:.02em;color:rgba(225,255,238,.62);font-weight:600;text-transform:none;line-height:1.35}
+.tcp-cards{display:flex;justify-content:center;align-items:center;gap:8px;min-height:106px}
+.tcp-card{position:relative;width:76px;height:106px;border-radius:8px;flex:none;background:linear-gradient(145deg,#fffef9,#ebe4d4);color:#15171c;border:1px solid rgba(0,0,0,.42);box-shadow:0 8px 14px -6px rgba(0,0,0,.7),inset 0 1px 0 #fff;transition:box-shadow .2s,opacity .2s,filter .2s}
+.tcp-card.red{color:#c22a35}
+.tcp-card.is-back{background:repeating-linear-gradient(45deg,#8a1823 0 6px,#630f18 6px 12px);border:2px solid #efcf87;display:grid;place-items:center;box-shadow:0 8px 14px -6px rgba(0,0,0,.75)}
+.tcp-back-mark{font-size:27px;color:rgba(255,225,160,.6)}
+.tcp-card.tcp-empty{background:rgba(3,26,16,.34);border:1.5px dashed rgba(255,225,150,.26);box-shadow:none}
+.tcp-card.is-won{box-shadow:0 0 0 2px #ffe28a,0 0 20px rgba(255,210,90,.62),0 8px 14px -6px rgba(0,0,0,.7)}
+.tcp-card.is-lost{opacity:.7;filter:saturate(.65)}
+.tcp-corner{position:absolute;left:6px;top:5px;font-family:Georgia,"Times New Roman",serif;font-weight:800;font-size:18px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tcp-corner small{font-size:13px;line-height:1}
+.tcp-pip{position:absolute;right:7px;bottom:5px;font-size:36px;line-height:1;opacity:.92}
+.tcp-handname{font-size:13px;font-weight:750;color:#ffe9b3;text-align:right;line-height:1.4}
+.tcp-felt .tcp-msg{margin:4px 0;background:rgba(2,14,9,.62);min-height:34px;position:relative;z-index:1;border-color:rgba(255,225,150,.25)}
+.tcp-spots{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:4px}
+.tcp-spot{
+  position:relative;min-height:68px;border-radius:14px;border:2px solid rgba(255,225,140,.42);
+  background:linear-gradient(180deg,rgba(3,26,16,.66),rgba(2,18,11,.74));color:#fff4d6;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;padding:8px 8px;
+  transition:border-color .15s,background .15s,box-shadow .15s,transform .08s,opacity .15s;
+}
+.tcp-spot b{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.1em;line-height:1;color:#fff2cc;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+.tcp-spot small{font-size:9.5px;color:rgba(255,240,205,.72);font-weight:650;line-height:1.35;text-align:center}
+.tcp-spot em{
+  position:absolute;top:-10px;right:10px;min-width:40px;height:22px;padding:0 8px;border-radius:99px;
+  background:radial-gradient(circle at 35% 30%,#ffeab2,#dda53a);color:#211505;font-style:normal;font-size:11px;font-weight:850;
+  display:inline-flex;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,.78);
+  box-shadow:0 4px 8px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2;
+}
+.tcp-spot em[hidden]{display:none!important}
+.tcp-spot:hover:not(:disabled){border-color:#ffe8a0;background:rgba(255,220,120,.12);box-shadow:0 0 16px rgba(255,210,90,.2)}
+.tcp-spot.has-bet{border-color:#ffe8a0;box-shadow:inset 0 0 18px rgba(255,215,110,.18)}
+.tcp-spot-play{border-style:dashed;cursor:default}
+.tcp-spot-play:hover:not(:disabled){border-color:rgba(255,225,140,.42);background:linear-gradient(180deg,rgba(3,26,16,.66),rgba(2,18,11,.74));box-shadow:none}
+.tcp-spot-play.is-live{border-style:solid;border-color:#8ff0c0;background:rgba(80,220,150,.15);box-shadow:0 0 24px rgba(90,230,160,.28);animation:tcpPulse 1.6s ease-in-out infinite}
+.tcp-spot-play.is-live b{color:#d2ffe7}
+@keyframes tcpPulse{0%,100%{box-shadow:0 0 16px rgba(90,230,160,.2)}50%{box-shadow:0 0 28px rgba(90,230,160,.42)}}
+.tcp-machine .gm-deck{margin-top:10px}
+#tcpPlay{min-width:128px}
+#tcpDeal{min-width:112px}
+#tcpPlay:disabled{opacity:.4}
+
+@media (max-width:900px){
+  .tcp-row{grid-template-columns:118px minmax(0,1fr) 140px;gap:8px}
+  .tcp-side-label{font-size:10px}
+  .tcp-card{width:68px;height:95px}
+  .tcp-corner{font-size:16px}.tcp-corner small{font-size:11.5px}
+  .tcp-pip{font-size:31px}
+}
+@media (max-width:640px){
+  .tcp-machine{padding:12px 10px 12px}
+  .tcp-felt{padding:11px 8px 12px;border-radius:16px}
+  .tcp-row{grid-template-columns:1fr;gap:5px;padding:2px 0}
+  .tcp-side-label{flex-direction:row;align-items:baseline;justify-content:center;gap:8px;text-align:center}
+  .tcp-cards{min-height:90px;gap:6px}
+  .tcp-card{width:62px;height:88px;border-radius:7px}
+  .tcp-corner{left:4px;top:4px;font-size:14px}.tcp-corner small{font-size:10px}
+  .tcp-pip{font-size:27px;right:5px;bottom:4px}
+  .tcp-handname{text-align:center;font-size:12px}
+  .tcp-spots{grid-template-columns:1fr 1fr;gap:7px}
+  .tcp-spot{min-height:60px;padding:7px 5px}
+  .tcp-spot b{font-size:16px}
+  .tcp-spot small{font-size:8.5px}
+  .tcp-spot-play{grid-column:1/-1;min-height:50px}
+  .tcp-felt .tcp-msg{font-size:11.5px;padding:7px 9px}
+}

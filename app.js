@@ -140,7 +140,8 @@ function refreshStatsUI() {
 /* ============================================================
    Tabs
    ============================================================ */
-let activeTab = 'table';
+let activeTab = 'casino';
+const TRAIN_TABS = { basic: 'Basic Strategy', learn: 'Learn', sprint: 'Value Sprint', count: 'Count Drill', truecount: 'True Count' };
 
 function showTab(name) {
   if (name === activeTab) return;
@@ -151,7 +152,19 @@ function showTab(name) {
   if (activeTab === 'learn') freezeAbort();
   activeTab = name;
   const section = name === 'basic' ? 'table' : name;
-  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$('#tabs > button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  const trainBtn = document.getElementById('navTrain');
+  if (trainBtn) {
+    const isTrain = Object.prototype.hasOwnProperty.call(TRAIN_TABS, name);
+    trainBtn.classList.toggle('active', isTrain);
+    trainBtn.setAttribute('aria-expanded', 'false');
+    trainBtn.title = isTrain ? 'Training: ' + TRAIN_TABS[name] : 'Blackjack training: basic strategy, counting lessons and drills';
+    const lab = trainBtn.querySelector('.train-label');
+    if (lab) lab.textContent = isTrain ? TRAIN_TABS[name] : 'Train';
+    const menu = document.getElementById('trainMenu');
+    if (menu) menu.hidden = true;
+    $$('#trainMenu button[data-tab]').forEach((b) => { b.classList.toggle('on', b.dataset.tab === name); b.setAttribute('aria-current', b.dataset.tab === name ? 'true' : 'false'); });
+  }
   $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + section));
   if (typeof tableSetMode === 'function') tableSetMode(name === 'basic' ? 'book' : 'count');
   if (name === 'truecount') {
@@ -160,6 +173,7 @@ function showTab(name) {
   }
   if (name === 'learn') refreshStatsUI();
   if (typeof tableFitLater === 'function') requestAnimationFrame(tableFitLater);
+  if (typeof Casino !== 'undefined' && Casino.onShowTab) Casino.onShowTab(name);
 }
 
 /* ============================================================
@@ -1078,7 +1092,8 @@ $$('[data-freeze-start]').forEach((b) => b.addEventListener('click', () => {
 /* ============================================================
    WIRING
    ============================================================ */
-$$('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$$('#tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$$('#trainMenu button[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 const presets = {
   beginner: { n: 10, speed: 'manual', start: 0 },

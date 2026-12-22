@@ -1,0 +1,330 @@
+/* ============================================================
+   CountLab — Punto Banco Baccarat table game
+   Blue high-limit felt · gold padded rail · dealer · real cards
+   ============================================================ */
+.bcb-chip.c500{background:radial-gradient(circle at 35% 30%,#efbe4e,#8a5c12)}
+
+.bacc-console{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;align-items:start}
+
+/* cabinet */
+.bacc-machine{
+  position:relative;border-radius:28px;padding:10px 10px 12px;min-width:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(64,120,255,.2),transparent 52%),
+    radial-gradient(ellipse at 94% 20%,rgba(255,190,90,.08),transparent 42%),
+    linear-gradient(180deg,#262b3a 0%,#121621 15%,#080a10 58%,#11141c 100%);
+  border:1px solid rgba(190,160,255,.34);
+  box-shadow:0 38px 80px -38px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.65),0 0 34px -12px rgba(70,100,255,.45),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.bacc-machine::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.05) 0%,transparent 22%,transparent 78%,rgba(255,255,255,.025) 100%);
+}
+.bacc-marquee{
+  position:relative;display:flex;align-items:center;justify-content:center;padding:10px 96px 12px;border-radius:20px 20px 14px 14px;
+  background:radial-gradient(ellipse at 50% 24%,rgba(255,200,90,.17),transparent 62%),linear-gradient(180deg,#1d1830,#09070e);
+  border:1px solid rgba(190,155,255,.4);
+  box-shadow:inset 0 0 34px rgba(0,0,0,.82),0 8px 22px -10px rgba(0,0,0,.9),0 0 26px -6px rgba(120,80,255,.4);
+}
+.bacc-neon{display:flex;flex-direction:column;align-items:center;line-height:.86;text-align:center;transform:rotate(-1.5deg);user-select:none}
+.bacc-neon span{
+  font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:13px;letter-spacing:.42em;color:#ffe9b0;padding-left:.42em;
+  text-shadow:0 0 6px #fff,0 0 14px #ffd36b,0 0 26px #e2a63a;
+}
+.bacc-neon b{
+  font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:34px;letter-spacing:.16em;color:#fff7e0;padding-left:.16em;margin-top:2px;
+  text-shadow:0 0 5px #fff,0 0 14px #ffdd8a,0 0 30px #e8a930,0 2px 0 #4a3208;
+}
+.bacc-limits{position:absolute;right:38px;bottom:7px;font-size:8px;letter-spacing:.09em;color:rgba(242,213,147,.7);font-weight:750;white-space:nowrap}
+
+/* LED top meters */
+.bacc-topbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:8px 6px 2px;position:relative;z-index:1}
+.bacc-topbar .bcb-meter{flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 11px 7px}
+.bacc-topbar .bcb-meter span{font-size:8px}
+.bacc-topbar .bcb-meter b{font-size:17px !important}
+.bacc-topbar .bcb-meter:first-child b{font-size:18px !important}
+
+/* ---------- felt scene ---------- */
+.bacc-scene{
+  position:relative;height:468px;margin:8px 4px 0;border-radius:78px;overflow:hidden;z-index:1;
+  background:
+    radial-gradient(ellipse at 50% 18%,#3d86e6 0%,#1e62bd 34%,#12479c 66%,#0a2f72 100%);
+  border:12px solid #e3ae2c;
+  box-shadow:0 0 0 3px #8a6418,0 0 0 5px #2a1e08,inset 0 0 0 2px rgba(255,247,200,.45),inset 0 0 46px rgba(0,0,0,.48),0 22px 40px -18px rgba(0,0,0,.85);
+}
+.bacc-scene::before{
+  content:"";position:absolute;inset:9px;border-radius:64px;pointer-events:none;z-index:0;
+  border:1px solid rgba(255,232,150,.26);
+  background:
+    radial-gradient(circle at 50% 42%,rgba(255,235,170,.07) 0 22%,transparent 22.5%),
+    radial-gradient(circle at 50% 42%,transparent 0 27%,rgba(255,232,150,.12) 27.2% 27.6%,transparent 27.9%),
+    radial-gradient(rgba(255,255,255,.05) .7px,transparent 1px);
+  background-size:auto,auto,7px 7px;
+}
+.bacc-scene.is-dealing{box-shadow:0 0 0 3px #8a6418,0 0 0 5px #2a1e08,inset 0 0 0 2px rgba(255,247,200,.45),inset 0 0 46px rgba(0,0,0,.48),0 0 30px rgba(255,205,95,.3),0 22px 40px -18px rgba(0,0,0,.85)}
+
+/* decorative seat medallions */
+.bacc-seat{
+  position:absolute;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;z-index:3;
+  background:rgba(5,30,82,.62);border:2px solid rgba(255,228,135,.62);color:#ffe8a6;
+  font-family:Georgia,serif;font-weight:800;font-size:15px;
+  box-shadow:inset 0 0 8px rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.4);opacity:.92;pointer-events:none;
+}
+.bacc-seat.s1{left:3.2%;top:45%}
+.bacc-seat.s2{right:3.2%;top:45%}
+.bacc-seat.s3{left:13%;bottom:108px}
+.bacc-seat.s4{right:13%;bottom:108px}
+.bacc-seat.s5{left:50%;bottom:105px;transform:translateX(-50%)}
+
+/* shoe + discard + chip tray */
+.bacc-shoe{
+  position:absolute;left:24px;top:22px;width:104px;height:56px;z-index:3;border-radius:8px;
+  background:linear-gradient(180deg,#2a2c35,#101116);border:1px solid rgba(255,225,140,.55);
+  box-shadow:0 8px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.bacc-shoe-cards{
+  position:absolute;left:8px;right:34px;top:-9px;height:42px;border-radius:4px;
+  background:repeating-linear-gradient(180deg,#f2ecdd 0 2px,#c5bca8 2px 3.2px,#e9e1cf 3.2px 4.4px);
+  border:1px solid rgba(0,0,0,.45);box-shadow:4px 4px 8px rgba(0,0,0,.5);transform:skewX(-6deg);
+}
+.bacc-shoe span{position:absolute;right:8px;bottom:5px;font-size:7.5px;letter-spacing:.15em;color:#ffdf9a;font-weight:850}
+.bacc-discard{
+  position:absolute;left:140px;top:24px;width:74px;height:50px;z-index:3;border-radius:8px;
+  background:linear-gradient(180deg,#1b2a4d,#0c152c);border:1px solid rgba(160,205,255,.36);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 6px 12px rgba(0,0,0,.4);
+}
+.bacc-discard span{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:7px;letter-spacing:.15em;color:#9fc4f5;font-weight:850}
+.bacc-tray{
+  position:absolute;right:24px;top:18px;width:168px;height:58px;z-index:3;border-radius:10px;
+  display:flex;align-items:flex-end;justify-content:center;gap:9px;padding:6px 10px 7px;
+  background:linear-gradient(180deg,#3b2a18,#1a1109);border:1px solid rgba(255,221,130,.55);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.75),0 8px 14px rgba(0,0,0,.5);
+}
+.bacc-stack{display:block;width:28px;height:44px;border-radius:8px 8px 12px 12px;border:1px solid rgba(0,0,0,.55);box-shadow:0 4px 7px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.22)}
+.bacc-stack.s5{height:36px;background:repeating-linear-gradient(180deg,#c7363d 0 5px,#7e1b21 5px 7px)}
+.bacc-stack.s25{height:42px;background:repeating-linear-gradient(180deg,#29935b 0 5px,#146036 5px 7px)}
+.bacc-stack.s100{height:32px;background:repeating-linear-gradient(180deg,#3c414d 0 5px,#181b22 5px 7px)}
+.bacc-stack.s500{height:40px;background:repeating-linear-gradient(180deg,#c5842d 0 5px,#734614 5px 7px)}
+
+/* dealer torso / hands */
+.bacc-dealer{
+  position:absolute;left:50%;top:-18px;width:230px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));
+}
+.bacc-dealer svg{display:block;width:100%;height:auto;overflow:visible}
+.bacc-dealer.is-dealing{animation:baccDealerDeal .5s ease-in-out}
+@keyframes baccDealerDeal{0%,100%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(7px)}}
+
+/* hand/card zones */
+.bacc-hand-zone{position:absolute;top:112px;width:34%;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:4}
+.bacc-player-zone{left:9%}
+.bacc-banker-zone{right:9%}
+.bacc-zone-label{
+  font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:.13em;display:flex;align-items:center;gap:8px;line-height:1;
+}
+.bacc-player-zone .bacc-zone-label{color:#d9f1ff;text-shadow:0 1px 4px rgba(0,0,0,.7),0 0 16px rgba(90,190,255,.75)}
+.bacc-banker-zone .bacc-zone-label{color:#ffd2c8;text-shadow:0 1px 4px rgba(0,0,0,.7),0 0 16px rgba(255,90,70,.8)}
+.bacc-zone-label em{
+  font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffeaa8,#d4a43f);color:#2a1806;font-family:serif;font-size:16px;font-weight:800;
+  box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5);text-shadow:none;
+}
+.bacc-cards{display:flex;gap:6px;min-height:90px;align-items:center;justify-content:center}
+.bacc-card{
+  position:relative;width:58px;height:84px;border-radius:7px;flex:none;color:#15171c;
+  background:linear-gradient(145deg,#fffef9,#ece6d8);border:1px solid rgba(0,0,0,.38);
+  box-shadow:0 8px 14px -6px rgba(0,0,0,.65),inset 0 1px 0 #fff;
+}
+.bacc-card.red{color:#c22a35}
+.bacc-card-corner{position:absolute;left:5px;top:4px;font-family:Georgia,serif;font-weight:800;font-size:15px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.bacc-card-corner small{font-size:11px;line-height:1}
+.bacc-card-pip{position:absolute;right:6px;bottom:4px;font-size:34px;line-height:1;opacity:.92}
+.bacc-card.is-new{animation:baccDealIn .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes baccDealIn{0%{opacity:0;transform:translate(110px,-64px) rotate(12deg) scale(.82)}60%{opacity:1}100%{opacity:1;transform:none}}
+.bacc-total{
+  min-width:54px;padding:3px 12px;border-radius:99px;background:rgba(4,12,32,.74);border:1px solid rgba(255,225,140,.45);
+  font-size:15px;font-weight:850;color:#fff4d2;font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.45);
+}
+.bacc-total.natural{border-color:#ffe58a;color:#ffe58a;box-shadow:0 0 14px rgba(255,210,90,.45)}
+.bacc-total.win-total{border-color:#ffe58a;color:#fff0b8;box-shadow:0 0 16px rgba(255,205,80,.5)}
+
+/* result LED strip */
+.bacc-result{
+  position:absolute;left:50%;top:250px;transform:translateX(-50%);width:min(78%,660px);min-height:36px;padding:7px 16px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.02em;line-height:1.4;
+  color:#fff2c4;background:rgba(3,10,24,.74);border:1px solid rgba(255,220,120,.42);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.4);z-index:5;
+}
+.bacc-result.win{border-color:#ffe08a;color:#fff0b8;box-shadow:0 0 20px rgba(255,200,80,.38),inset 0 2px 8px rgba(0,0,0,.45)}
+.bacc-result.lose{border-color:rgba(255,130,120,.55);color:#ffd0c8}
+.bacc-result.info{border-color:rgba(150,215,255,.4);color:#e0f3ff}
+
+/* betting spots on felt */
+.bacc-spots{position:absolute;left:4.5%;right:4.5%;bottom:14px;display:grid;grid-template-columns:1.14fr 1.14fr .82fr 1.06fr 1.06fr;gap:7px;z-index:5}
+.bacc-spot{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:8px 6px 7px;
+  border-radius:14px;cursor:pointer;font:inherit;color:#fff6d8;overflow:visible;
+  border:2px solid rgba(255,226,130,.56);
+  background:linear-gradient(180deg,rgba(4,24,64,.64),rgba(4,18,50,.5));
+  box-shadow:inset 0 0 16px rgba(0,0,0,.3);
+  transition:border-color .15s,background .15s,box-shadow .15s,transform .08s,opacity .15s;
+}
+.bacc-spot:hover:not(:disabled){border-color:#fff3a8;background:rgba(255,222,110,.14);box-shadow:0 0 14px rgba(255,210,90,.26);transform:translateY(-1px)}
+.bacc-spot:active:not(:disabled){transform:translateY(1px)}
+.bacc-spot:disabled{cursor:default;opacity:.76}
+.bacc-spot.has-bet{border-color:rgba(255,238,160,.92);box-shadow:inset 0 0 16px rgba(255,220,110,.18)}
+.bacc-spot.is-win{border-color:#fff3a8;background:linear-gradient(180deg,rgba(255,214,96,.34),rgba(255,196,70,.1));box-shadow:0 0 0 2px rgba(255,240,170,.8),0 0 26px rgba(255,205,80,.65);animation:baccWinPop .6s ease-out}
+@keyframes baccWinPop{30%{transform:translateY(-3px) scale(1.03)}100%{transform:none}}
+.bacc-spot-title{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.08em;line-height:1.05;display:flex;align-items:center;gap:5px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.bacc-spot-title em{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:linear-gradient(180deg,#ffe7a4,#d2a33e);color:#2a1806;font-family:Georgia,serif;font-size:11px;letter-spacing:.04em;text-shadow:none;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.bacc-spot-player .bacc-spot-title{color:#d9f1ff;text-shadow:0 0 5px #fff,0 0 13px #5bc8ff,0 0 22px #1f8cff}
+.bacc-spot-banker .bacc-spot-title{color:#ffd6cc;text-shadow:0 0 5px #fff,0 0 13px #ff6d5a,0 0 22px #ff2d1f}
+.bacc-spot-tie .bacc-spot-title{color:#d5f8e2;text-shadow:0 0 5px #fff,0 0 12px #5be39a,0 0 20px #14b866}
+.bacc-spot-dragon .bacc-spot-title{color:#fff2c0;text-shadow:0 0 5px #fff,0 0 12px #ffd25a,0 0 20px #ff9a1f}
+.bacc-spot-panda .bacc-spot-title{color:#e9ffd6;text-shadow:0 0 5px #fff,0 0 12px #c6f06a,0 0 20px #8ad12c}
+.bacc-spot-sub{font-size:9px;line-height:1.35;color:rgba(255,240,200,.76);font-weight:650;text-align:center}
+.bacc-spot-badge{
+  position:absolute;top:-10px;right:8px;min-width:38px;height:23px;padding:0 8px;border-radius:99px;z-index:4;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#ffe9b0,#e0a83c);color:#221605;font-size:11px;font-weight:850;
+  border:2px dashed rgba(255,255,255,.78);box-shadow:0 4px 9px rgba(0,0,0,.5);
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.bacc-spot-badge[hidden]{display:none!important}
+
+/* deck */
+.bacc-deck{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:9px;padding:8px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#171b26,#0a0b10);border:1px solid rgba(190,160,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 22px -14px rgba(0,0,0,.8);
+}
+.bacc-chips{display:flex;gap:9px;align-items:center}
+.bacc-deck-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bacc-deal{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:132px;
+  padding:11px 24px;font-size:14.5px;font-weight:900;letter-spacing:.14em;border-radius:14px;
+  box-shadow:0 0 0 1px rgba(255,228,170,.35),0 10px 22px -10px rgba(217,178,98,.7);
+}
+.bacc-deal-dot{width:7px;height:7px;border-radius:50%;background:#2a1c06;box-shadow:0 0 0 2px rgba(0,0,0,.18);display:inline-block}
+.bacc-deal.is-dealing .bacc-deal-dot{animation:bcbBlink .35s steps(2,start) infinite}
+
+/* aside */
+.bacc-info{padding:20px 20px 18px;background:var(--grad-panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-panel);align-self:start}
+.bacc-info h3{margin:0 0 10px;font-size:22px}
+.bacc-info .small{font-size:12.5px;line-height:1.6;margin:0 0 12px;display:block}
+.bacc-road{background:linear-gradient(180deg,#050810,#0c1322);border:1px solid rgba(150,190,255,.25);border-radius:14px;padding:9px 10px 8px;margin:0 0 12px;box-shadow:inset 0 2px 10px rgba(0,0,0,.7)}
+.bacc-road-head{display:flex;justify-content:space-between;align-items:baseline;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#9ab4d8;font-weight:750;margin-bottom:7px}
+.bacc-road-head span:last-child{color:#ffd98a;letter-spacing:.08em}
+.bacc-beads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;min-height:30px}
+.bacc-bead{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:850;color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.bacc-bead.B{background:radial-gradient(circle at 35% 30%,#e85a52,#9a1d1d)}
+.bacc-bead.P{background:radial-gradient(circle at 35% 30%,#5a9cf0,#1e4d9c)}
+.bacc-bead.T{background:radial-gradient(circle at 35% 30%,#4bc98a,#176a44)}
+.bacc-bead.bonus{box-shadow:0 0 0 2px #ffd76a,0 2px 6px rgba(0,0,0,.55)}
+.bacc-bead-empty{grid-column:1/-1;font-size:11px;color:var(--dim);font-weight:600;display:flex;align-items:center;min-height:24px}
+.bacc-road-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted);font-weight:650}
+.bacc-road-legend span{display:inline-flex;align-items:center;gap:4px}
+.bacc-road-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bacc-road-legend .b-b{background:#c73838}.bacc-road-legend .b-p{background:#2f6fd0}.bacc-road-legend .b-t{background:#2a9a62}.bacc-road-legend .b-x{background:transparent;border:2px solid #ffd76a}
+.bacc-rules{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.bacc-rules li{font-size:11.5px;line-height:1.5;color:var(--muted);padding:7px 10px;border-radius:10px;background:var(--grad-inset);border:1px solid var(--line)}
+.bacc-rules li b{color:var(--text);font-weight:750}
+
+/* responsive */
+@media (max-width:1160px){
+  .bacc-console{grid-template-columns:1fr}
+  .bacc-info{order:2}
+  .bacc-info .bacc-rules{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
+@media (max-width:760px){
+  .bacc-machine{padding:8px;border-radius:20px}
+  .bacc-marquee{padding:10px 20px 12px;border-radius:14px 14px 10px 10px}
+  .bacc-neon b{font-size:24px}
+  .bacc-neon span{font-size:10px}
+  .bacc-limits{display:none}
+  .bacc-topbar{gap:5px;padding:6px 2px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bacc-topbar .bcb-meter{padding:5px 8px 6px}
+  .bacc-topbar .bcb-meter b{font-size:15px !important}
+  .bacc-topbar .bcb-meter:first-child b{font-size:16px !important}
+  .bacc-scene{height:520px;border-width:8px;border-radius:46px;margin:6px 0 0}
+  .bacc-scene::before{inset:5px;border-radius:40px}
+  .bacc-dealer{width:168px;top:-10px}
+  .bacc-shoe{left:12px;top:14px;width:76px;height:44px}
+  .bacc-shoe-cards{left:5px;right:25px;top:-7px;height:32px}
+  .bacc-shoe span{font-size:6px;right:5px;bottom:4px}
+  .bacc-discard{display:none}
+  .bacc-tray{right:12px;top:12px;width:106px;height:46px;gap:5px;padding:5px 6px}
+  .bacc-stack{width:19px;height:32px}
+  .bacc-stack.s5{height:26px}.bacc-stack.s25{height:31px}.bacc-stack.s100{height:24px}.bacc-stack.s500{height:29px}
+  .bacc-seat{width:24px;height:24px;font-size:11px}
+  .bacc-seat.s1,.bacc-seat.s2{display:none}
+  .bacc-seat.s3,.bacc-seat.s4{bottom:230px}
+  .bacc-seat.s5{bottom:230px}
+  .bacc-hand-zone{top:120px;width:42%}
+  .bacc-player-zone{left:3%}
+  .bacc-banker-zone{right:3%}
+  .bacc-zone-label{font-size:17px;gap:5px}
+  .bacc-zone-label em{width:23px;height:23px;font-size:13px}
+  .bacc-cards{min-height:76px;gap:4px}
+  .bacc-card{width:46px;height:68px;border-radius:6px}
+  .bacc-card-corner{left:4px;top:3px;font-size:12px}
+  .bacc-card-corner small{font-size:9px}
+  .bacc-card-pip{font-size:26px;right:4px;bottom:3px}
+  .bacc-total{font-size:13px;padding:2px 10px;min-width:44px}
+  .bacc-result{top:248px;width:92%;font-size:11px;padding:6px 10px;min-height:32px}
+  .bacc-spots{left:3%;right:3%;bottom:10px;grid-template-columns:1fr 1fr;gap:5px}
+  .bacc-spot{min-height:62px;padding:6px 4px}
+  .bacc-spot-title{font-size:15px}
+  .bacc-spot-sub{font-size:8px}
+  .bacc-spot-player,.bacc-spot-banker{grid-column:span 1}
+  .bacc-spot-tie{grid-column:span 1}
+  .bacc-spot-dragon,.bacc-spot-panda{grid-column:span 1}
+  .bacc-spot-badge{top:-8px;right:4px;height:20px;font-size:9.5px;min-width:32px}
+  .bacc-deck{flex-direction:column;align-items:stretch;gap:8px;padding:9px}
+  .bacc-chips{justify-content:center;gap:7px}
+  .bacc-chip{width:44px;height:44px;font-size:11.5px}
+  .bacc-deck-actions{justify-content:center;gap:6px}
+  .bacc-deck-actions .btn{font-size:12px;padding:7px 10px}
+  .bacc-deal{flex:1;min-width:110px;padding:10px 14px}
+  .bacc-info .bacc-rules{grid-template-columns:1fr}
+}
+
+/* ---------- v2: compact one-screen fit + no result/total overlap ---------- */
+@media (min-width:761px){
+  .bacc-machine{padding:8px 8px 10px}
+  .bacc-marquee{padding:8px 96px 10px}
+  .bacc-neon b{font-size:30px}
+  .bacc-topbar{padding:6px 4px 0;gap:6px}
+  .bacc-topbar .bcb-meter{padding:5px 10px 6px}
+  .bacc-scene{height:420px;margin:6px 2px 0}
+  .bacc-hand-zone{top:92px}
+  .bacc-cards{min-height:82px}
+  .bacc-card{width:54px;height:78px}
+  .bacc-result{top:246px;min-height:32px;padding:5px 14px;font-size:12px;width:min(72%,620px)}
+  .bacc-spots{bottom:12px}
+  .bacc-spot{min-height:66px;padding:6px 5px 6px}
+  .bacc-spot-title{font-size:17px}
+  .bacc-spot-sub{font-size:8.5px}
+  .bacc-deck{margin-top:7px;padding:7px 10px}
+  .bacc-deal{padding:9px 20px}
+  .bacc-seat.s3,.bacc-seat.s4{bottom:92px}
+  .bacc-seat.s5{bottom:90px}
+}
+@media (max-width:760px){
+  .bacc-hand-zone{top:104px}
+  .bacc-cards{min-height:68px}
+  .bacc-result{top:238px}
+  .bacc-spots{bottom:9px}
+  .bacc-dealer{top:-12px}
+}
+
+/* keep DRAGON 7 / PANDA 8 titles on one line */
+.bacc-spot-title{white-space:nowrap}
+@media (min-width:761px){
+  .bacc-spot-dragon .bacc-spot-title,.bacc-spot-panda .bacc-spot-title{font-size:14px;letter-spacing:.04em;gap:4px}
+  .bacc-spot-dragon .bacc-spot-title em,.bacc-spot-panda .bacc-spot-title em{font-size:8.5px;min-width:19px;height:19px;padding:0 4px;letter-spacing:.03em}
+}
+@media (max-width:760px){
+  .bacc-spot-dragon .bacc-spot-title,.bacc-spot-panda .bacc-spot-title{font-size:13px;letter-spacing:.03em;gap:3px}
+  .bacc-spot-dragon .bacc-spot-title em,.bacc-spot-panda .bacc-spot-title em{font-size:7.5px;min-width:17px;height:17px;padding:0 3px}
+}

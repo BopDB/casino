@@ -7,32 +7,176 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="table.css">
 <link rel="stylesheet" href="casino.css">
+<link rel="stylesheet" href="bubblecraps.css">
+<link rel="stylesheet" href="baccarat.css">
+<link rel="stylesheet" href="casino-hub.css">
+<link rel="stylesheet" href="roulette.css">
+<link rel="stylesheet" href="videopoker.css">
+<link rel="stylesheet" href="threecard.css">
+<link rel="stylesheet" href="slots.css">
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand">
-      <div class="logo" aria-hidden="true">♠</div>
-      <div>
-        <h1>CountLab</h1>
-        <p>Counting &amp; gambling math lab</p>
+    <div class="hdr-top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">♠</div>
+        <div>
+          <h1>CountLab</h1>
+          <p>Casino floor · beat the house</p>
+        </div>
+      </div>
+      <div class="hdr-wallet" id="hdrWallet" aria-label="Your casino vault">
+        <button type="button" class="hdr-chip" id="hdrVaultBtn" title="Open the casino floor">
+          <span class="hdr-chip-label">Vault</span><b id="hdrBank">$1,000</b>
+        </button>
+        <button type="button" class="hdr-chip edge" id="hdrEdgeBtn" title="Your Advantage Rating: theoretical player edge (EV ÷ total wagered). Positive means you have the edge.">
+          <span class="hdr-chip-label">Edge</span><b id="hdrEdge">—</b>
+        </button>
+        <button type="button" class="hdr-chip name" id="hdrNameBtn" title="Edit your player name on the floor">
+          <span class="hdr-avatar" id="hdrAvatar" aria-hidden="true">P</span><b id="hdrName">Player</b>
+        </button>
       </div>
     </div>
-    <nav class="tabs" id="tabs" aria-label="Trainer sections">
-      <button data-tab="table" class="active">Table Play</button>
-      <button data-tab="basic">Basic Strategy</button>
-      <button data-tab="learn">Learn</button>
-      <button data-tab="sprint">Value Sprint</button>
-      <button data-tab="count">Count Drill</button>
-      <button data-tab="truecount">True Count</button>
+    <nav class="tabs" id="tabs" aria-label="Casino sections">
+      <button data-tab="casino" class="active">Floor</button>
+      <button data-tab="table">Blackjack</button>
       <button data-tab="baccarat">Baccarat</button>
-      <button data-tab="craps">Crapless Craps</button>
+      <button data-tab="craps">Craps</button>
+      <button data-tab="roulette">Roulette</button>
+      <button data-tab="videopoker">Video Poker</button>
+      <button data-tab="threecard">3-Card Poker</button>
+      <button data-tab="slots">Slots</button>
+      <button data-tab="leaderboard">Leaderboard</button>
+      <span class="nav-train-wrap">
+        <button type="button" id="navTrain" aria-haspopup="true" aria-expanded="false" aria-controls="trainMenu" title="Blackjack training: basic strategy, counting lessons and drills"><span class="train-label">Train</span><i aria-hidden="true">▾</i></button>
+      </span>
     </nav>
+    <div class="train-menu" id="trainMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-tab="basic"><b>Basic Strategy</b><small>Grade every hit, stand, double &amp; split</small></button>
+      <button type="button" role="menuitem" data-tab="learn"><b>Learn counting</b><small>Five short lessons, Hi-Lo to true count</small></button>
+      <button type="button" role="menuitem" data-tab="sprint"><b>Value Sprint</b><small>60-second card-value reflex drill</small></button>
+      <button type="button" role="menuitem" data-tab="count"><b>Count Drill</b><small>Count cards one by one or by the hand</small></button>
+      <button type="button" role="menuitem" data-tab="truecount"><b>True Count</b><small>Whole-deck division practice</small></button>
+    </div>
   </header>
 
   <main>
+    <!-- ============ CASINO FLOOR ============ -->
+    <section id="tab-casino" class="tab active">
+      <div class="floor-hero panel">
+        <div class="floor-hero-copy">
+          <p class="eyebrow">Casino floor</p>
+          <h2>Beat the house. Climb the board.</h2>
+          <p class="muted">Every table here runs on real casino odds and real rules. Your <b>Advantage Rating</b> is the edge your own bets carry &mdash; pick low-edge games, count blackjack, and bet more when the true count is high. One vault, every game.</p>
+          <div class="floor-name-row">
+            <label for="floorName">Player name</label>
+            <input id="floorName" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name">
+            <button type="button" class="btn small" id="floorReload" hidden>Reload +$500</button>
+            <span class="small floor-note">Virtual credits only</span>
+          </div>
+        </div>
+        <div class="floor-stats" id="floorStats"></div>
+      </div>
+
+      <div class="floor-grid">
+        <div class="panel floor-games-panel">
+          <div class="floor-panel-head">
+            <div>
+              <h3>Games</h3>
+              <p class="small">Pick a table. True odds, real rules, one shared vault.</p>
+            </div>
+          </div>
+          <div class="floor-games" id="floorGames"></div>
+        </div>
+        <aside class="panel floor-board-panel">
+          <div class="floor-panel-head">
+            <div>
+              <h3>Leaderboard</h3>
+              <p class="small">Ranked by Advantage Rating &middot; $100 min. wagered</p>
+            </div>
+          </div>
+          <div id="floorBoard" class="lb-list"></div>
+          <button class="btn small floor-board-btn" id="floorToLeaderboard" type="button">Full board &amp; friends room</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section id="tab-leaderboard" class="tab">
+      <div class="lb-layout">
+        <div class="panel lb-main">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Advantage race</p>
+              <h2>Leaderboard</h2>
+              <p class="muted">Ranked by <b>Advantage Rating</b> &mdash; the theoretical player edge across every bet you make (expected value &divide; total wagered). Positive means your bets beat the house. Minimum $100 wagered to rank; net profit breaks ties.</p>
+            </div>
+            <button type="button" class="linkbtn" id="leaderReset">Reset career</button>
+          </div>
+          <div class="lb-head-row" aria-hidden="true">
+            <span class="lb-rank">#</span><span class="lb-who">Player</span><span class="lb-edge">Edge</span><span class="lb-profit">Net</span>
+          </div>
+          <div id="leaderBoardMain" class="lb-list"></div>
+          <p class="small lb-foot">House marks are reference benchmarks, not real players. A perfect blackjack counter with a big bet spread can run about +1.5%; every other game on this floor carries a negative edge even with perfect play.</p>
+          <details class="lb-method">
+            <summary>How the Advantage Rating is calculated</summary>
+            <div class="lb-method-body">
+              <p class="small"><b>Rating = expected value &divide; total wagered</b> across every bet you settle. Each bet contributes its wager &times; the game&rsquo;s true theoretical return (positive when you have the edge), so a positive rating means your own betting decisions beat the house on average. It is a skill measure, not a guarantee: variance still decides short-run profit.</p>
+              <ul class="small">
+                <li><b>Blackjack</b> &mdash; 6 decks, S17, DAS, 3:2. Edge at each round&rsquo;s bet = &minus;0.43% + 0.50% &times; the whole true count when the bet went down. Betting the minimum at low counts and spreading at high counts is what pushes this positive.</li>
+                <li><b>Baccarat</b> &mdash; 8-deck edges: Banker 1.06% (5% commission), Player 1.24%, Tie 14.36%, Dragon 7 &asymp; 7.61%, Panda 8 &asymp; 10.19%.</li>
+                <li><b>Crapless Craps</b> &mdash; exact per-bet edges: Pass 5.38%, Odds 0%, Come 5.38%, Place 6/8 1.52% (up to 2/12 7.14%), Field 5.56%, Hard 6/8 9.09% (4/10 11.11%), Any 7 16.67%, Any Craps 11.11%.</li>
+                <li><b>Roulette</b> &mdash; 5.26% on the American double-zero wheel, 2.70% on the European single-zero wheel; every standard bet on a wheel carries the same edge.</li>
+                <li><b>Video Poker</b> &mdash; 9/6 Jacks or Better at max coins, 99.54% RTP (0.46% edge) with optimal holds. Use <b>Best hold</b> to see the exact optimal hold for every hand.</li>
+                <li><b>3-Card Poker</b> &mdash; Ante + Play 3.37% of the Ante with Q-6-4 strategy (about 2.01% of total action), Pair Plus 2.32%; Ante and Play carry 0% edge once the Play bet is made.</li>
+                <li><b>Slots</b> &mdash; Lucky Reels exact RTP 96.04% (3.96% edge), computed by full enumeration of the reel strips.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <aside class="lb-side">
+          <div class="panel lb-room" id="floorRoomPanel">
+            <div class="lb-room-head">
+              <h3>Friends room</h3>
+              <span id="floorRoomStatus" class="lb-room-status">Solo board</span>
+            </div>
+            <p class="small">Each friend plays their own games on their own device. Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit update live on the same board.</p>
+            <div id="floorRoomSolo" class="lb-room-controls">
+              <label class="lb-field"><span>Your name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
+              <div class="lb-room-btns">
+                <button type="button" class="btn primary" id="floorRoomCreate">Create room</button>
+                <span class="lb-or">or</span>
+                <input id="floorRoomCode" class="lb-code-input" type="text" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code">
+                <button type="button" class="btn" id="floorRoomJoin">Join room</button>
+              </div>
+            </div>
+            <div id="floorRoomActive" hidden>
+              <div class="lb-room-live">
+                <span class="lb-room-code"><small>Room code</small><b id="floorRoomCodeShow">····</b></span>
+                <span class="lb-room-role" id="floorRoomRole">host</span>
+                <button type="button" class="btn small" id="floorRoomCopy">Copy code</button>
+                <button type="button" class="btn small ghost" id="floorRoomLeave">Leave room</button>
+              </div>
+            </div>
+            <div id="floorRoomMsg" class="small lb-msg" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="panel lb-bygame">
+            <h3>Your floor record</h3>
+            <div id="leaderByGame"></div>
+            <div class="lb-room-btns lb-quick">
+              <button type="button" class="btn small" data-goto-tab="casino">Back to the floor</button>
+              <button type="button" class="btn small primary" data-goto-tab="table">Play blackjack</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- ============ TABLE PLAY ============ -->
-    <section id="tab-table" class="tab active mode-count">
+    <section id="tab-table" class="tab mode-count">
       <div class="table-layout">
       <div class="panel table-panel">
         <div class="panel-head table-intro">
@@ -1227,6 +1371,143 @@
     </section>
     <!-- ============ BACCARAT LAB ============ -->
     <section id="tab-baccarat" class="tab">
+      <div class="lab-tabs" id="bacModeTabs" role="tablist" aria-label="Baccarat modes">
+        <button type="button" class="on" data-bac-mode="play" role="tab" aria-selected="true">Play the table</button>
+        <button type="button" data-bac-mode="lab" role="tab" aria-selected="false">Odds &amp; simulator lab</button>
+      </div>
+
+      <div id="bacPlayPane" class="lab-pane">
+        <div class="bacc-console">
+          <div class="bacc-machine" id="baccMachine">
+            <div class="bacc-marquee">
+              <div class="bacc-neon" aria-label="Punto Banco Baccarat"><span>PUNTO BANCO</span><b>BACCARAT</b></div>
+              <div class="bacc-limits">MIN $5 · MAX $500 PER SPOT · BANKER 5% COMMISSION · 8 DECKS</div>
+            </div>
+            <div class="bacc-topbar">
+              <div class="bcb-meter"><span>Balance</span><b id="baccBalance">$1,000</b></div>
+              <div class="bcb-meter"><span>Total bet</span><b id="baccTotalBet">$0</b></div>
+              <div class="bcb-meter win"><span>Win</span><b id="baccWin">$0</b></div>
+              <div class="bcb-meter"><span>Shoe</span><b id="baccShoeCount">416</b></div>
+            </div>
+
+            <div class="bacc-scene" id="baccScene">
+              <div class="bacc-seat s1" aria-hidden="true">閒</div>
+              <div class="bacc-seat s2" aria-hidden="true">莊</div>
+              <div class="bacc-seat s3" aria-hidden="true">6</div>
+              <div class="bacc-seat s4" aria-hidden="true">3</div>
+              <div class="bacc-seat s5" aria-hidden="true">5</div>
+
+              <div class="bacc-shoe" aria-hidden="true">
+                <div class="bacc-shoe-cards"></div>
+                <span>SHOE</span>
+              </div>
+              <div class="bacc-discard" aria-hidden="true"><span>DISCARD</span></div>
+              <div class="bacc-tray" aria-hidden="true">
+                <i class="bacc-stack s5"></i><i class="bacc-stack s25"></i><i class="bacc-stack s100"></i><i class="bacc-stack s500"></i>
+              </div>
+
+              <div class="bacc-dealer" id="baccDealer" aria-hidden="true">
+                <svg viewBox="0 0 300 190">
+                  <defs>
+                    <linearGradient id="bacShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf9f4"/><stop offset="1" stop-color="#d9d4c8"/></linearGradient>
+                    <linearGradient id="bacSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c39c"/><stop offset="1" stop-color="#d49c72"/></linearGradient>
+                    <linearGradient id="bacVest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24262e"/><stop offset="1" stop-color="#0c0d11"/></linearGradient>
+                  </defs>
+                  <path d="M66 196 C58 150 74 108 112 84 C130 72 170 72 188 84 C226 108 242 150 234 196 Z" fill="url(#bacShirt)" stroke="#b9b2a4" stroke-width="2"/>
+                  <path d="M76 134 C56 150 48 172 58 196 L96 196 C86 178 92 160 112 148 Z" fill="url(#bacShirt)" stroke="#b9b2a4" stroke-width="2"/>
+                  <path d="M224 134 C244 150 252 172 242 196 L204 196 C214 178 208 160 188 148 Z" fill="url(#bacShirt)" stroke="#b9b2a4" stroke-width="2"/>
+                  <path d="M118 196 L126 96 L150 122 L174 96 L182 196 Z" fill="url(#bacVest)"/>
+                  <path d="M128 92 L150 124 L172 92 L160 84 L150 96 L140 84 Z" fill="#fffdf8" stroke="#cfc8ba" stroke-width="1.5"/>
+                  <path d="M150 112 L132 103 L132 121 Z M150 112 L168 103 L168 121 Z" fill="#b3202a"/>
+                  <circle cx="150" cy="112" r="4.5" fill="#7d1018"/>
+                  <ellipse cx="72" cy="188" rx="21" ry="14" fill="url(#bacSkin)" stroke="#b97f56" stroke-width="1.5" transform="rotate(-12 72 188)"/>
+                  <ellipse cx="228" cy="188" rx="21" ry="14" fill="url(#bacSkin)" stroke="#b97f56" stroke-width="1.5" transform="rotate(12 228 188)"/>
+                </svg>
+              </div>
+
+              <div class="bacc-hand-zone bacc-player-zone">
+                <span class="bacc-zone-label">PLAYER <em>閒</em></span>
+                <div class="bacc-cards" id="baccPlayerCards"></div>
+                <div class="bacc-total" id="baccPlayerTotal">—</div>
+              </div>
+              <div class="bacc-hand-zone bacc-banker-zone">
+                <span class="bacc-zone-label">BANKER <em>莊</em></span>
+                <div class="bacc-cards" id="baccBankerCards"></div>
+                <div class="bacc-total" id="baccBankerTotal">—</div>
+              </div>
+
+              <div class="bacc-result" id="baccResult" role="status" aria-live="polite">Place your bet — tap the layout, then press DEAL.</div>
+
+              <div class="bacc-spots" id="baccSpots">
+                <button type="button" class="bacc-spot bacc-spot-player" id="baccSpotPlayer" data-bacc-spot="player">
+                  <span class="bacc-spot-title">PLAYER <em>閒</em></span>
+                  <span class="bacc-spot-sub">Pays 1:1 · tie pushes</span>
+                  <span class="bacc-spot-badge" id="baccBetPlayer" hidden></span>
+                </button>
+                <button type="button" class="bacc-spot bacc-spot-banker" id="baccSpotBanker" data-bacc-spot="banker">
+                  <span class="bacc-spot-title">BANKER <em>莊</em></span>
+                  <span class="bacc-spot-sub">Pays 0.95:1 · 5% commission</span>
+                  <span class="bacc-spot-badge" id="baccBetBanker" hidden></span>
+                </button>
+                <button type="button" class="bacc-spot bacc-spot-tie" id="baccSpotTie" data-bacc-spot="tie">
+                  <span class="bacc-spot-title">TIE</span>
+                  <span class="bacc-spot-sub">Pays 8:1</span>
+                  <span class="bacc-spot-badge" id="baccBetTie" hidden></span>
+                </button>
+                <button type="button" class="bacc-spot bacc-spot-dragon" id="baccSpotDragon" data-bacc-spot="dragon">
+                  <span class="bacc-spot-title">DRAGON 7 <em>BONUS</em></span>
+                  <span class="bacc-spot-sub">Banker wins with 3-card 7 · 40:1</span>
+                  <span class="bacc-spot-badge" id="baccBetDragon" hidden></span>
+                </button>
+                <button type="button" class="bacc-spot bacc-spot-panda" id="baccSpotPanda" data-bacc-spot="panda">
+                  <span class="bacc-spot-title">PANDA 8 <em>BONUS</em></span>
+                  <span class="bacc-spot-sub">Player wins with 3-card 8 · 25:1</span>
+                  <span class="bacc-spot-badge" id="baccBetPanda" hidden></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bacc-deck">
+              <div class="bacc-chips" id="baccChips" aria-label="Chip denomination">
+                <button type="button" class="bcb-chip c5" data-bacc-chip="5"><span>$5</span></button>
+                <button type="button" class="bcb-chip c25" data-bacc-chip="25"><span>$25</span></button>
+                <button type="button" class="bcb-chip c100" data-bacc-chip="100"><span>$100</span></button>
+                <button type="button" class="bcb-chip c500" data-bacc-chip="500"><span>$500</span></button>
+              </div>
+              <div class="bacc-deck-actions">
+                <button type="button" class="btn ghost small" id="baccClear">Clear bets</button>
+                <button type="button" class="btn ghost small" id="baccRebet">Rebet</button>
+                <button type="button" class="btn ghost small" id="baccCashin" hidden>Cash in $500</button>
+                <button type="button" class="btn primary bacc-deal" id="baccDeal"><span class="bacc-deal-dot" aria-hidden="true"></span>DEAL</button>
+                <button type="button" class="btn ghost small" id="baccSound">Sound: On</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="bacc-info panel">
+            <h3>Punto banco</h3>
+            <div class="bacc-road">
+              <div class="bacc-road-head"><span>BEAD PLATE</span><span id="baccShoeNo">SHOE 1</span></div>
+              <div class="bacc-beads" id="baccBeads"><span class="bacc-bead-empty">No hands yet</span></div>
+              <div class="bacc-road-legend"><span><i class="b-b"></i>Banker</span><span><i class="b-p"></i>Player</span><span><i class="b-t"></i>Tie</span><span><i class="b-x"></i>Bonus</span></div>
+            </div>
+            <details class="rules-details"><summary>Rules &amp; payouts</summary>
+            <ul class="bacc-rules">
+              <li><b>Card values</b> — Ace = 1, 2–9 face value, 10/J/Q/K = 0. Totals drop the tens digit (9 + 7 = 6).</li>
+              <li><b>Natural</b> — 8 or 9 on the first two cards: both sides stand.</li>
+              <li><b>Player</b> — draws on 0–5, stands on 6–7. Pays 1:1; tie pushes.</li>
+              <li><b>Banker</b> — draws on 0–5 if Player stood; after a Player third card: 3 draws unless it is 8 · 4 draws vs 2–7 · 5 draws vs 4–7 · 6 draws vs 6–7 · 7 stands. Pays 0.95:1 after 5% commission; tie pushes.</li>
+              <li><b>Tie</b> — equal totals; pays 8:1.</li>
+              <li><b>Dragon 7</b> — Banker wins with a three-card total of 7; pays 40:1.</li>
+              <li><b>Panda 8</b> — Player wins with a three-card total of 8; pays 25:1.</li>
+            </ul>
+            <p class="small">House edges: Banker 1.06% · Player 1.24% · Tie 14.36% · Dragon 7 ≈ 7.61% · Panda 8 ≈ 10.19%. Virtual credits only.</p>
+            </details>
+          </aside>
+        </div>
+      </div>
+
+      <div id="bacLabPane" class="lab-pane" hidden>
       <div class="panel">
         <div class="panel-head">
           <div>
@@ -1323,10 +1604,142 @@
           <div class="callout-box"><b>Counting reality check.</b> Baccarat is a fixed-draw game: the house edge is built into the 5% Banker commission and the Tie payout. Removing cards changes the probabilities only by tiny fractions of a percent — far less than the 1.06% Banker or 1.24% Player edge — and no count changes the fixed third-card rules. The famous “baccarat advantage” stories are illegal edge-sorting or dealer-error exploits, not counting. Treat baccarat as entertainment math, not a beatable count game.</div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- ============ CRAPS LAB ============ -->
     <section id="tab-craps" class="tab">
+      <div class="lab-tabs" id="crapModeTabs" role="tablist" aria-label="Crapless craps modes">
+        <button type="button" class="on" data-crap-mode="play" role="tab" aria-selected="true">Play the machine</button>
+        <button type="button" data-crap-mode="lab" role="tab" aria-selected="false">Odds &amp; simulator lab</button>
+      </div>
+
+      <div id="crapPlayPane" class="lab-pane">
+        <div class="bubble-console">
+          <div class="bcb-machine" id="bcMachine">
+            <div class="bcb-marquee">
+              <div class="bcb-neon" aria-label="Crapless Craps"><span>CRAPLESS</span><b>CRAPS</b></div>
+              <div class="bcb-limits">MIN $5 · MAX $500 · 2× ODDS</div>
+            </div>
+
+            <div class="bcb-stage">
+              <div class="bcb-meters">
+                <div class="bcb-meter"><span>Credits</span><b id="bcCredits">$1,000</b></div>
+                <div class="bcb-meter"><span>Total bet</span><b id="bcTotalBet">$0</b></div>
+                <div class="bcb-meter win"><span>Win</span><b id="bcWin">$0</b></div>
+                <div class="bcb-meter point"><span>Point</span><b id="bcPoint">OFF</b></div>
+              </div>
+              <div class="bcb-popper-wrap">
+                <div class="bcb-popper" id="bcDome">
+                  <div class="bcb-popper-cap" aria-hidden="true"></div>
+                  <div class="bcb-popper-glass">
+                    <div class="bcb-popper-shine" aria-hidden="true"></div>
+                    <div class="bcb-dice" id="bcDice" aria-hidden="true">
+                      <div class="bcb-die" id="bcDie1" data-face="1"></div>
+                      <div class="bcb-die" id="bcDie2" data-face="6"></div>
+                    </div>
+                  </div>
+                  <div class="bcb-popper-base" aria-hidden="true"></div>
+                </div>
+                <div class="bcb-popper-pedestal" aria-hidden="true"></div>
+              </div>
+              <div class="bcb-side">
+                <div class="bcb-screen-label">Last roll</div>
+                <div class="bcb-lastroll" id="bcLastRoll"><span>—</span></div>
+                <div class="bcb-history-wrap">
+                  <div class="bcb-screen-label">Roll history</div>
+                  <div class="bcb-history" id="bcHistory" aria-label="Recent rolls"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bcb-message" id="bcMessage" role="status" aria-live="polite">Place your bets — press ROLL for the come-out.</div>
+
+            <div class="bcb-felt" id="bcFelt">
+              <div class="bcb-layout-grid">
+                <div class="bcb-sidebets">
+                  <div class="bcb-panelbox">
+                    <div class="bcb-panel-label">HARDWAYS <small>working while point on</small></div>
+                    <div class="bcb-mini-grid">
+                      <button type="button" class="bcb-mini" id="bcSpotHard4" data-spot="hard4"><b>HARD 4</b><small>7:1</small><span class="bcb-spot-bet" id="bcBetHard4" hidden></span></button>
+                      <button type="button" class="bcb-mini" id="bcSpotHard6" data-spot="hard6"><b>HARD 6</b><small>9:1</small><span class="bcb-spot-bet" id="bcBetHard6" hidden></span></button>
+                      <button type="button" class="bcb-mini" id="bcSpotHard8" data-spot="hard8"><b>HARD 8</b><small>9:1</small><span class="bcb-spot-bet" id="bcBetHard8" hidden></span></button>
+                      <button type="button" class="bcb-mini" id="bcSpotHard10" data-spot="hard10"><b>HARD 10</b><small>7:1</small><span class="bcb-spot-bet" id="bcBetHard10" hidden></span></button>
+                    </div>
+                  </div>
+                  <div class="bcb-panelbox">
+                    <div class="bcb-panel-label">ONE ROLL <small>every roll</small></div>
+                    <div class="bcb-mini-grid two">
+                      <button type="button" class="bcb-mini" id="bcSpotAny7" data-spot="any7"><b>ANY 7</b><small>4:1</small><span class="bcb-spot-bet" id="bcBetAny7" hidden></span></button>
+                      <button type="button" class="bcb-mini" id="bcSpotAnyCraps" data-spot="anycraps"><b>ANY CRAPS</b><small>7:1</small><span class="bcb-spot-bet" id="bcBetAnyCraps" hidden></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="bcb-mainboard">
+                  <div class="bcb-numbers" id="bcNumberSpots"></div>
+                  <div class="bcb-bars">
+                    <button type="button" class="bcb-bar bcb-come" id="bcSpotCome" data-spot="come">
+                      <span class="bcb-bar-title">COME</span>
+                      <small id="bcComeSub">Available once a point is on — 7 wins, other totals travel</small>
+                      <em class="bcb-bar-bet" id="bcBetCome" hidden></em>
+                    </button>
+                    <button type="button" class="bcb-bar bcb-field" id="bcSpotField" data-spot="field">
+                      <span class="bcb-bar-title">FIELD</span>
+                      <small>2 · 12 pay 2:1 · 3 · 4 · 9 · 10 · 11 pay 1:1 · 5 · 6 · 7 · 8 lose</small>
+                      <em class="bcb-bar-bet" id="bcBetField" hidden></em>
+                    </button>
+                    <button type="button" class="bcb-bar bcb-pass" id="bcSpotPass" data-spot="pass">
+                      <span class="bcb-bar-title">PASS LINE</span>
+                      <small>7 on come-out wins · 2 · 3 · 11 · 12 become points</small>
+                      <em class="bcb-bar-bet" id="bcBetPass" hidden></em>
+                    </button>
+                    <button type="button" class="bcb-bar bcb-odds" id="bcSpotOdds" data-spot="odds">
+                      <span class="bcb-bar-title">ODDS <i>2×</i></span>
+                      <small id="bcOddsSub">Available once a point is on — pays true odds</small>
+                      <em class="bcb-bar-bet" id="bcBetOdds" hidden></em>
+                    </button>
+                  </div>
+                  <div class="bcb-comepoints" id="bcComePoints" hidden></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bcb-deck">
+              <div class="bcb-chips" id="bcChips" aria-label="Chip denomination">
+                <button type="button" class="bcb-chip c5" data-chip="5"><span>$5</span></button>
+                <button type="button" class="bcb-chip c10" data-chip="10"><span>$10</span></button>
+                <button type="button" class="bcb-chip c25" data-chip="25"><span>$25</span></button>
+                <button type="button" class="bcb-chip c100" data-chip="100"><span>$100</span></button>
+              </div>
+              <div class="bcb-deck-actions">
+                <button type="button" class="btn ghost small" id="bcClear">Clear bets</button>
+                <button type="button" class="btn ghost small" id="bcReload" hidden>Cash in $500</button>
+                <button type="button" class="btn primary bcb-roll" id="bcRoll"><span class="bcb-roll-dot" aria-hidden="true"></span>ROLL</button>
+                <button type="button" class="btn ghost small" id="bcSound">Sound: On</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="bcb-info panel">
+            <h3>Crapless craps</h3>
+            <p class="small">Pick a chip, tap the green layout, then slap <b>ROLL</b> (or Space). A come-out 7 wins the Pass Line; every other total &mdash; including 2, 3, 11 and 12 &mdash; becomes the point.</p>
+            <details class="rules-details"><summary>Rules &amp; payouts</summary>
+            <ul class="bcb-rules">
+              <li><b>Pass Line</b> — 1:1. Locked once the point is on.</li>
+              <li><b>Odds</b> — up to 2× Pass Line at true odds (0% edge): 2/12 6:1 · 3/11 3:1 · 4/10 2:1 · 5/9 3:2 · 6/8 6:5.</li>
+              <li><b>Come</b> — one roll, point on only: 7 wins 1:1; any other total travels to that number and wins when it repeats before 7.</li>
+              <li><b>Place bets</b> — 2/12 11:2 · 3/11 11:4 · 4/10 9:5 · 5/9 7:5 · 6/8 7:6. Off on the come-out, working once a point is on.</li>
+              <li><b>Field</b> — one roll: 2 or 12 pays 2:1; 3, 4, 9, 10, 11 pay 1:1; 5, 6, 7, 8 lose.</li>
+              <li><b>Hardways</b> — working while a point is on: Hard 4/10 pays 7:1, Hard 6/8 pays 9:1; lose on 7 or the easy way.</li>
+              <li><b>Any 7 / Any Craps</b> — one roll: Any 7 pays 4:1; Any Craps (2, 3, 12) pays 7:1.</li>
+            </ul>
+            <p class="small">Machine edges: Pass Line 5.38% · Odds 0% · Place 6/8 1.52% · Field 5.56% · Hard 6/8 9.09% · Any 7 16.67% · Any Craps 11.11% · Crapless Come 5.38%. Virtual credits only.</p>
+            </details>
+          </aside>
+        </div>
+      </div>
+
+      <div id="crapLabPane" class="lab-pane" hidden>
       <div class="panel">
         <div class="panel-head">
           <div>
@@ -1434,6 +1847,266 @@
         </table>
         <p class="small">*Illustrative common Las Vegas strip rule set. Always check the table rules — rule variations and side bets move the edge.</p>
       </div>
+      </div>
+    </section>
+
+    <!-- ============ ROULETTE ============ -->
+    <section id="tab-roulette" class="tab">
+      <div class="game-shell">
+        <div class="game-top">
+          <div>
+            <p class="eyebrow">Roulette &middot; <span id="rouWheelLabel">American wheel (0 &amp; 00)</span></p>
+            <h2>Roulette</h2>
+          </div>
+          <div class="seg game-switch" id="rouWheelCtl" role="group" aria-label="Wheel type">
+            <button type="button" data-rou-wheel="american" class="on">American &middot; 0, 00</button>
+            <button type="button" data-rou-wheel="european">European &middot; single 0</button>
+          </div>
+        </div>
+
+        <div class="rou-machine panel">
+          <div class="gm-meters">
+            <div class="gm-meter"><span>Vault</span><b id="rouBank">$1,000</b></div>
+            <div class="gm-meter"><span>On the felt</span><b id="rouTotalBet">$0</b></div>
+            <div class="gm-meter win"><span>Win</span><b id="rouWin">$0</b></div>
+            <div class="gm-meter"><span>House edge</span><b id="rouEdge">5.26%</b></div>
+          </div>
+
+          <div class="rou-stage">
+            <div class="rou-wheel-wrap">
+              <div class="rou-wheel" id="rouWheel" aria-hidden="true"></div>
+              <div class="rou-wheel-glow" aria-hidden="true"></div>
+            </div>
+            <div class="rou-stage-side">
+              <div class="rou-result" id="rouResult" role="status" aria-live="polite">Place your bets, then spin.</div>
+              <div class="rou-history-wrap">
+                <span class="rou-mini-label">Recent numbers</span>
+                <div class="rou-history" id="rouHistory"><span class="rou-hist-empty">No spins yet</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rou-layout" id="rouLayout" aria-label="Roulette betting layout"></div>
+          <div class="gm-msg" id="rouOutcome" role="status" aria-live="polite">Pick a chip, tap the layout, then press SPIN.</div>
+
+          <div class="gm-deck">
+            <div class="gm-chips" id="rouChips" aria-label="Chip denomination">
+              <button type="button" class="gm-chip c5" data-rou-chip="5" aria-pressed="false">$5</button>
+              <button type="button" class="gm-chip c25" data-rou-chip="25" aria-pressed="true">$25</button>
+              <button type="button" class="gm-chip c100" data-rou-chip="100" aria-pressed="false">$100</button>
+            </div>
+            <div class="gm-actions">
+              <button type="button" class="btn ghost small" id="rouClear">Clear bets</button>
+              <button type="button" class="btn ghost small" id="rouRebet">Rebet</button>
+              <button type="button" class="btn ghost small" id="rouReload" hidden>Reload +$500</button>
+              <button type="button" class="btn ghost small" id="rouSound">Sound: On</button>
+              <button type="button" class="btn primary gm-go" id="rouSpin"><span class="gm-go-dot" aria-hidden="true"></span>SPIN</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="gm-fold panel">
+          <summary>Payouts &amp; true odds</summary>
+          <div class="gm-fold-body">
+            <p class="small">A fair wheel pays each bet at true odds; the green zeros are the house edge. Every standard bet on the double-zero wheel carries the same <b>5.26%</b> house edge (2.70% on the single-zero European wheel).</p>
+            <div class="gm-pay-grid">
+              <div><b>Straight up</b><span>35:1</span><small>One number (including 0 / 00)</small></div>
+              <div><b>Dozen / Column</b><span>2:1</span><small>12 numbers</small></div>
+              <div><b>Red / Black / Odd / Even / Low / High</b><span>1:1</span><small>18 numbers; 0 and 00 lose</small></div>
+            </div>
+            <p class="small">Splits (17:1), streets (11:1), corners (8:1) and six-lines (5:1) are not offered on this compact layout &mdash; they carry the same 5.26% edge as every other bet here. Payouts are 35:1, 2:1 and 1:1, and your stake is returned on a win.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ VIDEO POKER ============ -->
+    <section id="tab-videopoker" class="tab">
+      <div class="game-shell">
+        <div class="game-top">
+          <div>
+            <p class="eyebrow">Video Poker &middot; 9/6 Jacks or Better &middot; max coins</p>
+            <h2>Video Poker</h2>
+          </div>
+          <div class="game-fact">$5 per hand &middot; RTP 99.54% &middot; house edge 0.46%</div>
+        </div>
+
+        <div class="vp-machine panel">
+          <div class="gm-meters">
+            <div class="gm-meter"><span>Vault</span><b id="vpBank">$1,000</b></div>
+            <div class="gm-meter"><span>Bet</span><b>$5</b></div>
+            <div class="gm-meter win"><span>Win</span><b id="vpWin">$0</b></div>
+            <div class="gm-meter"><span>Hands</span><b id="vpHands">0</b></div>
+          </div>
+
+          <div class="vp-pay-row" id="vpPayRow" aria-label="9/6 Jacks or Better paytable, max coins"></div>
+
+          <div class="vp-table">
+            <div class="vp-cards" id="vpCards" aria-label="Your five cards"></div>
+          </div>
+          <div class="gm-msg" id="vpMsg" role="status" aria-live="polite">Press DEAL to start a $5 max-coin hand.</div>
+
+          <div class="gm-deck">
+            <div class="gm-deck-info"><b>9/6 Jacks or Better</b><span>Click cards to HOLD, then DRAW. One 52-card deck, reshuffled every hand.</span></div>
+            <div class="gm-actions">
+              <button type="button" class="btn ghost small" id="vpReload" hidden>Reload +$500</button>
+              <button type="button" class="btn ghost small" id="vpHint" aria-pressed="false">Best hold: Off</button>
+              <button type="button" class="btn ghost small" id="vpSound">Sound: On</button>
+              <button type="button" class="btn primary gm-go" id="vpDeal"><span class="gm-go-dot" aria-hidden="true"></span>DEAL</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="gm-fold panel">
+          <summary>Paytable &amp; how to play</summary>
+          <div class="gm-fold-body">
+            <p class="small">Every hand is dealt from a freshly shuffled 52-card deck. You always play five coins ($5) so the royal flush pays the full 800:1. Choose which cards to hold and draw once; Jacks or Better means a pair of jacks, queens, kings or aces.</p>
+            <div class="gm-pay-grid">
+              <div><b>Royal Flush</b><span>800:1</span><small>$4,000 on a $5 hand</small></div>
+              <div><b>Straight Flush</b><span>50:1</span><small>$250</small></div>
+              <div><b>Four of a Kind</b><span>25:1</span><small>$125</small></div>
+              <div><b>Full House</b><span>9:1</span><small>$45</small></div>
+              <div><b>Flush</b><span>6:1</span><small>$30</small></div>
+              <div><b>Straight</b><span>4:1</span><small>$20</small></div>
+              <div><b>Three of a Kind</b><span>3:1</span><small>$15</small></div>
+              <div><b>Two Pair</b><span>2:1</span><small>$10</small></div>
+              <div><b>Jacks or Better</b><span>1:1</span><small>$5</small></div>
+            </div>
+            <p class="small">With perfect holds, 9/6 Jacks or Better returns <b>99.54%</b> over the long run &mdash; the lowest house edge of any non-counting game on this floor. The <b>Best hold</b> toggle calculates the exact optimal hold for every hand by trying every combination of cards and draws.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ THREE CARD POKER ============ -->
+    <section id="tab-threecard" class="tab">
+      <div class="game-shell">
+        <div class="game-top">
+          <div>
+            <p class="eyebrow">Three Card Poker &middot; ante + play + pair plus</p>
+            <h2>3-Card Poker</h2>
+          </div>
+          <div class="game-fact">Dealer qualifies on queen-high or better &middot; play Q-6-4 or better</div>
+        </div>
+
+        <div class="tcp-machine panel">
+          <div class="gm-meters">
+            <div class="gm-meter"><span>Vault</span><b id="tcpBank">$1,000</b></div>
+            <div class="gm-meter"><span>On the table</span><b id="tcpTotalBet">$0</b></div>
+            <div class="gm-meter win"><span>Win</span><b id="tcpWin">$0</b></div>
+            <div class="gm-meter"><span>Hands</span><b id="tcpHands">0</b></div>
+          </div>
+
+          <div class="tcp-felt" id="tcpFelt">
+            <div class="tcp-row tcp-dealer-row">
+              <div class="tcp-side-label">DEALER <small id="tcpDealerTag">Queen-high qualifies</small></div>
+              <div class="tcp-cards" id="tcpDealerCards" aria-label="Dealer cards"></div>
+              <div class="tcp-handname" id="tcpDealerName">&mdash;</div>
+            </div>
+            <div class="tcp-msg" id="tcpMsg" role="status" aria-live="polite">Place an Ante and/or Pair Plus, then press DEAL.</div>
+            <div class="tcp-row tcp-player-row">
+              <div class="tcp-side-label">YOUR HAND <small id="tcpPlayerTag">Tap Ante or Pair Plus to bet</small></div>
+              <div class="tcp-cards" id="tcpPlayerCards" aria-label="Your cards"></div>
+              <div class="tcp-handname" id="tcpPlayerName">&mdash;</div>
+            </div>
+            <div class="tcp-spots" id="tcpSpots">
+              <button type="button" class="tcp-spot" id="tcpSpotAnte" data-tcp-spot="ante">
+                <b>ANTE</b><small>Pays 1:1 &middot; bonus 1 / 4 / 5</small><em id="tcpBetAnte" hidden></em>
+              </button>
+              <button type="button" class="tcp-spot" id="tcpSpotPair" data-tcp-spot="pair">
+                <b>PAIR PLUS</b><small>40 / 30 / 6 / 3 / 1</small><em id="tcpBetPair" hidden></em>
+              </button>
+              <button type="button" class="tcp-spot tcp-spot-play" id="tcpSpotPlay" disabled>
+                <b>PLAY</b><small id="tcpPlaySub">Match your ante after you see your cards</small><em id="tcpBetPlay" hidden></em>
+              </button>
+            </div>
+          </div>
+
+          <div class="gm-deck">
+            <div class="gm-chips" id="tcpChips" aria-label="Chip denomination">
+              <button type="button" class="gm-chip c5" data-tcp-chip="5" aria-pressed="false">$5</button>
+              <button type="button" class="gm-chip c25" data-tcp-chip="25" aria-pressed="true">$25</button>
+              <button type="button" class="gm-chip c100" data-tcp-chip="100" aria-pressed="false">$100</button>
+            </div>
+            <div class="gm-actions">
+              <button type="button" class="btn ghost small" id="tcpClear">Clear</button>
+              <button type="button" class="btn ghost small" id="tcpRebet">Rebet</button>
+              <button type="button" class="btn ghost small" id="tcpReload" hidden>Reload +$500</button>
+              <button type="button" class="btn ghost small" id="tcpSound">Sound: On</button>
+              <button type="button" class="btn ghost" id="tcpFold" hidden>Fold</button>
+              <button type="button" class="btn primary" id="tcpPlay" hidden>Play 1&times;</button>
+              <button type="button" class="btn primary gm-go" id="tcpDeal"><span class="gm-go-dot" aria-hidden="true"></span>DEAL</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="gm-fold panel">
+          <summary>Paytable, strategy &amp; house edge</summary>
+          <div class="gm-fold-body">
+            <p class="small">You and the dealer each get three cards. After seeing your hand, <b>Play</b> (add a wager equal to your Ante) or <b>Fold</b> (lose the Ante). The dealer needs a queen-high or better to qualify. If the dealer does not qualify, the Ante pays 1:1 and the Play bet pushes. Higher poker hand wins; ties push.</p>
+            <div class="gm-pay-grid">
+              <div><b>Pair Plus</b><span>40 / 30 / 6 / 3 / 1</span><small>Straight flush / three of a kind / straight / flush / pair &mdash; pays on your hand alone, 2.32% house edge</small></div>
+              <div><b>Ante bonus</b><span>5 / 4 / 1</span><small>Straight flush / three of a kind / straight &mdash; paid on the Ante regardless of the dealer&rsquo;s hand</small></div>
+              <div><b>Optimal play</b><span>Q-6-4 +</span><small>Play any hand Q-6-4 or better, fold Q-6-3 or worse. Combined Ante + Play house edge: 3.37% of the Ante (2.01% of all money wagered)</small></div>
+            </div>
+            <p class="small">Hand order: straight flush &gt; three of a kind &gt; straight &gt; flush &gt; pair &gt; high card. A-2-3 is the lowest straight; A-K-Q is the highest. Pair Plus is settled on your three cards whether you play or fold.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ SLOTS ============ -->
+    <section id="tab-slots" class="tab">
+      <div class="game-shell">
+        <div class="game-top">
+          <div>
+            <p class="eyebrow">Slots &middot; 5 reels &middot; 10 fixed lines</p>
+            <h2>Lucky Reels</h2>
+          </div>
+          <div class="game-fact" id="slotFact">RTP 96.04% &middot; exact reel math</div>
+        </div>
+
+        <div class="slot-machine panel" id="slotMachine">
+          <div class="slot-cabinet-top">
+            <div class="slot-brand" aria-hidden="true"><span>LUCKY</span><b>REELS</b></div>
+            <div class="gm-meters">
+              <div class="gm-meter"><span>Vault</span><b id="slotBank">$1,000</b></div>
+              <div class="gm-meter"><span>Bet</span><b id="slotBet">$5</b></div>
+              <div class="gm-meter win"><span>Win</span><b id="slotWin">$0</b></div>
+              <div class="gm-meter"><span>Lines</span><b>10</b></div>
+            </div>
+          </div>
+
+          <div class="slot-screen" id="slotScreen">
+            <div class="slot-grid" id="slotGrid" aria-label="Slot reels"></div>
+            <div class="slot-paylines" id="slotPaylines" aria-hidden="true"></div>
+          </div>
+          <div class="gm-msg" id="slotMsg" role="status" aria-live="polite">Choose a bet and press SPIN.</div>
+
+          <div class="gm-deck">
+            <div class="gm-chips" id="slotBets" aria-label="Bet per spin">
+              <button type="button" class="gm-chip c5" data-slot-bet="1" aria-pressed="false">$1</button>
+              <button type="button" class="gm-chip c25" data-slot-bet="5" aria-pressed="true">$5</button>
+              <button type="button" class="gm-chip c100" data-slot-bet="10" aria-pressed="false">$10</button>
+              <button type="button" class="gm-chip c500" data-slot-bet="25" aria-pressed="false">$25</button>
+            </div>
+            <div class="gm-actions">
+              <button type="button" class="btn ghost small" id="slotReload" hidden>Reload +$500</button>
+              <button type="button" class="btn ghost small" id="slotSound">Sound: On</button>
+              <button type="button" class="btn primary gm-go" id="slotSpin"><span class="gm-go-dot" aria-hidden="true"></span>SPIN</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="gm-fold panel">
+          <summary>Paytable &amp; exact reel math</summary>
+          <div class="gm-fold-body">
+            <p class="small">Each reel is an independent 45-stop virtual strip. Line wins pay left-to-right from reel 1 for 3, 4 or 5 matching symbols, and the prize shown is in credits per line bet (your total bet is split equally across 10 fixed lines). The <b>Diamond</b> is also a scatter: 3, 4 or 5 anywhere pay 5&times;, 30&times; or 300&times; the total bet.</p>
+            <div class="slot-paytable" id="slotPaytable"></div>
+            <p class="small">With these exact strips and pays, the return is <b>96.04%</b> (house edge 3.96%) on every bet size. There is no skill, no hot streak, and no memory &mdash; each spin is independent.</p>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 
@@ -1499,9 +2172,16 @@
 </div>
 
 <script src="app.js"></script>
+<script src="casino.js"></script>
 <script src="table.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="multiplayer.js"></script>
 <script src="games.js"></script>
+<script src="bubblecraps.js"></script>
+<script src="baccarat.js"></script>
+<script src="roulette.js"></script>
+<script src="videopoker.js"></script>
+<script src="threecard.js"></script>
+<script src="slots.js"></script>
 </body>
 </html>
