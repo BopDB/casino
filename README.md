@@ -6,6 +6,8 @@ A social casino floor for playing with friends: real rules and true casino odds 
 
 Double-click **`Start CountLab.bat`** (or open `index.html` in any browser).
 
+Visual overhaul notes: [`docs/OVERHAUL-REPORT.md`](docs/OVERHAUL-REPORT.md) · reference board: [`references/REFERENCE-BOARD.md`](references/REFERENCE-BOARD.md).
+
 ## Project layout
 
 ```text

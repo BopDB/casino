@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/devtools.css">
 <link rel="stylesheet" href="css/ui-consistency.css">
 <link rel="stylesheet" href="css/immersive.css">
+<link rel="stylesheet" href="css/production.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -87,15 +88,52 @@
         <div class="floor-stats" id="floorStats"></div>
       </div>
       <div class="floor-grid floor-grid-home">
-        <div class="panel floor-board-panel">
+        <div class="panel floor-tables-panel">
           <div class="floor-panel-head">
             <div>
-              <p class="eyebrow">Live board</p>
-              <h3>Players on the floor</h3>
-              <p class="small">Ranked by net profit &middot; Your edge breaks ties.</p>
+              <p class="eyebrow">The tables</p>
+              <h3>Take a seat.</h3>
+              <p class="small">Seven real-rules games under one roof. Pick your table &mdash; every seat is first-person.</p>
             </div>
+            <button type="button" class="btn ghost small" data-goto-tab="leaderboard">Full leaderboard &rarr;</button>
           </div>
-          <div id="floorBoard" class="lb-list"></div>
+          <div class="floor-tables" id="floorTables">
+            <button type="button" class="floor-table-card feat" data-goto-tab="table">
+              <span class="ftc-felt ftc-green" aria-hidden="true"><i>21</i></span>
+              <span class="ftc-copy"><b>Blackjack</b><small>6-deck shoe &middot; S17 &middot; 3:2 &middot; count &amp; spread</small></span>
+              <span class="ftc-go">Sit at the felt &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="baccarat">
+              <span class="ftc-felt ftc-blue" aria-hidden="true"><i>B</i></span>
+              <span class="ftc-copy"><b>Baccarat</b><small>Punto Banco &middot; 8 decks &middot; Banker 1.06%</small></span>
+              <span class="ftc-go">Take a seat &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="craps">
+              <span class="ftc-felt ftc-green" aria-hidden="true"><i>7</i></span>
+              <span class="ftc-copy"><b>Crapless Craps</b><small>Bubble machine &middot; 2&times; odds &middot; all totals are points</small></span>
+              <span class="ftc-go">Step to the rail &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="roulette">
+              <span class="ftc-felt ftc-green" aria-hidden="true"><i>00</i></span>
+              <span class="ftc-copy"><b>Roulette</b><small>American 5.26% &middot; European 2.70%</small></span>
+              <span class="ftc-go">Take a seat &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="videopoker">
+              <span class="ftc-felt ftc-navy" aria-hidden="true"><i>VP</i></span>
+              <span class="ftc-copy"><b>Video Poker</b><small>9/6 Jacks or Better &middot; 99.54% RTP with perfect holds</small></span>
+              <span class="ftc-go">Sit at the machine &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="threecard">
+              <span class="ftc-felt ftc-green" aria-hidden="true"><i>3</i></span>
+              <span class="ftc-copy"><b>3-Card Poker</b><small>Ante + Play + Pair Plus &middot; play Q-6-4+</small></span>
+              <span class="ftc-go">Take a seat &rarr;</span>
+            </button>
+            <button type="button" class="floor-table-card" data-goto-tab="slots">
+              <span class="ftc-felt ftc-violet" aria-hidden="true"><i>777</i></span>
+              <span class="ftc-copy"><b>Slots</b><small>Lucky Reels &middot; 5 reels &middot; 10 fixed lines &middot; 96.04% RTP</small></span>
+              <span class="ftc-go">Sit at the cabinet &rarr;</span>
+            </button>
+          </div>
         </div>
         <div class="panel lb-room" id="floorRoomPanel">
           <div class="lb-room-head">
@@ -2121,5 +2159,6 @@
 <script src="js/chips-drag.js"></script>
 <script src="js/room-scene.js"></script>
 <script src="js/devtools.js"></script>
+<script src="js/venue.js"></script>
 </body>
 </html>
