@@ -8,7 +8,7 @@ One reusable page shell for every playable game (table and non-table alike). The
 |---|---|
 | Blackjack was the only game with Table setup / Play with friends / Iron Man and a top control bar | Controls were authored per-game; Blackjack used `.head-actions` while Baccarat/Craps/Roulette/VP/3-Card/Slots kept sound/hint buttons in the bottom deck and had no shared toolbar row. |
 | Blackjack was the only game with a pre-game welcome/Start screen | `tableStart()` gated betting behind `#tableEmpty`; other games start in a ready-to-bet state immediately. |
-| Two balances on Blackjack (header Vault vs Practice bankroll) | `table.js` kept `tbl.bankroll = START_BANKROLL` locally while `Casino.recordBlackjack()` also moved the shared vault, so they drifted and auto-top-ups could create free credits. |
+| Two balances on Blackjack (header Vault vs Practice bankroll) | `js/table.js` kept `tbl.bankroll = START_BANKROLL` locally while `Casino.recordBlackjack()` also moved the shared vault, so they drifted and auto-top-ups could create free credits. |
 | Balance/bet labels and meter anatomy differed | Baccarat used `.bacc-topbar` row meters; Craps used a stacked `.bcb-meters` column beside the dome; Roulette/VP/3-Card/Slots used `.gm-meters`. Labels mixed Total bet / On the felt / On the table / Credits / Balance. |
 | Game page headers/widths differed | Blackjack used only a panel header and wide layout; other games had `.game-top` + `.game-shell` at 1120px, with different right-side controls. |
 | Baccarat deal stuttered / flashed | Every card call ran `baccRender()`, which replaced both hands' `innerHTML` (destroying/recreating all previous cards), recalculated beads/stats/buttons, forced synchronous layout (`void dealer.offsetWidth`), and restarted the dealer CSS animation. Fixed 440ms timers could overlap/reflow, and the old `is-new` animation was a flat slide with no GPU isolation. |
@@ -36,12 +36,12 @@ One reusable page shell for every playable game (table and non-table alike). The
 
 - **Width:** every game uses `.game-shell { max-width: 1320px }`; `.app` max width is 1320px. No narrower per-game shells.
 - **Header:** `.game-top` is the first child of `.game-shell`; left = eyebrow (uppercase gold, 11px) + `h2` Playfair Display; right = `.game-fact` pill or `.seg`/`.lab-tabs` mode switch.
-- **Toolbar:** injected by `game-ui.js` immediately after `.game-top`; right-aligned on desktop, left-aligned on mobile; every control is `.btn.ghost.small.gt-btn` (34px desktop / 38px mobile min height).
+- **Toolbar:** injected by `js/game-ui.js` immediately after `.game-top`; right-aligned on desktop, left-aligned on mobile; every control is `.btn.ghost.small.gt-btn` (34px desktop / 38px mobile min height).
 - **HUD:** always a 4-cell grid (`.gm-meters`, `.bcb-meters`, `.bacc-topbar` all map to the same anatomy): uppercase 10.5px label, 18px tabular value, `--grad-inset` well, 12px radius, 8px gap. First cell is always **Vault**. Win cell uses `--gold-hi`.
 - **Stage:** takes the visual focus. Table games render inside a room with curved wood rail, dealer centered behind the rail, seated players behind the rail, felt/table surface in front. Solo machines (Crapless Craps, Slots, Video Poker) render a standalone cabinet with canopy/marquee/screen/button deck/coin tray and no dealer/crowd.
 - **Message:** one `role="status"` line, centered under the stage, 12.5–13px, semantic win/lose/info borders.
 - **Controls:** chips left, actions right. Primary action is the only gold button (`ROLL`, `SPIN`, `DEAL`, `Deal`). Clear/Rebet/Reload/Sound live in the same order.
-- **Colors/spacing:** only `styles.css` tokens (`--gold`, `--green`, `--red`, `--space-1..8`, `--radius-xs..xl`, `--shadow-*`, `--dur-*`, `--ease`). `immersive.css` is loaded last and only refines shared components/scenes.
+- **Colors/spacing:** only `css/styles.css` tokens (`--gold`, `--green`, `--red`, `--space-1..8`, `--radius-xs..xl`, `--shadow-*`, `--dur-*`, `--ease`). `css/immersive.css` is loaded last and only refines shared components/scenes.
 - **Responsive:** canonical breakpoints 1100 / 900 / 760 / 600 / 480px. Header stays sticky on phones, HUD becomes 2×2, toolbar wraps, touch targets ≥42–44px, labels never shrink below 10px for values and 11px for payouts.
 
 ### Game mapping
@@ -59,11 +59,11 @@ One reusable page shell for every playable game (table and non-table alike). The
 
 ## 3. Reusable components (implementation)
 
-- `game-ui.js` — builds `.game-toolbar` for every game from a single `MAP`, moves the game's existing controls into it (IDs/listeners preserved), adds the rules/paytable opener, relocates Reload into the shared bottom deck, and triggers light haptic ticks on chips/primary actions.
-- `chips-drag.js` — generic pointer-drag layer for chips and placed chip badges across 3-Card, Baccarat, Roulette, Crapless Craps and Blackjack. Dragging a chip posts it through the game's own handlers; dragging a bet badge back to the rack removes one chip through the existing Shift-click/right-click removal path. Supports mouse, pen and touch with ghost chip, snapping animation and drop-target glow.
-- `immersive.css` — shared visual refinements: toolbar, meter normalization, realistic rails/table, Baccarat 3D cards, draggable chips, cabinet framing, camera transition and responsive rules.
-- `room-scene.js` / `room-scene.css` — per-game room scenes, dealer/player grounding, theme overlays and signage.
-- `baccarat.js` — incremental card append + Web Animations API 3D deal/flip (no full-hand re-render during a deal).
+- `js/game-ui.js` — builds `.game-toolbar` for every game from a single `MAP`, moves the game's existing controls into it (IDs/listeners preserved), adds the rules/paytable opener, relocates Reload into the shared bottom deck, and triggers light haptic ticks on chips/primary actions.
+- `js/chips-drag.js` — generic pointer-drag layer for chips and placed chip badges across 3-Card, Baccarat, Roulette, Crapless Craps and Blackjack. Dragging a chip posts it through the game's own handlers; dragging a bet badge back to the rack removes one chip through the existing Shift-click/right-click removal path. Supports mouse, pen and touch with ghost chip, snapping animation and drop-target glow.
+- `css/immersive.css` — shared visual refinements: toolbar, meter normalization, realistic rails/table, Baccarat 3D cards, draggable chips, cabinet framing, camera transition and responsive rules.
+- `js/room-scene.js` / `css/room-scene.css` — per-game room scenes, dealer/player grounding, theme overlays and signage.
+- `js/baccarat.js` — incremental card append + Web Animations API 3D deal/flip (no full-hand re-render during a deal).
 
 ## 4. Prioritized realism & immersion improvements
 
@@ -95,8 +95,8 @@ Images that could not be sourced as downloadable, license-safe references (not i
 
 ## 6. Code references
 
-- `game-ui.js` — shared `.game-toolbar` injection + rules opener + Reload relocation + haptic ticks.
-- `chips-drag.js` — draggable chip/bet layer for 3-Card Poker, Baccarat, Roulette, Crapless Craps and Blackjack.
-- `baccarat.js` / `immersive.css` — incremental 3D card deal/flip.
-- `bubblecraps.js` / `immersive.css` — physical cabinet framing, dice-pair hardway/hop controls, bet totals on Hardways/Hop tabs.
-- `room-scene.js` / `room-scene.css` / `immersive.css` — seated room geometry, rails, roulette table, lighting, scene signage.
+- `js/game-ui.js` — shared `.game-toolbar` injection + rules opener + Reload relocation + haptic ticks.
+- `js/chips-drag.js` — draggable chip/bet layer for 3-Card Poker, Baccarat, Roulette, Crapless Craps and Blackjack.
+- `js/baccarat.js` / `css/immersive.css` — incremental 3D card deal/flip.
+- `js/bubblecraps.js` / `css/immersive.css` — physical cabinet framing, dice-pair hardway/hop controls, bet totals on Hardways/Hop tabs.
+- `js/room-scene.js` / `css/room-scene.css` / `css/immersive.css` — seated room geometry, rails, roulette table, lighting, scene signage.

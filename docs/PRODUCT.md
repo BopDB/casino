@@ -47,8 +47,8 @@ The combination of (1) playable, mathematically honest casino games using real r
 ## Evidence on Hand
 
 - `README.md` — full product, game-rule, odds and file-map documentation.
-- `index.html`, `styles.css`, `ui-consistency.css`, `room-scene.js` / `room-scene.css` — existing static implementation.
-- Game modules: `table.js`, `baccarat.js`, `bubblecraps.js`, `roulette.js`, `videopoker.js`, `threecard.js`, `slots.js`, `casino.js`, `multiplayer.js`, `devtools.js`.
+- `index.html`, `css/styles.css`, `css/ui-consistency.css`, `js/room-scene.js` / `css/room-scene.css` — existing static implementation.
+- Game modules: `js/table.js`, `js/baccarat.js`, `js/bubblecraps.js`, `js/roulette.js`, `js/videopoker.js`, `js/threecard.js`, `js/slots.js`, `js/casino.js`, `js/multiplayer.js`, `js/devtools.js`.
 - No real-money accounts, payments or external backend beyond the public leaderboard JSON bin and PeerJS broker.
 
 ## Product Principles

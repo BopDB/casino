@@ -224,7 +224,7 @@ Layered, low-lit and tactile: dark panels sit above the midnight background with
 - **Do** keep the base dark room and warm antique-gold accent; use `--gold` (#d9b262) for active/primary/focus and `--gold-hi` (#f2d593) for gradients and focus outlines.
 - **Do** keep the self-hosted Playfair Display (`--font-display`) for headings, marquees, felt print and signage, and Segoe UI (`--font-ui`) for controls, body copy and labels.
 - **Do** match real-casino logic: dealers and players at Blackjack, Baccarat, Roulette and 3-Card Poker; no dealer, crowd or neighbours on Crapless Craps, Slots or Video Poker.
-- **Do** use `--space-*`, `--radius-*`, `--shadow-*`, `--dur-*` and `--ease` tokens from `styles.css` for every spacing, corner, elevation, transition and focus treatment.
+- **Do** use `--space-*`, `--radius-*`, `--shadow-*`, `--dur-*` and `--ease` tokens from `css/styles.css` for every spacing, corner, elevation, transition and focus treatment.
 - **Do** keep primary actions gold, secondary controls dark charcoal, and semantic wins/losses emerald/crimson with tabular numerals.
 - **Do** keep the floating frosted header and single-pill navigation as the only primary navigation; keep game rules and odds readable in collapsible panels/asides.
 - **Do** verify text contrast at WCAG AA, keep visible focus rings, reduced-motion handling and the canonical 1100/900/760/600/480px breakpoints.
@@ -235,4 +235,4 @@ Layered, low-lit and tactile: dark panels sit above the midnight background with
 - **Don't** adopt a generic SaaS dashboard look (purple gradients, glassy cards, stock illustrations) or strip the interface down to a plain utilitarian table tool that loses casino atmosphere.
 - **Don't** use gold for long body copy or as flat decoration; keep it for action, focus, trim and material light.
 - **Don't** replace the self-hosted Playfair Display heading voice with a generic platform sans, or introduce a competing display face outside `--font-display`.
-- **Don't** hard-code one-off radii, shadows, colors or animation timings outside the shared tokens and `ui-consistency.css` layer.
+- **Don't** hard-code one-off radii, shadows, colors or animation timings outside the shared tokens and `css/ui-consistency.css` layer.

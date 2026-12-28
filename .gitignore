@@ -1,0 +1,14 @@
+# Local rollback snapshots
+backups/
+*.zip
+
+# Raw research images (reference-only, never deployed or embedded)
+references/raw/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencies if tooling is added later
+node_modules/
