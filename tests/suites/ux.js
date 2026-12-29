@@ -89,14 +89,25 @@ module.exports = async function uxSuite(ctx, t) {
     expect(basic.trainActive, 'Train button marked active for training page');
   });
 
-  await t('Header nav fits without horizontal scroll at 1440 and 1920', async () => {
+  await t('Sidebar rail navigation fits cleanly at 1440 and 1920', async () => {
     for (const [w, h] of [[1440, 900], [1920, 1080]]) {
       await load('#/casino', w, h, 800);
-      const r = await page.eval(`(() => { const tabs = document.getElementById('tabs'); const last = document.getElementById('navTrain').getBoundingClientRect(); const brand = document.querySelector('.brand').getBoundingClientRect(); const wallet = document.getElementById('hdrWallet').getBoundingClientRect(); return { sw: tabs.scrollWidth, cw: tabs.clientWidth, lastR: last.right, walletL: wallet.left, brandR: brand.right, vw: innerWidth, headerH: document.querySelector('.site-head').getBoundingClientRect().height }; })()`);
-      expect(r.sw <= r.cw + 2, `nav overflows at ${w}: ${r.sw} > ${r.cw}`);
-      expect(r.lastR <= r.walletL + 1, `Train button overlaps wallet at ${w}`);
-      expect(r.brandR <= r.lastR, 'brand overlaps nav at ' + w);
-      expect(r.headerH <= 68, 'header height compact at ' + w + ' got ' + r.headerH);
+      const r = await page.eval(`(() => {
+        const head = document.querySelector('.site-head').getBoundingClientRect();
+        const main = document.querySelector('main').getBoundingClientRect();
+        const btns = [...document.querySelectorAll('#tabs > button')].map(b => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+        const wallet = document.getElementById('hdrWallet').getBoundingClientRect();
+        const brand = document.querySelector('.brand').getBoundingClientRect();
+        let vertical = true; for (let i = 1; i < btns.length; i++) if (btns[i].t < btns[i - 1].b - 1) vertical = false;
+        const within = btns.every(b => b.l >= head.left && b.r <= head.right + 1);
+        return { fixed: getComputedStyle(document.querySelector('.site-head')).position, headW: head.width, headH: head.height, vh: innerHeight, mainL: main.left, vertical, within, walletB: wallet.bottom, brandT: brand.top, vw: innerWidth };
+      })()`);
+      expect(r.fixed === 'fixed', 'rail is fixed at ' + w);
+      expect(r.headW >= 180 && r.headW <= 240, 'rail width ' + r.headW + ' at ' + w);
+      expect(Math.abs(r.headH - r.vh) <= 2, 'rail spans viewport height');
+      expect(r.vertical && r.within, 'nav buttons stacked inside rail at ' + w);
+      expect(r.mainL >= r.headW - 1, 'content clears sidebar at ' + w);
+      expect(r.walletB <= r.vh + 1, 'wallet visible within rail at ' + w);
     }
   });
 

@@ -983,3 +983,78 @@ footer .linkbtn,footer button,footer a{color:#c3ab7e!important;background:none!i
   .seat-presence{display:none}
   .scene-panel{right:10px;left:10px;top:66px;width:auto}
 }
+
+/* ============================================================
+   STRUCTURAL REDESIGN â€” private-club vertical rail navigation
+   ============================================================ */
+@media (min-width:1025px){
+  :root{--rail-w:212px}
+  body{background:#05080a}
+  .app{padding:0 0 0 var(--rail-w)!important;margin:0!important;max-width:none!important}
+  .site-head{
+    position:fixed!important;left:0;top:0;bottom:0;width:var(--rail-w);height:100vh;z-index:90;
+    background:linear-gradient(180deg,#0c1014 0%,#070a0d 55%,#050709 100%)!important;
+    border-right:1px solid rgba(200,164,92,.32);backdrop-filter:none!important;box-shadow:12px 0 40px -20px rgba(0,0,0,.9);
+    padding:0!important;
+  }
+  .site-head::before{left:auto!important;right:-1px!important;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(180deg,transparent,rgba(200,164,92,.55) 20%,rgba(200,164,92,.55) 80%,transparent)!important}
+  .head-inner{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;height:100%!important;max-width:none!important;padding:22px 14px 16px!important}
+  .brand{padding:2px 6px 20px;border-bottom:1px solid rgba(244,233,214,.1);margin-bottom:14px;flex:none}
+  .brand-mark{width:32px;height:32px;font-size:18px}
+  .brand-word b{font-size:22px}
+  .brand-word i{font-size:6.5px;letter-spacing:.2em}
+  .site-head .tabs{flex:1!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:2px!important;overflow-y:auto!important;overflow-x:hidden;width:100%!important;padding:0!important;border:0!important;background:none!important}
+  .site-head .tabs > button{display:flex!important;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:10px 12px!important;border:0!important;border-left:2px solid transparent!important;border-radius:0!important;font-size:10.5px!important;letter-spacing:.12em!important;color:#a99f8d!important;background:none!important;transition:background .15s,color .15s,border-color .15s}
+  .site-head .tabs > button::after{display:none!important}
+  .site-head .tabs > button:hover{background:rgba(200,164,92,.07)!important;color:#f7ecd4!important}
+  .site-head .tabs > button.active{color:#fbf0d8!important;background:linear-gradient(90deg,rgba(200,164,92,.2),rgba(200,164,92,.02) 85%)!important;border-left-color:var(--gold)!important;font-weight:700!important}
+  .site-head .tabs > button.nav-train i{font-size:8px;opacity:.7}
+  .hdr-wallet{flex:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;border-top:1px solid rgba(244,233,214,.1);padding-top:12px;margin-top:10px}
+  .hdr-wallet .hdr-chip{display:flex!important;justify-content:space-between!important;align-items:center;width:100%;padding:7px 10px!important;border:1px solid rgba(244,233,214,.12)!important;border-radius:2px!important;background:rgba(255,255,255,.035)!important}
+  .hdr-chip-label{display:block!important;font-size:7.5px!important}
+  .hdr-chip b{font-size:15px!important}
+  .hdr-wallet .hdr-chip.name{justify-content:flex-start!important;gap:7px!important}
+  main{padding-top:62px!important}
+  .tab{overflow:visible!important}
+  .tab > .scene-canvas{top:-62px!important;height:100vh!important;min-height:700px!important}
+  #tab-casino,#tab-leaderboard,#tab-learn,#tab-sprint,#tab-count,#tab-truecount{min-height:calc(100vh - 62px)!important}
+  footer{padding-left:30px!important}
+  .bacc-scene,.rou-layout,.bcb-machine,.rou-stage,#tab-threecard .tcp-felt,.slot-cabinet,.vp-cabinet,.gm-fold,.bacc-info,.bcb-info{max-width:calc(100vw - var(--rail-w) - 48px)!important}
+  .bacc-scene,#tab-threecard .tcp-felt,.rou-stage,.gm-deck,.bacc-deck,.bcb-deck{width:min(1340px,calc(100vw - var(--rail-w) - 48px))!important}
+  #tab-craps .bcb-machine{width:calc(100vw - var(--rail-w) - 48px)!important}
+  #tab-slots .slot-cabinet{width:min(940px,calc(100vw - var(--rail-w) - 70px))!important}
+  #tab-videopoker .vp-cabinet{width:min(860px,calc(100vw - var(--rail-w) - 70px))!important}
+  #tab-roulette .rou-layout{width:min(1160px,calc(100vw - var(--rail-w) - 70px))!important}
+  #tab-casino .floor-lower{max-width:100%}
+  #tab-leaderboard .lb-layout{max-width:100%}
+  .game-top{left:30px!important;right:30px!important}
+  .game-toolbar{right:30px!important}
+  .scene-setup-btn{border-bottom-color:var(--gold)!important;color:var(--gold-hi)!important}
+  .seat-presence{top:148px!important;left:30px!important}
+  #tab-baccarat .bacc-topbar,#tab-craps .bcb-meters,#tab-roulette .rou-machine>.gm-meters,#tab-threecard .tcp-machine>.gm-meters{right:30px!important}
+  #tab-table .table-console{left:30px!important;right:30px!important}
+  .scene-panel{right:24px;top:76px}
+  /* floor editorial layout adapts to rail width */
+  #tab-casino .floor-lower{grid-template-columns:minmax(0,1fr) 300px!important;gap:22px!important}
+  #tab-casino .floor-stats{grid-template-columns:1.2fr 1fr 1fr!important}
+  #tab-casino .floor-copy h2{font-size:clamp(48px,5vw,78px)!important}
+  #tab-leaderboard .lb-layout{grid-template-columns:minmax(0,1fr) 290px!important}
+}
+
+@media (min-width:1025px){
+  body .app, body .app:has(.tab.active){padding:0 0 0 var(--rail-w)!important;margin:0!important;max-width:none!important}
+  body .app > main{padding-top:62px!important}
+}
+@media (min-width:1025px){
+  #tab-casino .floor-stats{grid-template-columns:1.2fr 1fr 1fr 1fr!important}
+}
+@media (min-width:1025px){
+  #tab-table .betbar,#tab-table .scene-bottom{max-width:calc(100vw - var(--rail-w) - 40px)}
+  #tab-table .betbar{width:min(1320px,calc(100vw - var(--rail-w) - 40px))!important;left:50%!important;transform:translateX(-50%)}
+  #tab-table .table-panel{overflow:hidden!important}
+}
+@media (min-width:1025px){
+  #tab-baccarat .bacc-deck,#tab-roulette .gm-deck,#tab-threecard .tcp-machine .gm-deck{width:min(1200px,calc(100vw - var(--rail-w) - 36px))!important;left:50%!important;transform:translateX(-50%)!important}
+  #tab-baccarat .bacc-scene,#tab-roulette .rou-stage,#tab-threecard .tcp-machine .tcp-felt{width:min(1200px,calc(100vw - var(--rail-w) - 36px))!important}
+  #tab-roulette .rou-layout{width:min(1160px,calc(100vw - var(--rail-w) - 60px))!important}
+}

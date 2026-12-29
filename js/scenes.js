@@ -659,7 +659,9 @@
     if (btn && menu) {
       const place = () => {
         const r = btn.getBoundingClientRect();
-        const w = Math.min(330, window.innerWidth - 24);
+        const card = document.querySelector('.site-head');
+        const railW = window.innerWidth >= 1025 && card ? card.getBoundingClientRect().width : 0;
+        const w = Math.min(railW ? 196 : 330, window.innerWidth - 24);
         let left = r.left;
         if (left + w > window.innerWidth - 12) left = Math.max(12, window.innerWidth - 12 - w);
         menu.style.position = 'fixed';

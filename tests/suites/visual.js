@@ -23,17 +23,21 @@ module.exports = async function visualSuite(ctx, t, options = {}) {
       const oldEls = ['.room-art', '.dealer-zone', '.dealer-arms', '.seat-figures', '.scene-dealer'];
       const visibleOld = oldEls.filter(sel => [...document.querySelectorAll(sel)].some(el => getComputedStyle(el).display !== 'none' && el.offsetParent !== null));
       const head = document.querySelector('.site-head');
+      const hb = head.getBoundingClientRect();
       const navLast = document.getElementById('navTrain').getBoundingClientRect();
       const menu = document.getElementById('trainMenu');
-      return { sheets, loadedRetired, appW: app.width, vw: innerWidth, visibleOld, headH: head.getBoundingClientRect().height, menuInHeader: !!head.querySelector('#trainMenu'), navStyle: getComputedStyle(document.querySelector('#tabs > button.active')).backgroundImage };
+      return { sheets, loadedRetired, appW: app.width, vw: innerWidth, visibleOld, headH: hb.height, headW: hb.width, headPos: getComputedStyle(head).position, vh: innerHeight, mainL: document.querySelector('main').getBoundingClientRect().left, menuInHeader: !!head.querySelector('#trainMenu'), navStyle: getComputedStyle(document.querySelector('#tabs > button.active')).backgroundImage };
     })()`);
     expect(r.loadedRetired.length === 0, 'retired stylesheets still loaded: ' + r.loadedRetired.join(','));
     expect(r.sheets.includes('css/rebuilt.css'), 'rebuilt.css loaded');
     expect(r.appW >= r.vw - 20, `app should be full width: ${r.appW} vs ${r.vw}`);
     expect(r.visibleOld.length === 0, 'old cartoon layers visible: ' + r.visibleOld.join(','));
-    expect(r.headH <= 68, 'editorial header compact: ' + r.headH);
+    if (r.headPos === 'fixed') {
+      expect(r.headW >= 180 && r.headW <= 250 && r.headH >= r.vh - 2, 'sidebar rail sized: ' + r.headW + 'x' + r.headH);
+      expect(r.mainL >= r.headW - 1, 'content clears sidebar: ' + r.mainL + ' vs ' + r.headW);
+    } else expect(r.headH <= 68, 'editorial header compact: ' + r.headH);
     expect(!r.menuInHeader, 'train menu must live outside header (backdrop-filter containing block bug)');
-    expect(r.navStyle === 'none', 'active nav should be underline, not gradient pill: ' + r.navStyle);
+    if (r.headPos !== 'fixed') expect(r.navStyle === 'none', 'active nav should be underline, not gradient pill: ' + r.navStyle);
   });
 
   await t('scene canvases are painted with non-uniform pixel content', async () => {
@@ -72,11 +76,14 @@ module.exports = async function visualSuite(ctx, t, options = {}) {
         const c = sec.querySelector(':scope > canvas.scene-canvas');
         const cb = c.getBoundingClientRect();
         const sb = sec.getBoundingClientRect();
-        return { secH: Math.round(sb.height), top: Math.round(cb.top), bottom: Math.round(cb.bottom), h: Math.round(cb.height), w: Math.round(cb.width), vh: innerHeight, vw: innerWidth, fit: getComputedStyle(c).objectFit };
+        const head = document.querySelector('.site-head');
+        const railW = getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().width : 0;
+        return { secH: Math.round(sb.height), top: Math.round(cb.top), bottom: Math.round(cb.bottom), h: Math.round(cb.height), w: Math.round(cb.width), vh: innerHeight, vw: innerWidth, railW, fit: getComputedStyle(c).objectFit };
       })()`);
       expect(r.fit === 'cover', tab + ' canvas uses object-fit cover');
-      expect(r.w >= r.vw - 20, tab + ' canvas width covers viewport: ' + r.w);
-      expect(r.h <= r.vh - 54 && r.h >= 600, tab + ' canvas height should match visible viewport, not full scrolling section: ' + r.h + ' (vh ' + r.vh + ')');
+      expect(r.w >= r.vw - r.railW - 20, tab + ' canvas width covers content viewport: ' + r.w);
+      const maxH = r.railW ? r.vh : r.vh - 54;
+      expect(r.h <= maxH && r.h >= 600, tab + ' canvas height should match visible viewport, not full scrolling section: ' + r.h + ' (vh ' + r.vh + ')');
       expect(r.bottom <= r.vh + 2, tab + ' canvas bottom inside viewport: ' + r.bottom);
       if (r.secH > r.vh) expect(r.h < r.secH, tab + ' canvas must not stretch to scrolling section height (' + r.h + ' vs ' + r.secH + ')');
     }
