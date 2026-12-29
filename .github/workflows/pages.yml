@@ -1,4 +1,4 @@
-name: Deploy CountLab to GitHub Pages
+name: Deploy Casino to GitHub Pages
 
 on:
   push:

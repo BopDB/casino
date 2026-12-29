@@ -1,17 +1,11 @@
-# Local rollback snapshots
+# Local rollback snapshots / archives
 backups/
 *.zip
-
-# Raw research images (reference-only, never deployed or embedded)
-references/raw/
 
 # OS / editor cruft
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# E2E run artifacts (screenshots/reports); baselines live in tests/baseline/
-tests/artifacts/
 
 # Dependencies if tooling is added later
 node_modules/
