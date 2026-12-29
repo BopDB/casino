@@ -377,6 +377,49 @@ module.exports = async function logicSuite(ctx, t) {
     expect(r.hasBody, 'lobby content rendered');
   });
 
+  await t('table setup: customize players/seat/atmosphere, randomize, persist and redraw', async () => {
+    await load('#/baccarat');
+    const r = await page.eval(`(async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const btn = document.querySelector('#tab-baccarat .scene-setup-btn');
+      if (!btn) return { missing: true };
+      btn.click(); await sleep(120);
+      const panel = document.getElementById('sceneSetupPanel');
+      const opened = !panel.hidden;
+      const fields = [...panel.querySelectorAll('.sp-seg')].map(s => s.dataset.field);
+      panel.querySelector('[data-field="players"] button[data-val="6"]').click(); await sleep(120);
+      const stillOpen = !panel.hidden;
+      panel.querySelector('[data-field="seat"] button[data-val="last"]').click(); await sleep(100);
+      panel.querySelector('[data-field="atmosphere"] button[data-val="busy"]').click(); await sleep(120);
+      const seat = document.querySelector('#tab-baccarat .sp-seat')?.textContent;
+      const count = document.querySelector('#tab-baccarat .sp-count')?.textContent;
+      const canvas = document.querySelector('#tab-baccarat > canvas.scene-canvas');
+      const before = canvas.toDataURL();
+      panel.querySelector('.sp-random').click(); await sleep(150);
+      const after = canvas.toDataURL();
+      const stored = JSON.parse(localStorage.getItem('countlab_scene_prefs_v2') || '{}');
+      panel.querySelector('.sp-done').click(); await sleep(80);
+      return { opened, fields, stillOpen, seat, count, redrawn: before !== after, storedPlayers: stored['tab-baccarat']?.players, closed: panel.hidden };
+    })()`);
+    expect(!r.missing, 'Table setup button injected on Baccarat');
+    expect(r.opened && r.stillOpen && r.closed, 'panel opens, stays open across option clicks, closes');
+    expect(r.fields.includes('players') && r.fields.includes('seat') && r.fields.includes('atmosphere'), 'all setup fields present: ' + r.fields);
+    eq(r.seat, 'Third base', 'seat label updates');
+    includes(r.count, '5 other players', 'patron count updates');
+    expect(r.redrawn, 'randomize redraws the scene canvas');
+    expect(r.storedPlayers >= 1, 'preference persisted');
+  });
+
+  await t('table setup: scene options exist on every table/machine page', async () => {
+    const out = [];
+    for (const tb of ['table', 'baccarat', 'craps', 'roulette', 'videopoker', 'threecard', 'slots']) {
+      await page.eval(`showTab(${JSON.stringify(tb)})`);
+      await ctx.sleep(90);
+      out.push(await page.eval(`({ tb: ${JSON.stringify(tb)}, btn: !!document.querySelector('main > section.tab.active .scene-setup-btn'), title: document.querySelector('main > section.tab.active .scene-setup-btn')?.textContent })`));
+    }
+    for (const x of out) { expect(x.btn, 'setup button present on ' + x.tb); expect(x.title && x.title.length > 3, 'setup label on ' + x.tb); }
+  });
+
   await t('app runtime: no console errors after full logic session', async () => {
     eq(page.consoleErrors.length, 0, 'console errors: ' + page.consoleErrors.join(' | '));
     eq(page.exceptions.length, 0, 'exceptions: ' + page.exceptions.join(' | '));

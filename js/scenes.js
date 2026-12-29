@@ -232,21 +232,67 @@
     ctx.restore();
   }
 
-  function drawTableScene(ctx, theme, kind) {
+  const PREF_KEY = 'countlab_scene_prefs_v2';
+  const SCENE_GAMES = {
+    'tab-table': { title: 'Blackjack table', playersKey: 'players', playersLabel: 'Seat & felt players (incl. you)', seat: true },
+    'tab-baccarat': { title: 'Baccarat table', playersKey: 'players', playersLabel: 'Players at the table (incl. you)', seat: true },
+    'tab-roulette': { title: 'Roulette table', playersKey: 'players', playersLabel: 'Players at the table (incl. you)', seat: true },
+    'tab-threecard': { title: '3-Card Poker table', playersKey: 'players', playersLabel: 'Players at the table (incl. you)', seat: true },
+    'tab-craps': { title: 'Bubble craps floor', playersKey: 'bystanders', playersLabel: 'Passers-by on the floor', seat: false },
+    'tab-slots': { title: 'Slot floor', playersKey: 'neighbors', playersLabel: 'Players at nearby machines', seat: false },
+    'tab-videopoker': { title: 'Video poker lounge', playersKey: 'neighbors', playersLabel: 'Players at nearby machines', seat: false }
+  };
+  const DEFAULT_GAME_PREFS = { players: 3, bystanders: 2, neighbors: 2, seat: 'middle', atmosphere: 'standard', seed: 1 };
+  let scenePrefs = {};
+  try { scenePrefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}; } catch (e) { scenePrefs = {}; }
+  function saveScenePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(scenePrefs)); } catch (e) {} }
+  function prefsFor(id) {
+    const cfg = SCENE_GAMES[id]; if (!cfg) return DEFAULT_GAME_PREFS;
+    const p = Object.assign({}, DEFAULT_GAME_PREFS, scenePrefs[id] || {});
+    p.players = Math.max(1, Math.min(6, +p.players || 3));
+    p.bystanders = Math.max(0, Math.min(4, +p.bystanders || 0));
+    p.neighbors = Math.max(0, Math.min(4, +p.neighbors || 0));
+    if (!['first', 'middle', 'last'].includes(p.seat)) p.seat = 'middle';
+    if (!['quiet', 'standard', 'busy'].includes(p.atmosphere)) p.atmosphere = 'standard';
+    return p;
+  }
+  function seededShuffle(arr, seed) {
+    const a = arr.slice(); let s = (seed | 0) || 1;
+    for (let i = a.length - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) | 0; const j = (s >>> 0) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function drawTableScene(ctx, theme, kind, p) {
+    p = p || DEFAULT_GAME_PREFS;
     drawRoom(ctx, theme);
     let dy, py, ds, ps;
     if (kind === 'blackjack') { dy = 150; py = 190; ds = 1.0; ps = 1.0; }
-    else if (kind === 'craps') { dy = 165; py = 205; ds = 1.0; ps = 1.0; }
     else { dy = 28; py = 40; ds = 0.78; ps = 0.8; }
-    // warm spotlight behind the dealer
-    glow(ctx, 800, dy + 90, 320, 'rgba(255,190,110,ALPHA)', 0.34);
-    // far blurred patrons at the rail
-    drawPerson(ctx, 215, py, ps, kind === 'baccarat' ? 'woman' : 'man', false);
-    drawPerson(ctx, 1385, py + 6, ps, kind === 'baccarat' ? 'man' : 'woman', true);
+    const busy = p.atmosphere === 'busy';
+    glow(ctx, 800, dy + 90, 320, 'rgba(255,190,110,ALPHA)', busy ? 0.42 : p.atmosphere === 'quiet' ? 0.27 : 0.34);
+    // seated patrons around the felt: configurable count + randomized people from seed
+    const count = Math.max(0, Math.min(5, (p.players == null ? 3 : p.players) - 1));
+    const types = seededShuffle(['man', 'woman', 'man', 'woman', 'man'], p.seed || 1);
+    const spots = [
+      [215, py, ps, false], [1385, py + 6, ps, true],
+      [368, py - 10, ps * 0.9, false], [1232, py - 4, ps * 0.9, true],
+      [505, py - 22, ps * 0.8, false]
+    ];
+    for (let i = 0; i < count; i++) {
+      const [x, y, s, flip] = spots[i];
+      drawPerson(ctx, x, y, s, types[i % types.length], flip);
+    }
+    // ambient background life based on atmosphere
+    if (busy) {
+      drawPerson(ctx, 590, py - 46, ps * 0.55, types[0], false);
+      drawPerson(ctx, 1010, py - 46, ps * 0.55, types[1], true);
+      drawPerson(ctx, 160, py - 30, ps * 0.6, types[2], false);
+      drawPerson(ctx, 1440, py - 30, ps * 0.6, types[3], true);
+    }
     // dealer centred behind the felt
     drawPerson(ctx, 800, dy, ds, 'dealer', false);
     // warm table pool
-    glow(ctx, 800, 500, 620, 'rgba(255,196,120,ALPHA)', 0.18);
+    glow(ctx, 800, 500, 620, 'rgba(255,196,120,ALPHA)', busy ? 0.23 : 0.18);
     vignette(ctx, 0.9);
     grain(ctx);
   }
@@ -274,7 +320,8 @@
     grain(ctx);
   }
 
-  function drawSlots(ctx) {
+  function drawSlots(ctx, p) {
+    p = p || DEFAULT_GAME_PREFS;
     ctx.fillStyle = grad(ctx, 0, 0, 0, 900, [[0, '#1a0b2d'], [0.45, '#0c0617'], [1, '#040207']]);
     ctx.fillRect(0, 0, 1600, 900);
     // ceiling wash + neon cove lines
@@ -305,11 +352,18 @@
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16;
     [[260, 420, 480, 180, '#ff3fbf'], [1340, 400, 480, 180, '#7a5cff']].forEach(([cx, cy, rx, ry, col]) => { const g = ctx.createRadialGradient(cx, 830, 10, cx, 830, rx); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, 850, rx, 60, 0, 0, 7); ctx.fill(); });
     ctx.restore();
+    // neighbours seated at adjacent machines (customizable)
+    const nb = Math.max(0, Math.min(4, p.neighbors == null ? 2 : p.neighbors));
+    const nt = seededShuffle(['man', 'woman', 'man', 'woman'], p.seed || 1);
+    const nspots = [[95, 500, 0.86, false], [1505, 500, 0.86, true], [230, 455, 0.68, false], [1370, 455, 0.68, true]];
+    for (let i = 0; i < nb; i++) { const [x, y, s, f] = nspots[i]; drawPerson(ctx, x, y, s, nt[i % nt.length], f); }
+    if (p.atmosphere === 'busy') bokeh(ctx, [[430, 620, '#ff5cd6', 12, 0.35], [1170, 640, '#35d6ff', 10, 0.35]]);
     vignette(ctx, 0.82);
     grain(ctx);
   }
 
-  function drawCrapsFloor(ctx) {
+  function drawCrapsFloor(ctx, p) {
+    p = p || DEFAULT_GAME_PREFS;
     // A standalone modern bubble-craps cabinet sits on the casino floor — no dealer, no table crowd.
     ctx.fillStyle = grad(ctx, 0, 0, 0, 900, [[0, '#100a1d'], [0.45, '#0a0812'], [1, '#040308']]);
     ctx.fillRect(0, 0, 1600, 900);
@@ -337,6 +391,12 @@
     ctx.fillStyle = grad(ctx, 0, 0, 1600, 0, [[0, 'rgba(255,80,200,.14)'], [0.5, 'rgba(255,180,100,.06)'], [1, 'rgba(90,110,255,.14)']]);
     ctx.fillRect(0, 760, 1600, 140);
     ctx.restore();
+    // distant passers-by on the floor — never at the machine itself (standalone bubble craps)
+    const by = Math.max(0, Math.min(4, p.bystanders == null ? 2 : p.bystanders));
+    const bt = seededShuffle(['man', 'woman', 'man', 'woman'], p.seed || 1);
+    const bspots = [[95, 360, 0.62, false], [1505, 360, 0.62, true], [420, 300, 0.5, false], [1180, 300, 0.5, true]];
+    for (let i = 0; i < by; i++) { const [x, y, s, f] = bspots[i]; drawPerson(ctx, x, y, s, bt[i % bt.length], f); }
+    if (p.atmosphere === 'busy') bokeh(ctx, [[310, 560, '#ff5cd6', 12, 0.3], [1290, 560, '#35d6ff', 12, 0.3], [700, 180, '#ffd28a', 8, 0.3]]);
     vignette(ctx, 0.88);
     grain(ctx);
   }
@@ -354,11 +414,17 @@
       '<path d="M64 68 C80 72 104 80 122 90" fill="none" stroke="#6f452d" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>';
   }
 
-  function drawLounge(ctx) {
+  function drawLounge(ctx, p) {
+    p = p || DEFAULT_GAME_PREFS;
     drawRoom(ctx, 'cobalt');
     // softer, amber lounge feel
     glow(ctx, 800, 200, 680, 'rgba(255,196,120,ALPHA)', 0.26);
     bokeh(ctx, [[260, 280, '#ffd085', 10, 0.45], [430, 190, '#ffdca0', 6, 0.35], [1180, 230, '#ffd085', 9, 0.4], [1320, 340, '#ffb45e', 12, 0.42], [760, 130, '#ffe0a8', 9, 0.4]]);
+    const nb = Math.max(0, Math.min(4, p.neighbors == null ? 2 : p.neighbors));
+    const nt = seededShuffle(['woman', 'man', 'woman', 'man'], p.seed || 1);
+    const nspots = [[105, 455, 0.84, false], [1495, 455, 0.84, true], [235, 420, 0.64, false], [1365, 420, 0.64, true]];
+    for (let i = 0; i < nb; i++) { const [x, y, s, f] = nspots[i]; drawPerson(ctx, x, y, s, nt[i % nt.length], f); }
+    if (p.atmosphere === 'busy') bokeh(ctx, [[340, 520, '#ffd085', 11, 0.4], [1260, 520, '#ffb45e', 11, 0.4]]);
     vignette(ctx, 0.9);
     grain(ctx);
   }
@@ -421,19 +487,19 @@
   }
 
   const kinds = {
-    'tab-casino': () => drawFloor,
-    'tab-leaderboard': () => drawSalon,
-    'tab-table': () => (ctx) => drawTableScene(ctx, 'emerald', 'blackjack'),
-    'tab-baccarat': () => (ctx) => drawTableScene(ctx, 'cobalt', 'baccarat'),
-    'tab-craps': () => drawCrapsFloor,
-    'tab-roulette': () => (ctx) => drawTableScene(ctx, 'emerald', 'roulette'),
-    'tab-threecard': () => (ctx) => drawTableScene(ctx, 'emerald', 'threecard'),
-    'tab-videopoker': () => drawLounge,
-    'tab-slots': () => drawSlots,
-    'tab-learn': () => drawSalon,
-    'tab-sprint': () => drawSalon,
-    'tab-count': () => drawSalon,
-    'tab-truecount': () => drawSalon
+    'tab-casino': (ctx) => drawFloor(ctx),
+    'tab-leaderboard': (ctx) => drawSalon(ctx),
+    'tab-table': (ctx, p) => drawTableScene(ctx, 'emerald', 'blackjack', p),
+    'tab-baccarat': (ctx, p) => drawTableScene(ctx, 'cobalt', 'baccarat', p),
+    'tab-craps': (ctx, p) => drawCrapsFloor(ctx, p),
+    'tab-roulette': (ctx, p) => drawTableScene(ctx, 'emerald', 'roulette', p),
+    'tab-threecard': (ctx, p) => drawTableScene(ctx, 'emerald', 'threecard', p),
+    'tab-videopoker': (ctx, p) => drawLounge(ctx, p),
+    'tab-slots': (ctx, p) => drawSlots(ctx, p),
+    'tab-learn': (ctx) => drawSalon(ctx),
+    'tab-sprint': (ctx) => drawSalon(ctx),
+    'tab-count': (ctx) => drawSalon(ctx),
+    'tab-truecount': (ctx) => drawSalon(ctx)
   };
 
   function paint(id, force) {
@@ -450,7 +516,7 @@
     if (cv.dataset.painted === '1' && !force) return;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, 1600, 900);
-    kinds[id]()(ctx);
+    kinds[id](ctx, prefsFor(id));
     cv.dataset.painted = '1';
   }
 
@@ -477,6 +543,115 @@
       d.innerHTML = handSVG(i + 1);
       cab.appendChild(d);
     });
+
+    /* ---------- Table / Seat customisation UI (all games) ---------- */
+    const SEAT_LABELS = { first: 'First base', middle: 'Middle seat', last: 'Third base' };
+    const panel = document.createElement('div');
+    panel.className = 'scene-panel';
+    panel.id = 'sceneSetupPanel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Table setup');
+    document.body.appendChild(panel);
+    let panelGame = null;
+
+    function updateSeatMarkers() {
+      document.querySelectorAll('.seat-presence').forEach(el => {
+        const id = el.dataset.game;
+        const p = prefsFor(id);
+        const txt = el.querySelector('.sp-seat');
+        const count = el.querySelector('.sp-count');
+        if (txt) txt.textContent = SEAT_LABELS[p.seat] || 'Middle seat';
+        if (count) count.textContent = (p.players - 1) + (p.players - 1 === 1 ? ' other player' : ' other players') + ' at the felt';
+      });
+    }
+    Object.keys(SCENE_GAMES).forEach(id => {
+      const sec = document.getElementById(id); if (!sec) return;
+      const toolbar = sec.querySelector('.game-toolbar');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost small gt-btn scene-setup-btn';
+      btn.textContent = id === 'tab-table' ? 'Scene setup' : 'Table setup';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openPanel(id, btn); });
+      if (toolbar) toolbar.appendChild(btn);
+      if (SCENE_GAMES[id].seat) {
+        const sp = document.createElement('div');
+        sp.className = 'seat-presence';
+        sp.dataset.game = id;
+        sp.innerHTML = '<span class="sp-chips" aria-hidden="true"><i></i><i></i><i></i></span><span class="sp-copy"><b>Your seat</b><em class="sp-seat"></em><small class="sp-count"></small></span>';
+        const host = sec.querySelector('.game-shell') || sec;
+        host.appendChild(sp);
+      }
+    });
+    updateSeatMarkers();
+
+    function renderPanel(game, focusBtn) {
+      const cfg = SCENE_GAMES[game]; const p = prefsFor(game);
+      const key = cfg.playersKey;
+      const max = key === 'players' ? 6 : 4, min = key === 'players' ? 1 : 0;
+      let html = '<div class="sp-head"><div><p class="eyebrow">Immersion</p><h3>' + cfg.title + '</h3></div><button type="button" class="sp-close" aria-label="Close table setup">×</button></div>';
+      html += '<div class="sp-field"><span class="sp-label">' + cfg.playersLabel + '</span><div class="sp-seg" data-field="' + key + '">';
+      for (let i = min; i <= max; i++) html += '<button type="button" data-val="' + i + '" class="' + (p[key] === i ? 'on' : '') + '">' + i + '</button>';
+      html += '</div></div>';
+      if (cfg.seat) {
+        html += '<div class="sp-field"><span class="sp-label">Your seat</span><div class="sp-seg" data-field="seat">';
+        ['first', 'middle', 'last'].forEach(v => { html += '<button type="button" data-val="' + v + '" class="' + (p.seat === v ? 'on' : '') + '">' + SEAT_LABELS[v].replace(' seat', '').replace(' base', '') + '</button>'; });
+        html += '</div></div>';
+      }
+      html += '<div class="sp-field"><span class="sp-label">Room atmosphere</span><div class="sp-seg" data-field="atmosphere">';
+      [['quiet', 'Quiet'], ['standard', 'Standard'], ['busy', 'Busy']].forEach(([v, l]) => { html += '<button type="button" data-val="' + v + '" class="' + (p.atmosphere === v ? 'on' : '') + '">' + l + '</button>'; });
+      html += '</div></div>';
+      html += '<div class="sp-actions"><button type="button" class="btn ghost small sp-random">Randomize table</button><button type="button" class="btn primary small sp-done">Done</button></div>';
+      html += '<p class="sp-note">Prefs are saved on this device and redraw the first-person scene instantly. Real blackjack seats still use Table setup.</p>';
+      panel.innerHTML = html;
+      panel.querySelector('.sp-close').addEventListener('click', (e) => { e.stopPropagation(); closePanel(); });
+      panel.querySelector('.sp-done').addEventListener('click', (e) => { e.stopPropagation(); closePanel(); });
+      panel.querySelectorAll('.sp-seg').forEach(seg => seg.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('button[data-val]'); if (!b) return;
+        const field = seg.dataset.field;
+        const raw = b.dataset.val;
+        const val = (field === 'seat' || field === 'atmosphere') ? raw : +raw;
+        const cur = Object.assign({}, prefsFor(panelGame), { [field]: val });
+        scenePrefs[panelGame] = cur; saveScenePrefs();
+        paint(panelGame, true); updateSeatMarkers();
+        renderPanel(panelGame, b);
+      }));
+      panel.querySelector('.sp-random').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = Object.assign({}, prefsFor(panelGame));
+        cur.players = 1 + Math.floor(Math.random() * 6);
+        cur.bystanders = Math.floor(Math.random() * 5);
+        cur.neighbors = Math.floor(Math.random() * 5);
+        const seats = ['first', 'middle', 'last']; cur.seat = seats[Math.floor(Math.random() * seats.length)];
+        const moods = ['quiet', 'standard', 'busy']; cur.atmosphere = moods[Math.floor(Math.random() * moods.length)];
+        cur.seed = Math.floor(Math.random() * 99999) + 1;
+        scenePrefs[panelGame] = cur; saveScenePrefs();
+        paint(panelGame, true); updateSeatMarkers();
+        renderPanel(panelGame);
+      });
+      if (focusBtn) { try { panel.querySelector('.sp-close').focus(); } catch (e) {} }
+    }
+    function openPanel(game, trigger) {
+      panelGame = game;
+      renderPanel(game);
+      panel.hidden = false;
+      panel.dataset.game = game;
+      panelsTrigger = trigger || null;
+    }
+    let panelsTrigger = null;
+    function closePanel() {
+      panel.hidden = true;
+      if (panelsTrigger && panelsTrigger.focus) { try { panelsTrigger.focus(); } catch (e) {} }
+    }
+    document.addEventListener('click', e => {
+      if (panel.hidden) return;
+      if (panel.contains(e.target) || (e.target.closest && e.target.closest('.scene-setup-btn'))) return;
+      closePanel();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
 
     /* Train dropdown: menu is outside header (fixed coordinates are viewport-relative) */
     const btn = document.getElementById('navTrain');

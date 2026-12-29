@@ -939,3 +939,47 @@ footer .linkbtn,footer button,footer a{color:#c3ab7e!important;background:none!i
 @media (max-width:1024px){
   .player-hand{display:none}
 }
+
+/* ---------- Table / seat customisation (immersion) ---------- */
+.scene-panel{
+  position:fixed;right:24px;top:86px;z-index:260;width:342px;max-width:calc(100vw - 28px);
+  padding:18px 18px 14px;border-radius:6px;border:1px solid rgba(200,164,92,.42);
+  background:linear-gradient(180deg,rgba(15,19,23,.985),rgba(7,9,12,.995));
+  box-shadow:0 34px 80px -20px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,240,210,.09);
+  color:#efe6d5;backdrop-filter:blur(14px);
+}
+.scene-panel[hidden]{display:none!important}
+.scene-panel .sp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.scene-panel .sp-head h3{margin:0;font-size:22px;font-weight:500;color:#fbf2e1}
+.scene-panel .sp-close{background:none;border:0;color:#b7ab96;font-size:22px;line-height:1;cursor:pointer;padding:0 2px}
+.scene-panel .sp-close:hover{color:#fff}
+.scene-panel .sp-field{margin:0 0 13px}
+.scene-panel .sp-label{display:block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#b6aa94;font-weight:600;margin-bottom:6px}
+.scene-panel .sp-seg{display:flex;flex-wrap:wrap;gap:5px}
+.scene-panel .sp-seg button{
+  border:1px solid rgba(244,233,214,.2);border-radius:3px;background:rgba(255,255,255,.035);color:#d9cfba;
+  min-width:34px;padding:6px 11px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;
+}
+.scene-panel .sp-seg button:hover{border-color:rgba(200,164,92,.65);color:#fff}
+.scene-panel .sp-seg button.on{background:linear-gradient(180deg,#ecd098,#c8a45c);color:#1a1206;border-color:#f5deb0;font-weight:700}
+.scene-panel .sp-actions{display:flex;justify-content:space-between;gap:8px;margin-top:15px}
+.scene-panel .sp-note{margin:10px 0 0;font-size:10px;line-height:1.5;color:#8f8574}
+.scene-setup-btn{display:inline-flex!important}
+.seat-presence{
+  position:absolute;left:34px;top:150px;z-index:16;display:flex;align-items:center;gap:9px;
+  padding:6px 12px 6px 9px;border-radius:2px;border:1px solid rgba(200,164,92,.34);
+  background:linear-gradient(180deg,rgba(10,13,16,.8),rgba(5,7,9,.84));backdrop-filter:blur(8px);
+  pointer-events:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.9);
+}
+.seat-presence .sp-chips{position:relative;display:block;width:28px;height:26px;flex:none}
+.seat-presence .sp-chips i{position:absolute;left:2px;bottom:0;width:24px;height:8px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#f2e4c8 0 10%,#b32631 12% 58%,#5c1218 60%);border:1px dashed rgba(255,240,210,.55);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.seat-presence .sp-chips i:nth-child(2){bottom:5px;background:radial-gradient(ellipse at 50% 40%,#f2e4c8 0 10%,#1f7a4d 12% 58%,#0d3c25 60%)}
+.seat-presence .sp-chips i:nth-child(3){bottom:10px;background:radial-gradient(ellipse at 50% 40%,#f2e4c8 0 10%,#c1963f 12% 58%,#65491a 60%)}
+.seat-presence .sp-copy{display:flex;flex-direction:column;line-height:1.15}
+.seat-presence .sp-copy b{font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.seat-presence .sp-copy em{font-style:normal;font-family:var(--font-display);font-size:14px;color:#fbf1df}
+.seat-presence .sp-copy small{font-size:9px;color:#9d9280;margin-top:1px}
+@media (max-width:760px){
+  .seat-presence{display:none}
+  .scene-panel{right:10px;left:10px;top:66px;width:auto}
+}
