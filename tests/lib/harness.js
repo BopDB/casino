@@ -74,6 +74,8 @@ class Page {
   }
   async init() {
     await this.send('Page.enable'); await this.send('Runtime.enable'); await this.send('Network.enable');
+    // Never read or write the public live leaderboard during tests (keeps test data out of production).
+    try { await this.send('Network.setBlockedURLs', { urls: ['*jsonstorage.com*'] }); } catch (e) {}
     try { await this.send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
   }
   send(method, params = {}) { return this.cdp._send(method, params, this.sessionId); }

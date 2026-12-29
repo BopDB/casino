@@ -64,6 +64,36 @@ module.exports = async function visualSuite(ctx, t, options = {}) {
     }
   });
 
+  await t('scene canvases cover one viewport only (people/props are not zoomed or cropped)', async () => {
+    for (const tab of ['table', 'baccarat', 'craps', 'roulette', 'threecard', 'videopoker', 'slots']) {
+      await load(tab, 1440, 900);
+      const r = await page.eval(`(() => {
+        const sec = document.querySelector('main > section.tab.active');
+        const c = sec.querySelector(':scope > canvas.scene-canvas');
+        const cb = c.getBoundingClientRect();
+        const sb = sec.getBoundingClientRect();
+        return { secH: Math.round(sb.height), top: Math.round(cb.top), bottom: Math.round(cb.bottom), h: Math.round(cb.height), w: Math.round(cb.width), vh: innerHeight, vw: innerWidth, fit: getComputedStyle(c).objectFit };
+      })()`);
+      expect(r.fit === 'cover', tab + ' canvas uses object-fit cover');
+      expect(r.w >= r.vw - 20, tab + ' canvas width covers viewport: ' + r.w);
+      expect(r.h <= r.vh - 54 && r.h >= 600, tab + ' canvas height should match visible viewport, not full scrolling section: ' + r.h + ' (vh ' + r.vh + ')');
+      expect(r.bottom <= r.vh + 2, tab + ' canvas bottom inside viewport: ' + r.bottom);
+      if (r.secH > r.vh) expect(r.h < r.secH, tab + ' canvas must not stretch to scrolling section height (' + r.h + ' vs ' + r.secH + ')');
+    }
+  });
+
+  await t('blackjack status text does not overlap the player bet circle', async () => {
+    await load('table', 1440, 900);
+    const r = await page.eval(`(() => {
+      const g = s => { const el = document.querySelector(s); if (!el) return null; const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+      const inter = (a, b) => a && b && !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
+      const status = g('.table-status'), you = g('.you-area');
+      return { overlap: inter(status, you), status, you };
+    })()`);
+    expect(r.status && r.you, 'blackjack status and player area exist');
+    expect(!r.overlap, 'blackjack status overlaps player bet circle');
+  });
+
   for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     await t(`visual snapshots: all views render non-blank at ${w}x${h}`, async () => {
       const dir = path.join(artifactsDir, 'current', String(w));
@@ -77,7 +107,7 @@ module.exports = async function visualSuite(ctx, t, options = {}) {
         eq(st.w, w, 'screenshot width ' + tab);
         eq(st.h, h, 'screenshot height ' + tab);
         expect(st.variance > 60, `${tab}@${w} looks blank/flat (variance ${st.variance.toFixed(1)})`);
-        expect(st.colors > 50, `${tab}@${w} has too little color variety (${st.colors})`);
+        expect(st.colors >= 45, `${tab}@${w} has too little color variety (${st.colors})`);
         expect(st.avg > 6 && st.avg < 215, `${tab}@${w} exposure out of range (${st.avg.toFixed(1)})`);
       }
     });

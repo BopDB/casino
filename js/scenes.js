@@ -232,16 +232,17 @@
 
   function drawTableScene(ctx, theme, kind) {
     drawRoom(ctx, theme);
-    const high = kind === 'blackjack' || kind === 'craps';
-    const dy = kind === 'blackjack' ? 182 : kind === 'craps' ? 228 : 132;
-    const py = kind === 'blackjack' ? 242 : kind === 'craps' ? 264 : 168;
+    let dy, py, ds, ps;
+    if (kind === 'blackjack') { dy = 150; py = 190; ds = 1.0; ps = 1.0; }
+    else if (kind === 'craps') { dy = 165; py = 205; ds = 1.0; ps = 1.0; }
+    else { dy = 28; py = 40; ds = 0.78; ps = 0.8; }
     // warm spotlight behind the dealer
-    glow(ctx, 800, dy + 90, 300, 'rgba(255,190,110,ALPHA)', 0.3);
+    glow(ctx, 800, dy + 90, 320, 'rgba(255,190,110,ALPHA)', 0.34);
     // far blurred patrons at the rail
-    drawPerson(ctx, 220, py, 1.02, kind === 'baccarat' ? 'woman' : 'man', false);
-    drawPerson(ctx, 1380, py + 8, 1.02, kind === 'baccarat' ? 'man' : 'woman', true);
+    drawPerson(ctx, 215, py, ps, kind === 'baccarat' ? 'woman' : 'man', false);
+    drawPerson(ctx, 1385, py + 6, ps, kind === 'baccarat' ? 'man' : 'woman', true);
     // dealer centred behind the felt
-    drawPerson(ctx, 800, dy, high ? 1.1 : 0.98, 'dealer', false);
+    drawPerson(ctx, 800, dy, ds, 'dealer', false);
     // warm table pool
     glow(ctx, 800, 500, 620, 'rgba(255,196,120,ALPHA)', 0.18);
     vignette(ctx, 0.9);

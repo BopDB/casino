@@ -44,7 +44,7 @@ p{margin:0 0 1em}
 
 /* ---------------- HEADER ---------------- */
 .site-head{
-  position:sticky;top:0;z-index:80;display:block;margin:0;padding:0;border:0;border-radius:0;
+  position:sticky;top:0;z-index:80;display:block;margin:0!important;padding:0;border:0;border-radius:0;
   background:linear-gradient(180deg,rgba(5,8,10,.94) 0%,rgba(5,8,10,.72) 72%,rgba(5,8,10,0) 100%);
   backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
   box-shadow:none;
@@ -106,7 +106,7 @@ main{display:block;position:relative}
 .tab{display:none;position:relative;isolation:isolate;overflow:hidden}
 .tab.active{display:block}
 .tab > .scene-canvas{
-  position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none;
+  position:absolute;top:0;left:0;right:0;bottom:auto;width:100%;height:calc(100vh - 62px);min-height:620px;z-index:0;display:block;pointer-events:none;
   object-fit:cover;object-position:center;background:#05080a;
 }
 .tab > .scene-canvas + *{position:relative;z-index:2}
@@ -344,7 +344,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
 #tab-table .game-shell{height:auto;min-height:calc(100vh - 62px)}
 #tab-table .table-layout{display:flex;flex-direction:column;gap:0}
 #tab-table .table-panel{
-  position:relative;height:calc(100vh - 74px);min-height:700px;padding:0!important;margin:0;overflow:hidden;
+  position:relative;height:calc(100vh - 62px);min-height:700px;padding:0!important;margin:0;overflow:hidden;
   background:none!important;border:0!important;box-shadow:none!important;
 }
 #tab-table .table-console{
@@ -375,7 +375,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
 #tab-table .iron-hud em{display:block;font-style:normal;font-size:9.5px;color:#9c9280}
 #tab-table .iron-tag{display:none}
 #tab-table .felt{
-  position:relative!important;width:100%!important;height:calc(100vh - 76px)!important;min-height:700px!important;
+  position:relative!important;width:100%!important;height:calc(100vh - 62px)!important;min-height:700px!important;
   aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important;overflow:hidden!important;container-type:inline-size;
 }
@@ -405,12 +405,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
 #tab-table .tray-guide-chip,.scene-chip:not(.scene-chip-lost):not(.book-chip){display:none!important}
 #tab-table .dealer-hand-wrap{top:36%!important;z-index:7}
 #tab-table .seat-total{background:rgba(4,8,10,.72)!important;border:1px solid rgba(244,233,214,.18)!important;color:#f8e8c5!important}
-#tab-table .you-area{bottom:11%!important;z-index:9}
+#tab-table .you-area{bottom:24%!important;z-index:9}
 #tab-table .you-tag{background:var(--gold)!important;color:#1a1206!important;border-radius:1px!important}
 #tab-table .you-seat,.you-net{font-size:9px!important;letter-spacing:.08em;text-transform:uppercase;color:#e8d9be!important}
 #tab-table .you-area .hbox{border-radius:2px!important;border-color:rgba(255,228,170,.35)!important;background:rgba(5,10,8,.38)!important}
-#tab-table .scene-bottom{bottom:66px!important;z-index:10}
-#tab-table .table-status{color:#f2e5cb!important;font-size:12.5px!important;text-shadow:0 2px 10px rgba(0,0,0,.9);font-weight:500}
+#tab-table .scene-bottom{bottom:82px!important;z-index:10}
+#tab-table .table-status{color:#f2e5cb!important;font-size:11.5px!important;text-shadow:0 2px 10px rgba(0,0,0,.9);font-weight:500;background:rgba(4,8,7,.58);padding:5px 16px;border:1px solid rgba(244,233,214,.12);backdrop-filter:blur(6px)}
 #tab-table .action-bar .act{border-radius:2px!important;border:1px solid rgba(255,232,180,.4)!important;background:linear-gradient(180deg,rgba(31,23,11,.92),rgba(11,8,3,.95))!important;color:#fbf2e0!important;box-shadow:0 12px 24px -14px rgba(0,0,0,.9)!important}
 #tab-table .action-bar .act:hover{border-color:#f1d699!important;background:linear-gradient(180deg,rgba(66,48,20,.95),rgba(18,12,5,.96))!important}
 #tab-table .betbar{
@@ -458,7 +458,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
   box-shadow:0 0 0 8px #2b190c,0 0 0 10px rgba(200,164,92,.4),0 0 0 17px #080504,inset 0 0 0 2px rgba(255,232,180,.14),inset 0 24px 50px rgba(0,0,0,.45),inset 0 -46px 90px rgba(0,0,0,.55),0 38px 70px -18px rgba(0,0,0,.95)!important;
 }
 #tab-baccarat .bacc-scene::before{inset:18px!important;border-radius:12px!important;border:1px solid rgba(255,232,176,.16)!important;background:radial-gradient(rgba(255,255,255,.035) .7px,transparent 1px)!important;background-size:5px 5px!important}
-#tab-baccarat .bacc-scene::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 16%,transparent 80%,rgba(0,0,0,.32))}
+#tab-baccarat .bacc-scene::after{content:"PUNTO BANCO";position:absolute;inset:0;border-radius:inherit;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:76px;letter-spacing:.14em;color:rgba(255,255,255,.045);z-index:0}
 #tab-baccarat .bacc-shoe,#tab-baccarat .bacc-discard,#tab-baccarat .bacc-tray{top:22px!important;z-index:7}
 #tab-baccarat .bacc-hand-zone{top:96px!important;width:36%!important}
 #tab-baccarat .bacc-player-zone{left:10%!important}
@@ -514,8 +514,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
   display:flex;flex-direction:column;
 }
 #tab-craps .bcb-felt::before{background:radial-gradient(rgba(255,255,255,.035) .7px,transparent 1px)!important;background-size:5px 5px!important}
-#tab-craps .bcb-layout-grid{display:grid!important;grid-template-columns:minmax(230px,286px) minmax(0,1fr)!important;gap:10px!important;height:100%;align-content:stretch}
-#tab-craps .bcb-sidebets{display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-width:0;overflow:hidden}
+#tab-craps .bcb-layout-grid{display:grid!important;grid-template-columns:minmax(230px,286px) minmax(0,1fr)!important;gap:10px!important;height:auto!important;align-content:center}
+#tab-craps .bcb-sidebets{display:flex;flex-direction:column;gap:7px;justify-content:flex-start;min-width:0;overflow:hidden}
+#tab-craps .bcb-felt{justify-content:center}
+#tab-craps .bcb-felt::after{top:50%}
 #tab-craps .bcb-panel-head{display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:space-between;gap:4px!important}
 #tab-craps .bcb-bet-switch{padding:1px!important;gap:1px!important}
 #tab-craps .bcb-bet-switch button{padding:3px 6px!important;font-size:8px!important}
@@ -569,7 +571,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
 #tab-roulette .rou-wheel-wrap{position:relative;width:280px;height:230px;margin:0 auto;display:grid;place-items:center}
 #tab-roulette .rou-wheel{width:224px;height:224px;transform:rotateX(50deg);border-radius:50%;box-shadow:0 22px 34px -10px rgba(0,0,0,.9),0 0 0 9px #2a190c,0 0 0 12px rgba(200,164,92,.5),0 0 0 18px #080504!important;background:#3a1f10!important}
 #tab-roulette .rou-wheel-glow{position:absolute;width:330px;height:220px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,100,.24),transparent 68%);filter:blur(8px);z-index:-1}
-#tab-roulette .rou-stage-side{gap:8px}
+#tab-roulette .rou-stage-side{gap:8px;width:min(620px,100%);justify-self:center}
+#tab-roulette .rou-stage::after{content:"ROULETTE";position:absolute;right:7%;top:50%;transform:translateY(-50%);font-family:var(--font-display);font-size:64px;letter-spacing:.16em;color:rgba(255,255,255,.045);pointer-events:none;z-index:0}
+#tab-roulette .rou-stage > *{position:relative;z-index:1}
 #tab-roulette .rou-result{background:none!important;border:0!important;border-left:2px solid var(--gold)!important;border-radius:0!important;padding:4px 0 4px 14px!important;color:#fbf0db!important;font-family:var(--font-display);font-size:16px!important;box-shadow:none!important;backdrop-filter:none!important}
 #tab-roulette .rou-history-wrap,.rou-stats{background:rgba(5,10,8,.42)!important;border:1px solid rgba(244,233,214,.12)!important;border-radius:2px!important;padding:8px 12px!important;box-shadow:none!important}
 #tab-roulette .rou-mini-label{color:var(--gold)!important;font-size:8px!important;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
@@ -670,6 +674,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)!impor
   display:flex;flex-direction:column;justify-content:space-between;
 }
 #tab-threecard .tcp-felt::before{inset:12px!important;border-radius:10px!important;border:1px solid rgba(255,232,176,.13)!important;background:radial-gradient(rgba(255,255,255,.035) .7px,transparent 1px)!important;background-size:5px 5px!important}
+#tab-threecard .tcp-felt::after{content:"THREE CARD POKER";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-family:var(--font-display);font-size:62px;letter-spacing:.14em;color:rgba(255,255,255,.045);pointer-events:none;white-space:nowrap;z-index:0}
+#tab-threecard .tcp-felt > *{position:relative;z-index:1}
 #tab-threecard .tcp-row{grid-template-columns:140px minmax(0,1fr) 150px!important;padding:0!important;align-items:center!important}
 #tab-threecard .tcp-side-label{color:var(--gold)!important;font-size:9px!important;letter-spacing:.16em!important;font-weight:600!important}
 #tab-threecard .tcp-side-label small{color:#b7c8b8!important;font-weight:400!important;letter-spacing:.02em!important;font-size:9.5px!important}
