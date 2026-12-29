@@ -20,3 +20,7 @@ Whenever the user asks me to make, refine, or improve a prompt:
 4. **State any assumptions** I made. Ask clarifying questions only when the answer would materially change the result.
 
 This applies to prompts of any kind (coding or not), not just project work.
+
+## Delivery (standing rule)
+
+When a requested change is finished and verified, automatically commit it and push to `origin main` on GitHub — no need to ask first.
