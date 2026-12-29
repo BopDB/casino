@@ -14,133 +14,89 @@
 <link rel="stylesheet" href="css/casino.css">
 <link rel="stylesheet" href="css/bubblecraps.css">
 <link rel="stylesheet" href="css/baccarat.css">
-<link rel="stylesheet" href="css/casino-hub.css">
 <link rel="stylesheet" href="css/roulette.css">
 <link rel="stylesheet" href="css/videopoker.css">
 <link rel="stylesheet" href="css/threecard.css">
 <link rel="stylesheet" href="css/slots.css">
-<link rel="stylesheet" href="css/room-scene.css">
 <link rel="stylesheet" href="css/devtools.css">
-<link rel="stylesheet" href="css/ui-consistency.css">
-<link rel="stylesheet" href="css/immersive.css">
-<link rel="stylesheet" href="css/production.css">
+<link rel="stylesheet" href="css/rebuilt.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="app">
-  <header>
-    <div class="hdr-top">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">♠</div>
-        <div>
-          <h1>CountLab</h1>
-          <p>Casino floor · beat the house</p>
-        </div>
-      </div>
+  <header class="site-head">
+    <div class="head-inner">
+      <a class="brand" href="#/casino" aria-label="CountLab floor">
+        <span class="brand-mark" aria-hidden="true">♠</span>
+        <span class="brand-word"><b>CountLab</b><i>CASINO FLOOR · BEAT THE HOUSE</i></span>
+      </a>
+      <nav class="tabs" id="tabs" aria-label="Casino sections">
+        <button data-tab="casino" class="active" aria-current="page">Floor</button>
+        <button data-tab="table">Blackjack</button>
+        <button data-tab="baccarat">Baccarat</button>
+        <button data-tab="craps">Crapless</button>
+        <button data-tab="roulette">Roulette</button>
+        <button data-tab="videopoker">Video Poker</button>
+        <button data-tab="threecard">3-Card Poker</button>
+        <button data-tab="slots">Slots</button>
+        <button data-tab="leaderboard">Leaderboard</button>
+        <button type="button" id="navTrain" class="nav-train" aria-expanded="false" aria-controls="trainMenu"><span class="train-label">Train</span><i aria-hidden="true">▾</i></button>
+      </nav>
       <div class="hdr-wallet" id="hdrWallet" aria-label="Your casino vault">
-        <div class="hdr-chip" id="hdrVaultBtn" title="Your shared casino Vault (virtual credits)">
-          <span class="hdr-chip-label">Vault</span><b id="hdrBank">$1,000</b>
-        </div>
-        <div class="hdr-chip edge" id="hdrEdgeBtn" title="Your edge (Advantage Rating): expected value ÷ total wagered. + means you have the advantage; house edge is always shown positive.">
-          <span class="hdr-chip-label">Your edge</span><b id="hdrEdge">—</b>
-        </div>
-        <button type="button" class="hdr-chip name" id="hdrNameBtn" title="Edit your player name on the floor" aria-label="Edit your player name">
-          <span class="hdr-avatar" id="hdrAvatar" aria-hidden="true">P</span><b id="hdrName">Player</b><span class="hdr-edit" aria-hidden="true">edit</span>
-        </button>
+        <div class="hdr-chip" id="hdrVaultBtn" title="Your shared casino Vault (virtual credits)"><span class="hdr-chip-label">Vault</span><b id="hdrBank">$1,000</b></div>
+        <div class="hdr-chip edge" id="hdrEdgeBtn" title="Your edge (Advantage Rating)"><span class="hdr-chip-label">Edge</span><b id="hdrEdge">—</b></div>
+        <button type="button" class="hdr-chip name" id="hdrNameBtn" title="Edit your player name" aria-label="Edit your player name"><span class="hdr-avatar" id="hdrAvatar" aria-hidden="true">P</span><b id="hdrName">Player</b></button>
       </div>
-    </div>
-    <nav class="tabs" id="tabs" aria-label="Casino sections">
-      <button data-tab="casino" class="active" aria-current="page">Floor</button>
-      <button data-tab="table">Blackjack</button>
-      <button data-tab="baccarat">Baccarat</button>
-      <button data-tab="craps">Crapless</button>
-      <button data-tab="roulette">Roulette</button>
-      <button data-tab="videopoker">Video Poker</button>
-      <button data-tab="threecard">3-Card Poker</button>
-      <button data-tab="slots">Slots</button>
-      <button data-tab="leaderboard">Leaderboard</button>
-      <button type="button" id="navTrain" class="nav-train" aria-expanded="false" aria-controls="trainMenu" title="Blackjack training: basic strategy, counting lessons and drills"><span class="train-label">Train</span><i aria-hidden="true">▾</i></button>
-    </nav>
-    <div class="train-menu" id="trainMenu" hidden>
-      <button type="button" data-tab="basic"><b>Basic Strategy</b><small>Grade every hit, stand, double &amp; split</small></button>
-      <button type="button" data-tab="learn"><b>Learn</b><small>Five short lessons, Hi-Lo to true count</small></button>
-      <button type="button" data-tab="sprint"><b>Value Sprint</b><small>60-second card-value reflex drill</small></button>
-      <button type="button" data-tab="count"><b>Count Drill</b><small>Count cards one by one or by the hand</small></button>
-      <button type="button" data-tab="truecount"><b>True Count</b><small>Whole-deck division practice</small></button>
     </div>
   </header>
+  <div class="train-menu" id="trainMenu" hidden>
+    <button type="button" data-tab="basic"><b>Basic Strategy</b><small>Grade every hit, stand, double &amp; split</small></button>
+    <button type="button" data-tab="learn"><b>Learn</b><small>Five short lessons, Hi-Lo to true count</small></button>
+    <button type="button" data-tab="sprint"><b>Value Sprint</b><small>60-second card-value reflex drill</small></button>
+    <button type="button" data-tab="count"><b>Count Drill</b><small>Count cards one by one or by the hand</small></button>
+    <button type="button" data-tab="truecount"><b>True Count</b><small>Whole-deck division practice</small></button>
+  </div>
 
   <main id="main">
     <!-- ============ CASINO FLOOR ============ -->
-    <section id="tab-casino" class="tab active">
-      <div class="panel floor-hero">
-        <div class="floor-hero-copy">
-          <p class="eyebrow">Casino floor</p>
-          <h2>The floor is open.</h2>
-          <p class="muted">Seven real-rules tables and machines under one late-night roof &mdash; virtual credits only. <b>Your edge</b> is expected value &divide; total wagered; play a hand to start yours. House edge is always shown positive.</p>
-          <div class="floor-name-row">
-            <label for="floorName">Player name</label>
-            <input id="floorName" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name">
-            <button type="button" class="btn small" id="floorReload" hidden>Reload +$500</button>
-            <span class="small floor-note">Virtual credits only</span>
-          </div>
+    <section id="tab-casino" class="tab active scene-page floor-page">
+      <div class="floor-copy">
+        <p class="eyebrow">Casino floor <span>·</span> Virtual credits only</p>
+        <h2>The floor<br>is open.</h2>
+        <p class="lead">Seven real-rules tables and machines under one roof. Your edge is expected value divided by total wagered &mdash; every seat is first-person.</p>
+        <div class="floor-name-row">
+          <label for="floorName">Player name</label>
+          <input id="floorName" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name">
+          <button type="button" class="btn small" id="floorReload" hidden>Reload +$500</button>
+          <span class="small floor-note">Virtual credits only</span>
         </div>
         <div class="floor-stats" id="floorStats"></div>
       </div>
-      <div class="floor-grid floor-grid-home">
-        <div class="panel floor-tables-panel">
+      <div class="floor-lower">
+        <div class="floor-tables-panel">
           <div class="floor-panel-head">
             <div>
               <p class="eyebrow">The tables</p>
               <h3>Take a seat.</h3>
-              <p class="small">Seven real-rules games under one roof. Pick your table &mdash; every seat is first-person.</p>
             </div>
             <button type="button" class="btn ghost small" data-goto-tab="leaderboard">Full leaderboard &rarr;</button>
           </div>
           <div class="floor-tables" id="floorTables">
-            <button type="button" class="floor-table-card feat" data-goto-tab="table">
-              <span class="ftc-felt ftc-green" aria-hidden="true"><i>21</i></span>
-              <span class="ftc-copy"><b>Blackjack</b><small>6-deck shoe &middot; S17 &middot; 3:2 &middot; count &amp; spread</small></span>
-              <span class="ftc-go">Sit at the felt &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="baccarat">
-              <span class="ftc-felt ftc-blue" aria-hidden="true"><i>B</i></span>
-              <span class="ftc-copy"><b>Baccarat</b><small>Punto Banco &middot; 8 decks &middot; Banker 1.06%</small></span>
-              <span class="ftc-go">Take a seat &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="craps">
-              <span class="ftc-felt ftc-green" aria-hidden="true"><i>7</i></span>
-              <span class="ftc-copy"><b>Crapless Craps</b><small>Bubble machine &middot; 2&times; odds &middot; all totals are points</small></span>
-              <span class="ftc-go">Step to the rail &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="roulette">
-              <span class="ftc-felt ftc-green" aria-hidden="true"><i>00</i></span>
-              <span class="ftc-copy"><b>Roulette</b><small>American 5.26% &middot; European 2.70%</small></span>
-              <span class="ftc-go">Take a seat &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="videopoker">
-              <span class="ftc-felt ftc-navy" aria-hidden="true"><i>VP</i></span>
-              <span class="ftc-copy"><b>Video Poker</b><small>9/6 Jacks or Better &middot; 99.54% RTP with perfect holds</small></span>
-              <span class="ftc-go">Sit at the machine &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="threecard">
-              <span class="ftc-felt ftc-green" aria-hidden="true"><i>3</i></span>
-              <span class="ftc-copy"><b>3-Card Poker</b><small>Ante + Play + Pair Plus &middot; play Q-6-4+</small></span>
-              <span class="ftc-go">Take a seat &rarr;</span>
-            </button>
-            <button type="button" class="floor-table-card" data-goto-tab="slots">
-              <span class="ftc-felt ftc-violet" aria-hidden="true"><i>777</i></span>
-              <span class="ftc-copy"><b>Slots</b><small>Lucky Reels &middot; 5 reels &middot; 10 fixed lines &middot; 96.04% RTP</small></span>
-              <span class="ftc-go">Sit at the cabinet &rarr;</span>
-            </button>
+            <button type="button" class="floor-table-card feat" data-goto-tab="table"><span class="ftc-no">01</span><span class="ftc-copy"><b>Blackjack</b><small>6-deck shoe · S17 · 3:2 · count &amp; spread</small></span><span class="ftc-go">Sit at the felt &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="baccarat"><span class="ftc-no">02</span><span class="ftc-copy"><b>Baccarat</b><small>Punto Banco · 8 decks · Banker 1.06%</small></span><span class="ftc-go">Take a seat &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="craps"><span class="ftc-no">03</span><span class="ftc-copy"><b>Crapless Craps</b><small>Bubble machine · 2× odds · every total is a point</small></span><span class="ftc-go">Step to the rail &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="roulette"><span class="ftc-no">04</span><span class="ftc-copy"><b>Roulette</b><small>American 5.26% · European 2.70%</small></span><span class="ftc-go">Take a seat &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="videopoker"><span class="ftc-no">05</span><span class="ftc-copy"><b>Video Poker</b><small>9/6 Jacks or Better · 99.54% RTP</small></span><span class="ftc-go">Sit at the machine &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="threecard"><span class="ftc-no">06</span><span class="ftc-copy"><b>3-Card Poker</b><small>Ante + Play + Pair Plus · play Q-6-4+</small></span><span class="ftc-go">Take a seat &rarr;</span></button>
+            <button type="button" class="floor-table-card" data-goto-tab="slots"><span class="ftc-no">07</span><span class="ftc-copy"><b>Slots</b><small>Lucky Reels · 5 reels · 10 lines · 96.04% RTP</small></span><span class="ftc-go">Sit at the cabinet &rarr;</span></button>
           </div>
         </div>
-        <div class="panel lb-room" id="floorRoomPanel">
+        <aside class="lb-room" id="floorRoomPanel">
           <div class="lb-room-head">
             <h3>Private friends room</h3>
             <span id="floorRoomStatus" class="lb-room-status">Live board</span>
           </div>
-          <p class="small">The main board is already live for every player. Prefer a private board just for friends? Start a room, share the 4-letter code, and everyone&rsquo;s rating, vault and profit sync there too.</p>
+          <p class="small">Start a private room, share the four-letter code, and everyone&rsquo;s edge, vault and profit sync there too.</p>
           <div id="floorRoomSolo" class="lb-room-controls">
             <label class="lb-field"><span>Player name</span><input id="floorRoomName" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
             <div class="lb-room-btns">
@@ -159,7 +115,7 @@
             </div>
           </div>
           <div id="floorRoomMsg" class="small lb-msg" role="status" aria-live="polite"></div>
-        </div>
+        </aside>
       </div>
     </section>
 
@@ -2157,8 +2113,7 @@
 <script src="js/slots.js"></script>
 <script src="js/game-ui.js"></script>
 <script src="js/chips-drag.js"></script>
-<script src="js/room-scene.js"></script>
 <script src="js/devtools.js"></script>
-<script src="js/venue.js"></script>
+<script src="js/scenes.js"></script>
 </body>
 </html>

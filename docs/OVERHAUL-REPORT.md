@@ -1,83 +1,65 @@
-# CountLab — Production Overhaul Report
+# CountLab — Rebuild Report (2026-12-28)
 
-## Rollback / restore
+## Fallback save (created & verified before any edit)
 
-Snapshots made before editing:
+- Git tag: `pre-rebuild-2026-12-28` at commit `e72e514`
+- Zip backup: `C:\Users\gwdid\Downloads\perpAI-backup-pre-rebuild-2026-12-28.zip` (225 entries; `index.html`, `css/`, `js/`, `assets/`, `docs/`, `references/`, `.github/` verified present)
+- Restore via git: `git reset --hard pre-rebuild-2026-12-28`
+- Restore via zip: extract to a clean folder and replace project files.
 
-- **Git tag `pre-redesign`** — the cleaned project before this overhaul (`a40c947`).
-  - Restore everything to that point: `git reset --hard pre-redesign` (destructive to later edits) or inspect a file with `git show pre-redesign:path/to/file`.
-- **Git tag `pre-overhaul`** — the original site before the folder cleanup (`3c56af6`).
-- **Zip backups**
-  - `C:\Users\gwdid\Downloads\perpAI-backup-pre-redesign-2026-12-28.zip`
-  - `C:\Users\gwdid\Downloads\perpAI-backup-pre-overhaul-2026-12-28.zip`
+## What was rebuilt (not reskinned)
 
-Nothing was pushed to GitHub, so the live GitHub Pages site was not redeployed by this pass.
+- **Old visual layers retired:** stopped loading `casino-hub.css`, `room-scene.css`, `ui-consistency.css`, `immersive.css`, `production.css`; removed `room-scene.js` and the old `venue.js`; deleted `production.css` / old `venue.js`.
+- **New shell + scene engine:** `css/rebuilt.css` (fresh neo-noir editorial system) and `js/scenes.js` (original painterly Canvas scene painter).
+- **New markup:** replaced the site header (slim editorial bar, underline nav, text wallet, Train menu moved outside `<header>`) and rewrote the Floor tab (editorial hero, numeric table directory, friends room; no duplicate live board).
+- **Original art only:** every backdrop is painted procedurally in Canvas 2D — venue paneling, drapes, sconces, chandeliers, bokeh, grain, felt, and soft-focus shadowed human silhouettes. No reference/stock photos, no watermarked AI images, and no paid generation were used in the site. Stock photos in `references/` were study/reference only.
 
-## Audit findings (old site)
+## Page-by-page
 
-- Floor and Leaderboard both rendered the same "Players on the floor" board — duplicate content on two tabs.
-- Train dropdown was positioned `right: 12px` on the header instead of anchored to its button, and was 292px wide with an unanchored arrow.
-- Blackjack / Baccarat / Roulette / 3-Card Poker used flat 2D cartoon dealer and crowd SVGs with mismatched room framing; Baccarat was oversaturated flat blue; Crapless Craps used a random purple neon marquee over a green felt machine.
-- Game layouts were dashboard cards: large empty centers in Video Poker (blank play area) and Slots (unstyled empty cabinet visually), oversized stat tiles, Craps felt layout spilling below the machine with the deck below the fold.
-- Side panels (Baccarat / Craps) squeezed the game area into a narrow column and caused control overlap.
-- Per-page styles (14 CSS files loaded in sequence, with later `immersive.css` and `room-scene.css` patches fighting earlier files) caused clipped rails, stray pseudo-element arcs, and inconsistent card radii/buttons.
-- Many old high-specificity rules (`#slotMachine`, `#baccMachine::after`, `#tab-threecard .tcp-machine::after`, `room-scene.js` clones) survived later CSS overrides.
+- **Floor:** full-bleed painted casino aisle (chandeliers, green tables left, violet slot banks right, carpet perspective, silhouettes), large editorial headline, minimal stat strip with gold hairline rules, numbered table list (7 launch buttons), private friends room, no leaderboard duplicate.
+- **Leaderboard:** full-bleed private salon; hairline editorial ranking table over a translucent dark plane, floor record panel, folds and reset intact.
+- **Blackjack:** full-viewport painterly card room + shadowed dealer silhouette, new emerald felt/rail, HUD as open text row, minimal toolbar/nav, setup sheet/Iron Man/multiplayer/action bar and bet bar restyled and reachable.
+- **Baccarat:** full-bleed cobalt felt table under warm room; silhouette dealer/patrons; new spot buttons, message pill clear of bets, bead plate and info panel below fold, lab styled.
+- **Crapless Craps:** wood-pit room with silhouette dealer, bubble popper left, last-roll side screen right, compact full-width green layout (Hardways/Hop/One-roll/number/Field/Come/Pass/Odds) with chips + red ROLL deck, no overlap/clipping at 1440×900.
+- **Roulette:** seated-room scene, wheel in left stage, result/history/wheel-tracker plaques right, compact 12-column layout below on green felt, chips/deck bottom; American/European/speed controls intact.
+- **Video Poker:** centered dark cabinet with CRT blue screen, visible paytable + five card slots on load, coin tray, footer fold; Best Hold/Sound/Paytable accessible.
+- **3-Card Poker:** full-width green felt with dealer/player rows, Ante/Pair Plus/Play zones, dealer silhouette above, deck/chips visible.
+- **Slots:** dark violet cabinet over neon slot-floor bokeh; 5×3 reels always rendered on load, marquee, credits strip, chip strip/deck, paytable fold.
+- **Train pages:** same salon backdrop, editorial serif headings, hairline panels/controls; Learn/Basic Strategy/Sprint/Count/True Count layouts restyled.
 
-## New architecture
+## Bugs fixed (verified)
 
-- `css/production.css` — loaded last; single venue design system and per-page layouts. Obsidian/walnut base, emerald and royal-blue felts, champagne brass, warm tungsten light, shared HUD/glass panels, buttons, chips, tab pills, windows and responsive rules.
-- `js/venue.js` — original procedural venue-art layer:
-  - `roomSvg()` builds room architecture per venue (walnut panelling, framed art, velvet drapes, brass sconces, glowing crystal chandelier, bokeh haze, vignette).
-  - `peopleSvg()` builds blurred seated patrons and a soft-focus dealer across the table.
-  - `loungeSvg()` builds the slot-floor neon bokeh, Video Poker lounge, first-person Floor aisle and back-room salon.
-  - `fgHTML()` builds foreground clay-chip stacks on the rail and a player's hand near the machine buttons.
-  - Repositions `#trainMenu` under `#navTrain` on open, resize and scroll and sets the dropdown arrow to the button centre.
-- `index.html` — Floor tab no longer duplicates the leaderboard; it now contains a first-person lobby scene plus seven clickable table cards and the private friends-room panel. `production.css` + `venue.js` added to the bundle.
-- Docs: `references/REFERENCE-BOARD.md` (per-game art direction) and `docs/screenshots/` (1440×900 and 1920×1080 captures of all 14 views).
+1. **Train dropdown alignment** — root cause was `header` backdrop-filter creating a containing block for fixed-position descendants. Menu is now outside `<header>`; `scenes.js` sets fixed viewport coordinates and arrow offset.
+   - 1440 geometry: button left 1050→right 1100 (center 1075); menu left 1050→right 1380; menu top 65 = button bottom 57 + 8; arrow 24.65px inside menu = x 1074.65.
+   - 1920 geometry: button 1290→1340 (center 1315); menu left 1290→right 1620; top diff 8; arrow center 1314.65.
+   - Outside click closes, Escape closes, clicking Learn closes menu, navigates to Learn and updates Train label.
+2. **Floor/Leaderboard duplication** — `#floorBoard` removed; Floor has 7 table cards + friends room; Leaderboard has unique rankings/record.
+3. **Slots/Video Poker empty states** — reels render 15 cells on load; Video Poker paytable + 5 card slots visible on load.
+4. **Craps clipping/overlap** — full layout + deck fit 1440×900; Hardways/Hop panel no longer overlaps number grid.
+5. **Baccarat message vs spots** — result pill sits clear above spot row.
+6. **Old CSS conflicts / stray rails** — retired old overlay CSS layers and pseudo-element rails; rebuilt shell owns header/nav/overlays.
 
-## Page-by-page changes
+## Original art notes
 
-- **Floor** — first-person aisle scene: receding green tables left, violet slot banks right, chandeliers, distant silhouettes. Hero + Advantage Rating glass panels sit over the scene; "Take a seat" directory launches every game; friends room remains. Leaderboard list removed from Floor.
-- **Leaderboard** — single authoritative ranking; brass-and-velvet board over the private salon backdrop, cleaner row grid, floor-record ledger, house marks and method folds intact.
-- **Blackjack** — full-width seated table: curved emerald felt, mahogany rim, chip tray, shoe/discard trays, felt arcs, blurred dealer in dark vest opposite, soft-focus patrons on both sides. New first-person chip stacks at bottom-left/right. Console/HUD/heat/controls restyled into slim glass plaques; setup sheet, Iron Man HUD, action buttons and bet bar preserved.
-- **Baccarat** — royal-blue felt table under warm salon lighting; dealer/pair of patrons above the rail; chip stacks foreground; Player/Banker/Tie/Dragon/Panda spots and bead plate intact; message pill no longer overlaps bets; info panel moved below the game into a wide story panel.
-- **Crapless Craps** — warm wood-pit room with dealer in burgundy vest and patrons behind the bubble machine; compact stage and full felt layout fit the 1440×900 viewport including chip/action deck; grade-school neon marquee replaced with a quiet serif table plaque; all Hardways/Hop/One-roll/come-point controls preserved.
-- **Roulette** — seated at the wheel end: brass-rimmed wheel lower-left, green felt stage with result/history plaques right, full 12-column layout below on deep emerald felt framed by mahogany/brass rails; foreground chips. American/European switch, wheel tracker and payouts fold intact.
-- **Video Poker** — seated machine: deep-blue CRT screen cabinet, full paytable row, five visible card slots on load (never a blank screen), coin tray and player hand; physical buttons/actions and Best Hold preserved.
-- **3-Card Poker** — full-width green felt under warm room, soft dealer opposite, blurred patrons, Ante / Pair Plus / Play zones, card slots and chips; table fits with its chip/action deck at 1440×900.
-- **Slots** — seated neon cabinet over dark violet slot-floor bokeh; full 5×3 reel grid visible on load (never blank), glowing marquee, chip strip, button deck, coin tray, player hand; SPIN flow and paytable preserved.
-- **Learn / Basic Strategy / Value Sprint / Count Drill / True Count** — restyled with the same salon backdrop, serif headings, glass panels, brass chips and green/indigo practice stages.
+`js/scenes.js` paints 1600×900 original scenes for each tab: shared venue room (walnut panels, framed art, velvet drapes, sconces, chandelier bokeh, grain, vignette), table games add shadowed blur-tinted dealer + flanking patron silhouettes (no bright cartoon faces), Floor paint adds perspective aisle/tables/slot banks, Slots/VP/Lounge paint dedicated atmospheric backgrounds.
 
-## Bugs fixed
+## Verification evidence
 
-1. Floor/Leaderboard duplication removed (`#floorBoard` retired; Floor = lobby + table directory, Leaderboard = rankings).
-2. Train dropdown now anchored directly below the Train button, clamped to the viewport, arrow tracks the button; outside click / Escape / keyboard navigation unchanged.
-3. Slots reels and Video Poker idle state render real visible content on load instead of an empty cabinet/screen.
-4. Old cartoon room/dealer/crowd layers and stray rail pseudo-elements hidden; `#baccMachine::after`, `#tab-threecard .tcp-machine::after`, `#tab-roulette .rou-stage::before` retired.
-5. Baccarat bet message moved clear of the betting spots; Baccarat/Craps side panels no longer squeeze or overlap the game.
-6. Craps layout no longer clips its bottom deck at 1440×900; felt layout and controls are fully reachable.
-7. Header/nav hierarchy unified; active pill state consistent; mobile horizontal overflow removed.
-8. All existing game logic, payouts, EV tracking, multiplayer/PeerJS rooms, leaderboard sync, dev drawer and localStorage behaviour left untouched.
+- **Console errors:** none across all 14 tabs and full game passes.
+- **Overflow:** all 14 tabs scrollWidth − innerWidth = −8 (no horizontal overflow) at 1440.
+- **End-to-end results (Chromium, real DOM handlers):**
+  - Floor table card → Blackjack `tab-table`.
+  - Blackjack: $10 chip → Deal → Stand loop → checkpoint reached; Round 1; bank updated.
+  - Baccarat: $25 Player → DEAL → `PLAYER WINS — Player 7 · Banker 2. Player +$25`; vault $1,015.
+  - Crapless Craps: $10 Pass Line → ROLL → `Point is 6!`; last roll `2 + 4 = 6`; vault $1,005.
+  - Roulette: bet cell → SPIN → `0 green — Straight 0 +$875`; vault $1,880.
+  - Video Poker: DEAL → 5 cards → hold → DRAW → hand settled (`No winning hand … Net -$5`).
+  - 3-Card Poker: $25 Ante → DEAL → Play → `Dealer wins. Net -$50.00`; vault $1,825.
+  - Slots: 15 cells on load → SPIN → `Won $18.50 — Lemon ×3 on line 1`; vault $1,838.50.
+  - Baccarat and Craps lab toggles open their panes.
+- **Screenshots:** `docs/screenshots/1440/*.jpg` and `docs/screenshots/1920/*.jpg` — all 14 views at each size, plus `train-open.jpg` at each size showing the aligned dropdown.
+- **Mobile spot-check:** 500×900 Floor and Slots render without horizontal overflow; nav scrolls horizontally.
 
-## Verification
+## Known limitation
 
-- Browser smoke pass (real Chromium): zero console errors across all 14 views; no horizontal overflow at narrow viewport (window 493px, all tabs `scrollWidth <= innerWidth`).
-- End-to-end functional checks (DOM-driven, real handlers):
-  - Baccarat: chip → Player bet → DEAL → round settled (`BANKER WINS — Player 0 · Banker 7`, vault debited $25).
-  - Slots: SPIN → reels rendered (15 cells), result message, vault debited $5.
-  - Video Poker: DEAL → 5 cards rendered → hold → DRAW → hand settled and message shown.
-  - Roulette: bet cell → SPIN → number landed (`00 green`), vault debited $25, result/history updated.
-  - 3-Card Poker: chip → Ante → DEAL → Play → hand settled (`Dealer wins. Net -$50.00`).
-  - Crapless Craps: chip → Pass Line → ROLL → point established (`Point is 8`, message updated), vault debited $25.
-  - Blackjack: chip → Deal → arms round → Stand → checkpoint reached (`Dealer stands on 20`), round/vault updated.
-  - Floor table card → Blackjack navigation; Train button opens menu → Learn selection navigates, closes menu, updates Train label.
-  - Baccarat/Craps lab toggles open their lab panes.
-- Screenshots: `docs/screenshots/1440/*.jpg` and `docs/screenshots/1920/*.jpg` — 14 views × 2 resolutions.
-
-## Reference research
-
-`references/raw/` holds 24 downloaded Wikimedia Commons / Openverse reference images (git-ignored, never deployed) plus `references/raw/manifest.json` with titles/licenses/sources. The 7 user-supplied target frames remain the primary visual north star and are described in `references/REFERENCE-BOARD.md`.
-
-## Limitation / next step
-
-The configured image-generation model returned an empty-balance error (`opencode/muse-image-2.0` billed to an OpenCode API balance), so no photographic asset generation was performed. The venue is therefore original procedural SVG/CSS art. If photographic or 3D-rendered backdrops are approved later, `js/venue.js` layers are already separated (`venue-bg`, `venue-people`, `venue-fg-wrap`) and can be swapped for rendered images without touching game logic.
+The visual identity is original procedural Canvas/CSS art, not photographic; the reference brief calls for photoreal-leaning realism and true first-person photographic depth. Photo-real stock photos were used strictly as study, per instructions; no image generation service was used because the built-in image model required separate paid API balance and watermarked free output was rejected. If future approval allows original rendered/3D or paid generation, scene plates can be swapped behind the already-separated `.scene-canvas` layer without touching game logic.
