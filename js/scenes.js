@@ -157,8 +157,8 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(flip ? -s : s, s);
-    ctx.filter = type === 'dealer' ? 'blur(1.3px)' : 'blur(3.2px)';
-    ctx.globalAlpha = type === 'dealer' ? 0.96 : 0.92;
+    ctx.filter = type === 'dealer' ? 'blur(2.1px)' : 'blur(3.6px)';
+    ctx.globalAlpha = type === 'dealer' ? 0.93 : 0.9;
 
     if (type === 'dealer') {
       // dark tailored suit, warm rim light, softly shadowed face
@@ -180,9 +180,9 @@
       ctx.fillStyle = 'rgba(207,166,86,.75)'; ctx.fillRect(74, 246, 46, 15);
       // neck
       ctx.fillStyle = '#7e5539'; ctx.beginPath(); ctx.moveTo(-30, 74); ctx.lineTo(30, 74); ctx.lineTo(36, 130); ctx.quadraticCurveTo(0, 152, -36, 130); ctx.closePath(); ctx.fill();
-      // head silhouette: shadowed skin, not cartoon
+      // head silhouette: shadowed, out-of-focus skin — photographic, not a flat mask
       const skin = ctx.createRadialGradient(-16, 16, 4, 0, 46, 92);
-      skin.addColorStop(0, '#a97650'); skin.addColorStop(0.55, '#684431'); skin.addColorStop(1, '#2a1a12');
+      skin.addColorStop(0, '#8b6046'); skin.addColorStop(0.5, '#553627'); skin.addColorStop(1, '#21140e');
       ctx.fillStyle = skin;
       ctx.beginPath(); ctx.ellipse(0, 38, 47, 59, 0, 0, 7); ctx.fill();
       // ears
@@ -190,15 +190,17 @@
       // hair
       ctx.fillStyle = '#120c08';
       ctx.beginPath(); ctx.moveTo(-48, 22); ctx.bezierCurveTo(-46, -42, -10, -54, 8, -52); ctx.bezierCurveTo(42, -48, 54, -8, 46, 30); ctx.bezierCurveTo(36, 2, 20, -12, -6, -12); ctx.bezierCurveTo(-26, -12, -40, 2, -48, 22); ctx.closePath(); ctx.fill();
-      // brow shadow, eyes barely readable
-      ctx.fillStyle = 'rgba(18,11,8,.72)';
-      ctx.beginPath(); ctx.ellipse(-18, 42, 9, 3.4, 0.08, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(18, 42, 9, 3.4, -0.08, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(18,11,8,.45)';
+      // soft shadowed eye sockets / cheek plane (out-of-focus, no hard facial lines)
+      ctx.fillStyle = 'rgba(14,9,7,.48)';
+      ctx.beginPath(); ctx.ellipse(-18, 42, 8, 3, 0.08, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(18, 42, 8, 3, -0.08, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(12,8,6,.32)';
       ctx.beginPath(); ctx.moveTo(-38, 56); ctx.quadraticCurveTo(-18, 70, -2, 52); ctx.quadraticCurveTo(-16, 82, -38, 84); ctx.closePath(); ctx.fill();
-      // nose/mouth shadows
-      ctx.strokeStyle = 'rgba(30,18,12,.55)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 44); ctx.quadraticCurveTo(-4, 62, 3, 66); ctx.stroke();
-      ctx.strokeStyle = 'rgba(38,18,16,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, 80); ctx.quadraticCurveTo(0, 87, 15, 80); ctx.stroke();
+      // nose/mouth shadows, heavily softened
+      ctx.strokeStyle = 'rgba(24,14,10,.38)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 44); ctx.quadraticCurveTo(-4, 62, 3, 66); ctx.stroke();
+      ctx.strokeStyle = 'rgba(32,16,14,.5)'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-14, 80); ctx.quadraticCurveTo(0, 86, 14, 80); ctx.stroke();
+      ctx.fillStyle = 'rgba(8,5,4,.3)';
+      ctx.beginPath(); ctx.ellipse(0, 10, 50, 30, 0, 0, 7); ctx.fill();
       // warm edge rim light
       ctx.strokeStyle = 'rgba(255,214,150,.55)'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(-42, 0); ctx.quadraticCurveTo(-52, 30, -46, 58); ctx.stroke();
