@@ -1,0 +1,14 @@
+{
+  "name": "countlab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CountLab casino trainer — static site with zero-dependency browser E2E tests",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:logic": "node tests/run.js --suite=logic",
+    "test:ux": "node tests/run.js --suite=ux",
+    "test:visual": "node tests/run.js --suite=visual",
+    "test:update-baseline": "node tests/run.js --suite=visual --update-baseline",
+    "improve": "node tests/improve.js --iterations=3"
+  }
+}

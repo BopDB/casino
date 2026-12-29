@@ -10,5 +10,8 @@ references/raw/
 Thumbs.db
 desktop.ini
 
+# E2E run artifacts (screenshots/reports); baselines live in tests/baseline/
+tests/artifacts/
+
 # Dependencies if tooling is added later
 node_modules/

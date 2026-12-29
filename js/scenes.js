@@ -12,10 +12,13 @@
     c.width = c.height = 220;
     const g = c.getContext('2d');
     const img = g.createImageData(220, 220);
+    // deterministic film grain so visual snapshots stay stable between runs
+    let seed = 0x51a7e1;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return ((seed >>> 0) / 4294967296); };
     for (let i = 0; i < img.data.length; i += 4) {
-      const v = 90 + Math.random() * 165;
+      const v = 90 + rnd() * 165;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-      img.data[i + 3] = 20 + Math.random() * 26;
+      img.data[i + 3] = 20 + rnd() * 26;
     }
     g.putImageData(img, 0, 0);
     grainPattern = ctx.createPattern(c, 'repeat');
@@ -375,7 +378,7 @@
     'tab-truecount': () => drawSalon
   };
 
-  function paint(id) {
+  function paint(id, force) {
     const section = document.getElementById(id);
     if (!section) return;
     let cv = section.querySelector(':scope > canvas.scene-canvas');
@@ -386,14 +389,26 @@
       cv.setAttribute('aria-hidden', 'true');
       section.insertBefore(cv, section.firstChild);
     }
+    if (cv.dataset.painted === '1' && !force) return;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, 1600, 900);
     kinds[id]()(ctx);
+    cv.dataset.painted = '1';
   }
 
   function init() {
-    Object.keys(kinds).forEach(paint);
-    window.__repaintScenes = function () { Object.keys(kinds).forEach(paint); };
+    // Paint lazily: only the visible tab is rendered up front; each other scene
+    // is painted the first time its tab is shown (keeps startup fast).
+    const active = document.querySelector('main > section.tab.active');
+    if (active && kinds[active.id]) paint(active.id);
+    if (window.MutationObserver) {
+      const obs = new MutationObserver(() => {
+        const sec = document.querySelector('main > section.tab.active');
+        if (sec && kinds[sec.id]) requestAnimationFrame(() => paint(sec.id));
+      });
+      Object.keys(kinds).forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); });
+    }
+    window.__repaintScenes = function () { Object.keys(kinds).forEach(id => paint(id, true)); };
 
     /* Train dropdown: menu is outside header (fixed coordinates are viewport-relative) */
     const btn = document.getElementById('navTrain');
