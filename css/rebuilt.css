@@ -829,3 +829,113 @@ footer .linkbtn,footer button,footer a{color:#c3ab7e!important;background:none!i
   footer{padding:14px 16px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ============================================================
+   STANDALONE BUBBLE CRAPS CABINET + MODERN SLOT CABINET (2026)
+   ============================================================ */
+.player-hand{position:absolute;right:18px;bottom:4px;width:190px;z-index:27;pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.75)) blur(.3px);opacity:.94}
+.player-hand svg{display:block;width:100%;height:auto}
+#tab-videopoker .player-hand{width:160px;right:26px;bottom:10px;opacity:.88}
+
+@media (min-width:1025px){
+  /* ---------- Crapless Craps: standalone bubble machine (no dealer, no tables, no patrons) ---------- */
+  #tab-craps .bcb-machine{
+    position:relative!important;margin:96px auto 0!important;width:min(1360px,94vw)!important;height:calc(100vh - 158px)!important;min-height:690px!important;
+    padding:0!important;border-radius:20px!important;overflow:hidden!important;
+    background:linear-gradient(180deg,#1a1f28 0%,#10141b 5%,#090b10 45%,#05070a 100%)!important;
+    border:1px solid rgba(200,164,92,.32)!important;
+    box-shadow:0 0 0 6px #0d1016,0 0 0 8px rgba(255,255,255,.06),0 44px 90px -30px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 80px rgba(0,0,0,.55)!important;
+  }
+  #tab-craps .bcb-machine::before{content:"";position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(180deg,rgba(255,190,110,.1),transparent);pointer-events:none;z-index:2}
+  #tab-craps .bcb-marquee{display:flex!important;position:absolute!important;left:30px;top:14px;z-index:8;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left;border-radius:0!important}
+  #tab-craps .bcb-neon{display:flex!important;flex-direction:column;align-items:flex-start!important;transform:none!important;line-height:1!important;text-align:left!important}
+  #tab-craps .bcb-neon span{font-family:var(--font-ui)!important;font-size:8.5px!important;letter-spacing:.3em!important;color:var(--gold)!important;font-weight:600!important;text-shadow:none!important}
+  #tab-craps .bcb-neon b{font-family:var(--font-display)!important;font-size:26px!important;font-weight:500!important;letter-spacing:.13em!important;color:#fbf2df!important;text-shadow:0 0 20px rgba(255,205,130,.25)!important;margin-top:3px}
+  #tab-craps .bcb-limits{display:none!important}
+  #tab-craps .bcb-meters{position:absolute!important;top:18px!important;right:30px!important;left:auto!important;display:flex!important;gap:24px!important;padding:0!important;background:none!important;width:auto!important;z-index:8}
+  #tab-craps .bcb-meter{padding:2px 0 2px 11px!important;min-width:64px}
+  #tab-craps .bcb-meter b{font-size:18px!important}
+  #tab-craps .bcb-stage{position:absolute!important;top:74px;left:24px;right:24px;height:196px;margin:0!important;padding:0!important;display:block!important;z-index:6;background:none!important}
+  #tab-craps .bcb-popper-wrap{position:absolute!important;left:50%!important;top:4px;transform:translateX(-50%) scale(.86)!important;transform-origin:50% 0!important;justify-self:auto!important}
+  #tab-craps .bcb-stage .bcb-side{position:absolute!important;right:4px;top:10px;width:300px;max-width:26%;margin:0!important}
+  #tab-craps .bcb-lastroll{height:58px!important;border-radius:6px!important;border:1px solid rgba(120,255,190,.22)!important;background:linear-gradient(180deg,#0b1512,#050a08)!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.7),0 0 22px -10px rgba(90,255,180,.3)!important}
+  #tab-craps .bcb-history{background:rgba(5,10,8,.65)!important;border:1px solid rgba(120,255,190,.14)!important;border-radius:3px!important;min-height:22px!important}
+  #tab-craps .bcb-message{position:absolute!important;top:252px!important;left:50%;transform:translateX(-50%);z-index:12!important;margin:0!important;white-space:nowrap;max-width:88%;font-size:10.5px!important;padding:5px 18px!important;background:rgba(4,8,10,.72)!important;border:1px solid rgba(244,233,214,.12)!important;border-radius:2px!important}
+  #tab-craps .bcb-felt{
+    position:absolute!important;left:24px!important;right:24px!important;top:288px!important;bottom:74px!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;
+    border-radius:10px!important;border:1px solid rgba(120,255,190,.22)!important;padding:12px 14px!important;overflow:hidden!important;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(120,255,200,.1),transparent 56%),
+      linear-gradient(180deg,#0e5a3b 0%,#0a4830 46%,#06301f 100%)!important;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),inset 0 0 46px rgba(0,0,0,.55),0 0 28px -10px rgba(80,255,180,.24)!important;
+    justify-content:center!important;
+  }
+  #tab-craps .bcb-felt::before{background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px)!important}
+  #tab-craps .bcb-felt::after{content:"CRAPLESS CRAPS";font-size:72px!important;top:50%!important;color:rgba(255,255,255,.035)!important;letter-spacing:.14em!important}
+  #tab-craps .bcb-layout-grid{height:auto!important;align-content:center!important}
+  #tab-craps .bcb-deck{
+    position:absolute!important;left:24px!important;right:24px!important;bottom:12px!important;width:auto!important;transform:none!important;margin:0!important;z-index:14!important;
+    padding:8px 14px!important;background:linear-gradient(180deg,#151a22,#090c11)!important;border:1px solid rgba(200,164,92,.22)!important;border-radius:8px!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 22px -12px rgba(0,0,0,.9)!important;
+  }
+  #tab-craps .bcb-machine > .gm-meters{}
+  #tab-craps .game-toolbar{top:58px!important}
+
+  /* ---------- Slots: modern 2026 video slot cabinet filling the seated view ---------- */
+  #tab-slots .game-shell{height:calc(100vh - 62px)!important;padding-top:0!important;display:grid!important;place-items:center}
+  #tab-slots .slot-machine{position:absolute!important;inset:0!important;display:grid!important;place-items:center;padding:0!important;background:none!important}
+  #tab-slots .slot-cabinet{
+    width:min(1040px,80vw)!important;max-width:1040px;margin:40px auto 0!important;padding:22px 34px 18px!important;border-radius:22px 22px 12px 12px!important;
+    background:
+      radial-gradient(ellipse at 50% -8%,rgba(255,120,230,.3),transparent 52%),
+      linear-gradient(180deg,#281b3a 0%,#150e24 42%,#07050d 100%)!important;
+    border:1px solid rgba(230,160,255,.42)!important;
+    box-shadow:0 0 0 6px #1a1024,0 0 0 8px rgba(225,145,255,.42),0 0 70px -8px rgba(190,90,255,.5),0 46px 90px -28px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.18),inset 0 26px 50px rgba(0,0,0,.42)!important;
+    transform:perspective(1600px) rotateX(1.1deg)!important;overflow:visible!important;
+  }
+  #tab-slots .slot-cabinet::before{display:block!important;content:"";position:absolute;left:7px;top:12%;bottom:13%;width:5px;border-radius:4px;background:linear-gradient(180deg,#ff5cd6,#8b5cff,#35d6ff);box-shadow:0 0 16px #d452ff,0 0 34px rgba(180,80,255,.55)!important;pointer-events:none}
+  #tab-slots .slot-cabinet::after{display:block!important;content:"";position:absolute;right:7px;top:12%;bottom:13%;width:5px;border-radius:4px;background:linear-gradient(180deg,#35d6ff,#8b5cff,#ff5cd6);box-shadow:0 0 16px #b65cff,0 0 34px rgba(120,120,255,.55)!important;pointer-events:none}
+  #tab-slots .cab-canopy{display:none!important}
+  #tab-slots .slot-cabinet-top{display:flex!important;align-items:center;justify-content:space-between;gap:18px;margin:0 0 12px!important}
+  #tab-slots .slot-brand{
+    flex:none;padding:9px 22px 10px!important;border-radius:6px!important;
+    background:linear-gradient(180deg,#ff43a8 0%,#a32495 48%,#3d0f57 100%)!important;
+    border:2px solid #ffdc94!important;
+    box-shadow:0 0 26px rgba(255,60,170,.7),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -10px 16px rgba(0,0,0,.35)!important;
+  }
+  #tab-slots .slot-brand span{font-size:9px!important;letter-spacing:.32em!important;color:#fff2c4!important}
+  #tab-slots .slot-brand b{font-size:27px!important;letter-spacing:.14em!important;color:#fffbe9!important;text-shadow:0 2px 0 #6a1648,0 0 16px rgba(255,240,190,.85)!important;margin-top:2px!important}
+  #tab-slots .slot-cabinet-top .gm-meters{display:flex!important;flex:1;justify-content:flex-end;gap:24px!important}
+  #tab-slots .slot-cabinet-top .gm-meter{padding:2px 0 2px 11px!important;flex:none;min-width:0}
+  #tab-slots .slot-cabinet-top .gm-meter b{font-size:19px!important}
+  #tab-slots .slot-screen{
+    margin-top:4px!important;padding:18px!important;border-radius:12px!important;border:3px solid #261435!important;
+    background:
+      radial-gradient(ellipse at 50% 16%,rgba(255,90,205,.26),transparent 60%),
+      radial-gradient(ellipse at 18% 85%,rgba(90,130,255,.24),transparent 60%),
+      radial-gradient(ellipse at 82% 85%,rgba(255,80,180,.16),transparent 60%),
+      linear-gradient(180deg,#2e1049 0%,#170a28 45%,#07030f 100%)!important;
+    box-shadow:0 0 0 2px rgba(255,190,255,.32),inset 0 0 60px rgba(0,0,0,.7),0 0 54px -8px rgba(220,80,255,.55)!important;
+    overflow:hidden!important;
+  }
+  #tab-slots .slot-screen::before{content:"";position:absolute;left:-20%;top:-40%;width:60%;height:180%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);pointer-events:none;z-index:5}
+  #tab-slots .slot-screen::after{display:block!important;content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,205,130,.28),transparent);pointer-events:none;z-index:6}
+  #tab-slots .slot-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;min-height:252px!important;position:relative;z-index:2}
+  #tab-slots .slot-reel{padding:6px!important;gap:7px!important;border-radius:8px!important;background:linear-gradient(180deg,rgba(9,5,19,.96),rgba(37,15,61,.92) 50%,rgba(9,5,19,.96))!important;border:1px solid rgba(255,175,255,.34)!important;box-shadow:inset 0 14px 28px rgba(0,0,0,.82),inset 0 -14px 28px rgba(0,0,0,.82),0 0 16px rgba(170,80,255,.16)!important}
+  #tab-slots .slot-cell{height:74px!important;border-radius:5px!important;border:1px solid rgba(255,225,180,.24)!important;background:radial-gradient(ellipse at 50% 35%,rgba(118,58,180,.58),rgba(17,7,30,.94))!important;box-shadow:inset 0 2px 12px rgba(0,0,0,.62),inset 0 0 20px rgba(255,150,255,.07)!important;display:grid!important;place-items:center}
+  #tab-slots .slot-glyph{display:grid!important;place-items:center;width:100%;height:100%;font-size:40px!important}
+  #tab-slots .sg{width:46px;height:46px}
+  #tab-slots .s7 .slot-glyph{font-size:48px!important}
+  #tab-slots .sr .slot-glyph{font-size:17px!important;padding:6px 10px!important;background:linear-gradient(180deg,#d83a48,#7a111c)!important;border-color:#ffd98a!important}
+  #tab-slots .sc .slot-glyph svg,#tab-slots .sp .slot-glyph svg,#tab-slots .sl .slot-glyph svg{width:44px;height:44px}
+  #tab-slots .slot-machine .gm-msg{background:linear-gradient(180deg,rgba(20,10,34,.95),rgba(8,4,16,.98))!important;border:1px solid rgba(255,170,240,.3)!important;color:#ffe7ff!important;font-size:10.5px!important;letter-spacing:.07em!important;text-transform:uppercase;margin:10px auto 0!important;max-width:100%!important;padding:8px 16px!important}
+  #tab-slots .slot-machine .gm-deck{background:linear-gradient(180deg,#2c2735 0%,#16131d 50%,#08060d 100%)!important;border:1px solid rgba(255,200,140,.3)!important;border-radius:10px!important;padding:12px 16px!important;margin-top:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -12px 18px rgba(0,0,0,.55),0 14px 26px -14px #000!important}
+  #tab-slots .slot-machine .gm-chip{width:38px!important;height:38px!important;font-size:10px!important}
+  #tab-slots .slot-machine .gm-go{min-height:48px!important;min-width:190px!important;border-radius:8px!important;font-size:13px!important;background:radial-gradient(ellipse at 50% 20%,#ffe6a8 0%,#e2ac4c 45%,#9c6722 100%)!important;box-shadow:0 0 26px rgba(255,190,90,.6),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 8px rgba(0,0,0,.35)!important}
+  #tab-slots .slot-machine .cab-coin-tray{max-width:420px!important;background:linear-gradient(180deg,#171320,#08050e)!important;border-color:rgba(200,164,92,.3)!important;padding:7px 14px!important;margin-top:10px!important}
+  #tab-slots .player-hand{width:175px;right:16px;bottom:2px}
+  #tab-slots .gm-fold{position:absolute!important;left:50%;bottom:10px;transform:translateX(-50%);width:min(900px,80vw)!important;margin:0!important;z-index:22;opacity:.85}
+  #tab-slots .gm-fold:not([open]) > summary{padding:6px 12px!important;font-size:13px!important}
+}
+@media (max-width:1024px){
+  .player-hand{display:none}
+}

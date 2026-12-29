@@ -275,28 +275,83 @@
   }
 
   function drawSlots(ctx) {
-    ctx.fillStyle = grad(ctx, 0, 0, 0, 900, [[0, '#140a22'], [0.55, '#090512'], [1, '#040207']]);
+    ctx.fillStyle = grad(ctx, 0, 0, 0, 900, [[0, '#1a0b2d'], [0.45, '#0c0617'], [1, '#040207']]);
     ctx.fillRect(0, 0, 1600, 900);
-    ctx.fillStyle = grad(ctx, 0, 100, 1600, 140, [[0, 'rgba(255,79,200,.0)'], [0.25, 'rgba(255,79,200,.5)'], [0.5, 'rgba(126,92,255,.55)'], [0.78, 'rgba(53,214,255,.45)'], [1, 'rgba(255,79,200,0)']]);
-    ctx.fillRect(0, 126, 1600, 4);
-    bokeh(ctx, [
-      [170, 260, '#9a3dff', 18, 0.55], [340, 520, '#ff3fbf', 14, 0.5], [600, 160, '#ff5cd6', 12, 0.35],
-      [1000, 130, '#35d6ff', 14, 0.4], [1280, 270, '#ff2fa6', 20, 0.55], [1450, 500, '#6b55ff', 14, 0.5],
-      [190, 760, '#ff4fc8', 16, 0.45], [490, 700, '#8a5cff', 10, 0.4], [1110, 730, '#35d6ff', 12, 0.35], [1420, 760, '#ff4fc8', 18, 0.5]
-    ]);
-    // blurred neighbouring cabinets
-    ctx.save(); ctx.filter = 'blur(5px)'; ctx.globalAlpha = 0.72;
-    [[20, 160, 230, 560, '#7d33b8', '#351268'], [1350, 150, 230, 580, '#c53ca0', '#571a6b']].forEach(([x, y, w, h, stroke, fill]) => {
-      ctx.fillStyle = '#100916'; ctx.fillRect(x, y, w, h);
-      ctx.strokeStyle = stroke; ctx.lineWidth = 5; ctx.strokeRect(x, y, w, h);
-      ctx.fillStyle = fill; ctx.fillRect(x + 30, y + 50, w - 60, 190);
-      ctx.fillStyle = '#1d1b3d'; ctx.fillRect(x + 30, y + 270, w - 60, 60);
+    // ceiling wash + neon cove lines
+    glow(ctx, 800, -40, 760, 'rgba(255,110,220,ALPHA)', 0.22);
+    glow(ctx, 260, 240, 420, 'rgba(150,60,255,ALPHA)', 0.3);
+    glow(ctx, 1340, 220, 420, 'rgba(255,60,180,ALPHA)', 0.26);
+    ctx.fillStyle = grad(ctx, 0, 64, 1600, 72, [[0, 'rgba(255,79,200,0)'], [0.22, 'rgba(255,79,200,.55)'], [0.5, 'rgba(126,92,255,.65)'], [0.78, 'rgba(53,214,255,.55)'], [1, 'rgba(255,79,200,0)']]);
+    ctx.fillRect(0, 62, 1600, 3);
+    // distant slot bank marquees receding into the floor
+    const bank = [[50, 240, 190, 520, '#8f37ff', '#ff4fc8'], [300, 285, 170, 470, '#5b48ff', '#35d6ff'], [540, 325, 140, 420, '#a52d9e', '#ff6ad2'], [930, 330, 150, 420, '#3f49d8', '#6ad8ff'], [1160, 285, 180, 470, '#b832a4', '#ff5cd6'], [1390, 240, 180, 520, '#7d33b8', '#ff8ae0']];
+    ctx.save(); ctx.filter = 'blur(4px)'; ctx.globalAlpha = 0.78;
+    bank.forEach(([x, y, w, h, stroke, glowCol], i) => {
+      ctx.fillStyle = '#0d0715'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(30,14,52,.95)'; ctx.fillRect(x + 16, y + 34, w - 32, h * 0.36);
+      glow(ctx, x + w / 2, y + 34 + h * 0.18, w * 0.5, 'rgba(255,130,230,ALPHA)', 0.22);
+      ctx.fillStyle = 'rgba(20,16,40,.95)'; ctx.fillRect(x + 16, y + h * 0.48, w - 32, 46);
+      ctx.fillStyle = glowCol; ctx.globalAlpha = 0.5; ctx.fillRect(x + 16, y + 10, w - 32, 5); ctx.globalAlpha = 0.78;
     });
     ctx.restore();
-    // dark floor reflections
-    glow(ctx, 800, 820, 700, 'rgba(255,80,210,ALPHA)', 0.14);
-    vignette(ctx, 0.86);
+    bokeh(ctx, [
+      [170, 260, '#9a3dff', 20, 0.6], [360, 540, '#ff3fbf', 18, 0.5], [610, 175, '#ff5cd6', 16, 0.42],
+      [1000, 140, '#35d6ff', 18, 0.42], [1280, 290, '#ff2fa6', 24, 0.55], [1470, 520, '#6b55ff', 18, 0.5],
+      [190, 790, '#ff4fc8', 20, 0.45], [500, 720, '#8a5cff', 14, 0.4], [1110, 760, '#35d6ff', 16, 0.36], [1440, 790, '#ff4fc8', 22, 0.5],
+      [700, 110, '#ffd27a', 8, 0.4], [880, 90, '#ffd27a', 6, 0.35]
+    ]);
+    // glossy floor reflections
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16;
+    [[260, 420, 480, 180, '#ff3fbf'], [1340, 400, 480, 180, '#7a5cff']].forEach(([cx, cy, rx, ry, col]) => { const g = ctx.createRadialGradient(cx, 830, 10, cx, 830, rx); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, 850, rx, 60, 0, 0, 7); ctx.fill(); });
+    ctx.restore();
+    vignette(ctx, 0.82);
     grain(ctx);
+  }
+
+  function drawCrapsFloor(ctx) {
+    // A standalone modern bubble-craps cabinet sits on the casino floor — no dealer, no table crowd.
+    ctx.fillStyle = grad(ctx, 0, 0, 0, 900, [[0, '#100a1d'], [0.45, '#0a0812'], [1, '#040308']]);
+    ctx.fillRect(0, 0, 1600, 900);
+    ctx.fillStyle = grad(ctx, 0, 64, 1600, 70, [[0, 'rgba(255,150,90,0)'], [0.3, 'rgba(255,180,100,.4)'], [0.5, 'rgba(255,120,200,.45)'], [0.72, 'rgba(110,130,255,.4)'], [1, 'rgba(255,150,90,0)']]);
+    ctx.fillRect(0, 66, 1600, 3);
+    // blurred slot banks left/right + neon signage
+    const bank = [[-20, 210, 250, 620, '#36d6ff', '#5b4dff'], [250, 290, 200, 520, '#8f37ff', '#ff4fc8'], [1320, 270, 230, 550, '#ff4fc8', '#8a4dff'], [1510, 190, 140, 640, '#8f37ff', '#35d6ff']];
+    ctx.save(); ctx.filter = 'blur(5px)'; ctx.globalAlpha = 0.72;
+    bank.forEach(([x, y, w, h, stroke, gl]) => {
+      ctx.fillStyle = '#0c0715'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(26,12,46,.95)'; ctx.fillRect(x + 18, y + 36, w - 36, h * 0.34);
+      glow(ctx, x + w / 2, y + 36 + h * 0.17, w * 0.45, 'rgba(255,120,220,ALPHA)', 0.25);
+      ctx.fillStyle = gl; ctx.globalAlpha = 0.5; ctx.fillRect(x + 18, y + 12, w - 36, 6); ctx.globalAlpha = 0.72;
+    });
+    ctx.restore();
+    // distant bar/lobby lights and bokeh
+    glow(ctx, 800, 130, 520, 'rgba(255,198,120,ALPHA)', 0.16);
+    bokeh(ctx, [
+      [220, 220, '#ffd28a', 16, 0.35], [520, 150, '#ffd28a', 10, 0.3], [1080, 150, '#ffd28a', 12, 0.3], [1380, 240, '#ff5cd6', 18, 0.4],
+      [360, 480, '#8a5cff', 14, 0.4], [1240, 500, '#35d6ff', 14, 0.35], [700, 120, '#ff5cd6', 9, 0.3], [900, 130, '#35d6ff', 9, 0.3]
+    ]);
+    // carpet floor with glowing reflections
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = grad(ctx, 0, 0, 1600, 0, [[0, 'rgba(255,80,200,.14)'], [0.5, 'rgba(255,180,100,.06)'], [1, 'rgba(90,110,255,.14)']]);
+    ctx.fillRect(0, 760, 1600, 140);
+    ctx.restore();
+    vignette(ctx, 0.88);
+    grain(ctx);
+  }
+
+  function handSVG(uid) {
+    const s = 'phSkin' + uid, l = 'phSleeve' + uid;
+    return '<svg viewBox="0 0 240 150" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + s + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a984"/><stop offset=".55" stop-color="#a87552"/><stop offset="1" stop-color="#5c3b27"/></linearGradient>' +
+      '<linearGradient id="' + l + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#242833"/><stop offset="1" stop-color="#0a0b10"/></linearGradient>' +
+      '</defs>' +
+      '<path d="M196 150 C196 116 210 78 240 54 L240 150 Z" fill="url(#' + l + ')"/>' +
+      '<path d="M146 148 C132 126 112 110 82 102 C68 98 66 82 78 76 C90 70 100 78 110 84 C92 75 68 68 46 68 C30 68 28 50 42 44 C56 38 78 42 98 46 C88 37 84 24 96 18 C108 12 122 22 132 34 C140 24 154 20 164 28 C178 40 180 66 190 88 C198 106 202 128 200 150 Z" fill="url(#' + s + ')"/>' +
+      '<path d="M122 66 C128 64 134 68 136 74" stroke="#6f452d" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>' +
+      '<ellipse cx="150" cy="96" rx="7" ry="4" fill="none" stroke="#f3d58c" stroke-width="4"/>' +
+      '<path d="M64 68 C80 72 104 80 122 90" fill="none" stroke="#6f452d" stroke-width="3" opacity=".35" stroke-linecap="round"/></svg>';
   }
 
   function drawLounge(ctx) {
@@ -370,7 +425,7 @@
     'tab-leaderboard': () => drawSalon,
     'tab-table': () => (ctx) => drawTableScene(ctx, 'emerald', 'blackjack'),
     'tab-baccarat': () => (ctx) => drawTableScene(ctx, 'cobalt', 'baccarat'),
-    'tab-craps': () => (ctx) => drawTableScene(ctx, 'oxblood', 'craps'),
+    'tab-craps': () => drawCrapsFloor,
     'tab-roulette': () => (ctx) => drawTableScene(ctx, 'emerald', 'roulette'),
     'tab-threecard': () => (ctx) => drawTableScene(ctx, 'emerald', 'threecard'),
     'tab-videopoker': () => drawLounge,
@@ -412,6 +467,16 @@
       Object.keys(kinds).forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); });
     }
     window.__repaintScenes = function () { Object.keys(kinds).forEach(id => paint(id, true)); };
+
+    /* Player hand resting on the physical button deck — slots & video poker */
+    document.querySelectorAll('#tab-slots .slot-cabinet, #tab-videopoker .vp-cabinet').forEach((cab, i) => {
+      if (cab.querySelector('.player-hand')) return;
+      const d = document.createElement('div');
+      d.className = 'player-hand';
+      d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = handSVG(i + 1);
+      cab.appendChild(d);
+    });
 
     /* Train dropdown: menu is outside header (fixed coordinates are viewport-relative) */
     const btn = document.getElementById('navTrain');
