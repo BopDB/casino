@@ -656,7 +656,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.66;
+renderer.toneMappingExposure = 1.68;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
@@ -667,12 +667,13 @@ scene.fog = new THREE.Fog(0x0a0a12, 15, 50);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envRT = pmrem.fromScene(new RoomEnvironment(), 0.035);
 scene.environment = envRT.texture;
-scene.environmentIntensity = 0.29;
+scene.environmentIntensity = 0.38;
 pmrem.dispose();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.05, 130);
 camera.rotation.order = 'YXZ';
 const controls = new PointerLockControls(camera, els.canvas);
 let intentionalUnlock = false;
+const TEST_NO_LOCK = new URLSearchParams(location.search).has('nolock'); // automated checks only: never grabs the OS cursor
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -757,62 +758,143 @@ const feltTex = canvasTexture(256, 256, (ctx, w, h) => {
 });
 feltTex.repeat.set(4, 4);
 
-function makeRugTexture(base, deep, accent, gold = '#c9a45d') {
-  return canvasTexture(512, 512, (ctx, w, h) => {
-    const cx = w / 2, cy = h / 2;
-    ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
-    const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, 260);
-    g.addColorStop(0, deep); g.addColorStop(0.55, base); g.addColorStop(1, deep);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, 244, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 226, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 204, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(201,164,93,.55)'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 210, cy + Math.sin(a) * 210); ctx.lineTo(cx + Math.cos(a) * 220, cy + Math.sin(a) * 220); ctx.stroke(); }
-    // Petal ring
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * Math.PI * 2;
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = i % 2 ? 'rgba(201,164,93,.14)' : 'rgba(201,164,93,.07)';
-      ctx.beginPath(); ctx.ellipse(0, -150, 17, 40, 0, 0, Math.PI * 2); ctx.fill();
+// Wall-to-wall luxury casino carpet: deep burgundy field with teal/navy ogee medallions, gold rosettes and a patterned border.
+function makeCasinoCarpetTexture() {
+  return canvasTexture(2048, 1280, (ctx, w, h) => {
+    const rnd = seeded(4471);
+    const B = 46;
+    ctx.fillStyle = '#250910'; ctx.fillRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, 'rgba(14,18,38,.34)'); bg.addColorStop(0.5, 'rgba(96,24,32,.12)'); bg.addColorStop(1, 'rgba(14,18,38,.34)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const ogee = (cx, cy, rx, ry) => {
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry);
+      ctx.quadraticCurveTo(cx + rx * 0.82, cy - ry * 0.82, cx + rx, cy);
+      ctx.quadraticCurveTo(cx + rx * 0.82, cy + ry * 0.82, cx, cy + ry);
+      ctx.quadraticCurveTo(cx - rx * 0.82, cy + ry * 0.82, cx - rx, cy);
+      ctx.quadraticCurveTo(cx - rx * 0.82, cy - ry * 0.82, cx, cy - ry);
+      ctx.closePath();
+    };
+    const rosette = (cx, cy, r, petals) => {
+      for (let i = 0; i < petals; i++) {
+        const a = i / petals * Math.PI * 2;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+        ctx.fillStyle = i % 2 ? 'rgba(24,76,80,.8)' : 'rgba(166,134,84,.5)';
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.6, r * 0.18, r * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = 'rgba(196,158,96,.86)'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(26,10,14,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r * 0.12, 0, Math.PI * 2); ctx.stroke();
+    };
+    // ---------- patterned field: small half-drop ogee lattice, woven look ----------
+    ctx.save(); ctx.beginPath(); ctx.rect(B, B, w - B * 2, h - B * 2); ctx.clip();
+    const cols = 22, rows = 14, cw = (w - B * 2) / cols, ch = (h - B * 2) / rows;
+    const palettes = [
+      ['#123036', '#2f0d16', '#182036', '#39101a'],
+      ['#18213a', '#34101a', '#123036', '#2c0c14'],
+      ['#102b2e', '#2c0d15', '#1a2440', '#3b111c']
+    ];
+    ctx.strokeStyle = 'rgba(190,154,96,.1)'; ctx.lineWidth = 1.5;
+    for (let x = -h; x < w + h; x += 38) { ctx.beginPath(); ctx.moveTo(x, B); ctx.lineTo(x + h, h - B); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + h, B); ctx.lineTo(x, h - B); ctx.stroke(); }
+    for (let r = 0; r < rows; r++) {
+      for (let c = -1; c <= cols; c++) {
+        const cx = B + c * cw + cw * 0.5 + (r % 2 ? cw * 0.5 : 0), cy = B + r * ch + ch * 0.5;
+        const p = palettes[(r + c + 6) % palettes.length];
+        const rx = cw * 0.5, ry = ch * 0.5;
+        ogee(cx, cy, rx, ry); ctx.fillStyle = p[0]; ctx.fill(); ctx.strokeStyle = 'rgba(192,156,96,.62)'; ctx.lineWidth = 2.2; ctx.stroke();
+        ogee(cx, cy, rx * 0.8, ry * 0.8); ctx.fillStyle = p[1]; ctx.fill(); ctx.strokeStyle = 'rgba(224,202,160,.28)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ogee(cx, cy, rx * 0.56, ry * 0.56); ctx.fillStyle = p[2]; ctx.fill(); ctx.strokeStyle = 'rgba(192,156,96,.42)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ogee(cx, cy, rx * 0.32, ry * 0.32); ctx.fillStyle = p[3]; ctx.fill();
+        rosette(cx, cy, Math.min(rx, ry) * 0.56, 8);
+        for (let k = 0; k < 4; k++) {
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(k * Math.PI / 2 + Math.PI / 4);
+          ctx.fillStyle = k % 2 ? 'rgba(186,150,92,.34)' : 'rgba(24,72,76,.66)';
+          ctx.beginPath(); ctx.ellipse(0, -ry * 0.64, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      }
+    }
+    // small gold diamond studs at lattice intersections
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+      const cx = B + c * cw + (r % 2 ? cw * 0.5 : 0), cy = B + r * ch;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = 'rgba(9,24,28,.85)'; ctx.fillRect(-7, -7, 14, 14);
+      ctx.strokeStyle = 'rgba(198,160,98,.72)'; ctx.lineWidth = 2.2; ctx.strokeRect(-7, -7, 14, 14);
+      ctx.fillStyle = 'rgba(198,160,98,.78)'; ctx.fillRect(-2.5, -2.5, 5, 5);
       ctx.restore();
     }
-    ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 106, 0, Math.PI * 2); ctx.stroke();
-    // 8-point star medallion
-    ctx.fillStyle = 'rgba(201,164,93,.14)';
-    for (let i = 0; i < 8; i++) {
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * Math.PI / 4);
-      ctx.beginPath(); ctx.moveTo(0, -96); ctx.quadraticCurveTo(22, -30, 0, 0); ctx.quadraticCurveTo(-22, -30, 0, -96); ctx.fill(); ctx.restore();
+    // unifying dark veil so the pattern stays rich instead of loud
+    ctx.fillStyle = 'rgba(18,4,9,.2)'; ctx.fillRect(B, B, w - B * 2, h - B * 2);
+    const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(8,3,8,.25)'); ctx.fillStyle = vig; ctx.fillRect(B, B, w - B * 2, h - B * 2);
+    ctx.restore();
+    // ---------- woven border ----------
+    ctx.save();
+    ctx.lineJoin = 'miter';
+    ctx.strokeStyle = 'rgba(9,13,24,.97)'; ctx.lineWidth = 46; ctx.strokeRect(26, 26, w - 52, h - 52);
+    ctx.strokeStyle = 'rgba(206,168,102,.86)'; ctx.lineWidth = 3; ctx.strokeRect(4, 4, w - 8, h - 8); ctx.strokeRect(49, 49, w - 98, h - 98);
+    ctx.strokeStyle = 'rgba(206,168,102,.4)'; ctx.lineWidth = 1.5; ctx.strokeRect(9, 9, w - 18, h - 18); ctx.strokeRect(44, 44, w - 88, h - 88);
+    const ornaments = (len, horizontal, fixed) => {
+      let i = 0;
+      for (let t = 30; t < len - 18; t += 27, i++) {
+        const big = (i % 7 === 0);
+        ctx.save(); ctx.translate(horizontal ? t : fixed, horizontal ? fixed : t); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = big ? 'rgba(196,158,94,.92)' : (i % 2 ? 'rgba(21,74,78,.9)' : 'rgba(108,22,32,.9)');
+        const s = big ? 6.5 : 4.3; ctx.fillRect(-s, -s, s * 2, s * 2);
+        ctx.strokeStyle = 'rgba(224,202,160,.62)'; ctx.lineWidth = 1.5; ctx.strokeRect(-s + 2, -s + 2, s * 2 - 4, s * 2 - 4);
+        ctx.restore();
+      }
+    };
+    ornaments(w, true, 26); ornaments(w, true, h - 26); ornaments(h, false, 26); ornaments(h, false, w - 26);
+    for (const [cx, cy] of [[26, 26], [w - 26, 26], [26, h - 26], [w - 26, h - 26]]) {
+      ctx.fillStyle = 'rgba(10,15,28,.98)'; ctx.fillRect(cx - 19, cy - 19, 38, 38);
+      ctx.strokeStyle = 'rgba(210,174,108,.9)'; ctx.lineWidth = 3; ctx.strokeRect(cx - 19, cy - 19, 38, 38);
+      rosette(cx, cy, 16, 8);
     }
-    ctx.fillStyle = deep; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // woven fibre speckle
+    for (let i = 0; i < 24000; i++) {
+      const light = rnd() > 0.5; ctx.fillStyle = light ? `rgba(255,236,200,${0.02 + rnd() * 0.045})` : `rgba(0,0,0,${0.04 + rnd() * 0.07})`;
+      ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1);
+    }
   }, { repeat: false });
 }
-const rugTextures = {
-  emerald: makeRugTexture('#0d2b25', '#071814', '#7c2b2f'),
-  oxblood: makeRugTexture('#3b1018', '#210910', '#b88c42'),
-  royal: makeRugTexture('#161c38', '#0a0e20', '#a17a3c'),
-  amber: makeRugTexture('#3c2410', '#211207', '#8e2d27')
-};
-const runnerTex = canvasTexture(256, 512, (ctx, w, h) => {
-  ctx.fillStyle = '#4a1119'; ctx.fillRect(0, 0, w, h);
-  const g = ctx.createLinearGradient(0, 0, w, 0);
-  g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(0.5, 'rgba(255,200,120,.06)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  for (const x of [9, 18, 238, 247]) { ctx.fillStyle = x === 9 || x === 247 ? '#c9a45d' : '#8d2b31'; ctx.fillRect(x, 0, x === 18 || x === 238 ? 4 : 2, h); }
-  ctx.strokeStyle = 'rgba(201,164,93,.75)'; ctx.lineWidth = 2.5;
-  for (let y = 0; y < h; y += 128) {
-    for (const x of [78, 128, 178]) {
-      const ox = x, oy = y + 64;
-      ctx.beginPath(); ctx.moveTo(ox, oy - 34); ctx.lineTo(ox + 25, oy); ctx.lineTo(ox, oy + 34); ctx.lineTo(ox - 25, oy); ctx.closePath(); ctx.stroke();
-      ctx.fillStyle = x === 128 ? 'rgba(201,164,93,.18)' : 'rgba(0,0,0,.16)'; ctx.fill();
-      ctx.fillStyle = 'rgba(201,164,93,.65)'; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(201,164,93,.5)';
-    for (const x of [36, 220]) { ctx.beginPath(); ctx.arc(x, y + 64, 5, 0, Math.PI * 2); ctx.fill(); }
-  }
+const carpetTex = makeCasinoCarpetTexture();
+
+// Subtle woven damask for the framed wall panels (grayscale; tinted by the material colour).
+const damaskTex = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#a4a4a4'; ctx.fillRect(0, 0, w, h);
+  const motif = (cx, cy, s, alpha) => {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = `rgba(248,248,248,${alpha})`; ctx.fillStyle = `rgba(248,248,248,${alpha * 0.65})`; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(0, -s); ctx.bezierCurveTo(s * 0.62, -s * 0.42, s * 0.62, -s * 0.42, s, 0); ctx.bezierCurveTo(s * 0.62, s * 0.42, s * 0.62, s * 0.42, 0, s); ctx.bezierCurveTo(-s * 0.62, s * 0.42, -s * 0.62, s * 0.42, -s, 0); ctx.bezierCurveTo(-s * 0.62, -s * 0.42, -s * 0.62, -s * 0.42, 0, -s); ctx.closePath(); ctx.stroke();
+    for (let k = 0; k < 4; k++) { ctx.save(); ctx.rotate(k * Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, -s * 0.5, s * 0.17, s * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = 'rgba(66,66,66,.45)'; ctx.beginPath(); ctx.moveTo(0, -s * 0.2); ctx.lineTo(s * 0.2, 0); ctx.lineTo(0, s * 0.2); ctx.lineTo(-s * 0.2, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  motif(64, 64, 46, 0.5); motif(192, 192, 46, 0.5);
+  motif(192, 64, 32, 0.34); motif(64, 192, 32, 0.34);
 }, { repeat: true });
-runnerTex.repeat.set(1, 10);
+damaskTex.repeat.set(2, 2);
+
+// Pale cream plaster ceiling with faint classical coffer rosettes (tiled across the 60 × 40 ceiling).
+const ceilingTex = canvasTexture(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#f4efe4'; ctx.fillRect(0, 0, w, h);
+  const rnd = seeded(7741);
+  for (let i = 0; i < 9000; i++) { ctx.fillStyle = `rgba(120,104,80,${0.015 + rnd() * 0.035})`; ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1); }
+  for (const [cx, cy, s] of [[128, 128, 1], [384, 384, 1], [384, 128, 0.8], [128, 384, 0.8]]) {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(126,108,82,.23)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 84 * s, 84 * s, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(126,108,82,.16)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, 68 * s, 68 * s, 0, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 8; k++) { ctx.save(); ctx.rotate(k * Math.PI / 4); ctx.fillStyle = 'rgba(130,112,86,.15)'; ctx.beginPath(); ctx.ellipse(0, -44 * s, 10 * s, 24 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = 'rgba(132,114,88,.2)'; ctx.beginPath(); ctx.arc(0, 0, 12 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(128,108,80,.14)'; ctx.lineWidth = 3;
+  for (const x of [0, 256, 512]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (const y of [0, 256, 512]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+}, { repeat: true });
+ceilingTex.repeat.set(5, 3.4);
 
 const windowTex = canvasTexture(256, 512, (ctx, w, h) => {
   const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -832,23 +914,39 @@ const windowTex = canvasTexture(256, 512, (ctx, w, h) => {
   for (const y of [h * 0.28, h * 0.56, h * 0.8]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 }, { repeat: false });
 
+function drawArcText(ctx, text, cx, cy, radius, stepRad, color, shadow = true) {
+  ctx.save(); ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2; }
+  const n = text.length;
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + (i - (n - 1) / 2) * stepRad;
+    const x = cx + Math.cos(ang) * radius, y = cy + Math.sin(ang) * radius;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.fillText(text[i], 0, 0); ctx.restore();
+  }
+  ctx.restore();
+}
 function makeBlackjackPrint() {
-  return canvasTexture(1024, 560, (ctx, w, h) => {
+  // 2.0 × 1.0 m felt print: all lettering sits on arcs around the player's side, with the betting ring at the geometric centre.
+  return canvasTexture(1024, 512, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(236,207,145,.72)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(40, 60); ctx.quadraticCurveTo(w / 2, -12, w - 40, 60); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(40, 500); ctx.quadraticCurveTo(w / 2, 572, w - 40, 500); ctx.stroke();
-    ctx.fillStyle = '#f3e1b4'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
-    ctx.font = '700 108px Georgia'; ctx.fillText('BLACKJACK', w / 2, 170);
-    ctx.font = '700 72px Georgia'; ctx.fillStyle = '#e8c67a'; ctx.fillText('PAYS 3 TO 2', w / 2, 268);
-    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.strokeStyle = 'rgba(243,225,180,.55)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(170, 326); ctx.lineTo(w - 170, 326); ctx.stroke();
-    ctx.fillStyle = 'rgba(243,225,180,.88)';
-    ctx.font = '600 29px Georgia'; ctx.fillText('DEALER MUST DRAW TO 16 AND STAND ON ALL 17s', w / 2, 378);
-    ctx.font = '600 27px Georgia'; ctx.fillStyle = 'rgba(243,225,180,.72)'; ctx.fillText('INSURANCE PAYS 2 TO 1  ·  DOUBLE ON ANY TWO CARDS', w / 2, 430);
-    ctx.fillStyle = 'rgba(243,225,180,.5)'; ctx.font = '600 22px Georgia'; ctx.fillText('♦  MINIMUM $1  ·  MAXIMUM $500 PER HAND  ♦', w / 2, 486);
+    const cx = 512, cy = 760;
+    // double gold arc rails framing the lettering
+    const arc = (r, lw, alpha) => { ctx.strokeStyle = `rgba(244,224,176,${alpha})`; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - 0.86, -Math.PI / 2 + 0.86); ctx.stroke(); };
+    arc(634, 3, .7); arc(388, 2.5, .55);
+    ctx.save(); ctx.font = '700 62px Georgia'; drawArcText(ctx, 'BLACKJACK PAYS 3 TO 2', cx, cy, 600, 0.0685, '#f7e7bc'); ctx.restore();
+    ctx.save(); ctx.font = '600 22px Georgia'; drawArcText(ctx, 'DEALER MUST DRAW TO 16  ·  STANDS ON ALL 17s', cx, cy, 500, 0.0298, 'rgba(247,231,188,.92)'); ctx.restore();
+    ctx.save(); ctx.font = '600 18px Georgia'; drawArcText(ctx, 'INSURANCE PAYS 2 TO 1  ·  DOUBLE ANY TWO CARDS', cx, cy, 420, 0.0285, 'rgba(247,231,188,.78)'); ctx.restore();
+    // betting ring (world local x = -1.325, z = 0)
+    const bx = 512, by = 448;
+    ctx.strokeStyle = 'rgba(247,231,188,.85)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(bx, by, 64, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(247,231,188,.38)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, by, 53, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(247,231,188,.62)'; ctx.font = '600 15px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('PLACE YOUR BET', bx, by + 86);
+    ctx.fillStyle = 'rgba(247,231,188,.55)'; ctx.font = '600 16px Georgia';
+    ctx.fillText('♦  MINIMUM $1  ·  MAXIMUM $500 PER HAND  ♦', cx, 502);
+    // subtle spade ornaments at the upper corners
+    ctx.fillStyle = 'rgba(247,231,188,.22)'; ctx.font = '54px Georgia';
+    ctx.fillText('♠', 84, 86); ctx.fillText('♠', w - 84, 86);
   }, { repeat: false });
 }
 function rouletteColor(n) {
@@ -856,58 +954,85 @@ function rouletteColor(n) {
   const reds = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   return reds.has(n) ? 'red' : 'black';
 }
+// Canvas 1080×680 mapped onto a 3.1 × 1.95 m felt print (equal pixels-per-metre on both axes).
+const RL_GRID = { x0: 100, y0: 62, cols: 12, rows: 3, colW: 74, rowH: 124, zeroX: 16, zeroW: 80, headerH: 44, dozensY: 438, dozensH: 68, outsideY: 510, outsideH: 148, col2X: 992, col2W: 74 };
 function makeRouletteLayoutTexture() {
-  const cells = {};
-  return { tex: canvasTexture(1024, 448, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h);
-    const cellX = (col) => 96 + (col - 0.5) * (w - 96) / 12;
-    const cellY = (row) => 10 + (row + 0.5) * 67;
-    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(242,219,171,.72)';
-    // zero
-    ctx.fillStyle = 'rgba(26,120,72,.92)'; roundRect(ctx, 8, 10, 80, 201, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff4d8'; ctx.font = '700 58px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('0', 48, 111);
-    // numbers
-    for (let n = 1; n <= 36; n++) {
-      const col = ((n - 1) % 12) + 1, row = Math.floor((n - 1) / 12);
-      const x = 96 + (col - 1) * (w - 96) / 12 + 3, y = 10 + row * 67 + 3, cw = (w - 96) / 12 - 6, ch = 61;
-      const red = rouletteColor(n) === 'red';
-      ctx.fillStyle = red ? 'rgba(132,25,32,.92)' : 'rgba(20,19,26,.88)';
-      roundRect(ctx, x, y, cw, ch, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff3d6'; ctx.font = '700 27px Georgia'; ctx.fillText(String(n), x + cw / 2, y + ch / 2 + 1);
+  const W = 1080, H = 680;
+  return {
+    tex: canvasTexture(W, H, (ctx) => {
+      ctx.clearRect(0, 0, W, H);
+      const G = RL_GRID;
+      const line = 'rgba(246,226,180,.82)'; const cream = '#fbf0d2';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      // header panel
+      ctx.fillStyle = 'rgba(6,30,22,.55)'; roundRect(ctx, G.zeroX, 12, W - 32, G.headerH, 6); ctx.fill();
+      ctx.strokeStyle = line; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(246,226,180,.9)'; ctx.font = '600 24px Georgia';
+      ctx.fillText('E U R O P E A N   R O U L E T T E   ·   S I N G L E   Z E R O', W / 2, 35);
+      // zero cell
+      const gridX = G.x0, gridW = G.cols * G.colW, gridTop = G.y0, gridH = G.rows * G.rowH;
+      ctx.lineWidth = 2.4; ctx.strokeStyle = line;
+      ctx.fillStyle = 'rgba(22,116,68,.94)'; roundRect(ctx, G.zeroX, gridTop, G.zeroW, gridH, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cream; ctx.font = '700 66px Georgia'; ctx.fillText('0', G.zeroX + G.zeroW / 2, gridTop + gridH / 2);
+      // 1–36 grid
+      for (let n = 1; n <= 36; n++) {
+        const col = ((n - 1) % 12), row = Math.floor((n - 1) / 12);
+        const x = gridX + col * G.colW, y = gridTop + row * G.rowH;
+        ctx.fillStyle = rouletteColor(n) === 'red' ? 'rgba(154,26,34,.94)' : 'rgba(18,17,24,.92)';
+        ctx.fillRect(x, y, G.colW, G.rowH);
+        ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.strokeRect(x, y, G.colW, G.rowH);
+        ctx.fillStyle = cream; ctx.font = '700 38px Georgia'; ctx.fillText(String(n), x + G.colW / 2, y + G.rowH / 2 + 2);
+      }
+      ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.strokeRect(G.zeroX, gridTop, W - 32, gridH);
+      // 2:1 column bets
+      for (let row = 0; row < 3; row++) {
+        const x = G.col2X, y = gridTop + row * G.rowH;
+        ctx.fillStyle = 'rgba(12,44,32,.72)'; ctx.fillRect(x, y, G.col2W, G.rowH);
+        ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.strokeRect(x, y, G.col2W, G.rowH);
+        ctx.fillStyle = 'rgba(246,226,180,.92)'; ctx.font = '700 22px Georgia'; ctx.fillText('2:1', x + G.col2W / 2, y + G.rowH / 2);
+      }
+      // dozens
+      const dozens = ['1st 12', '2nd 12', '3rd 12'];
+      for (let i = 0; i < 3; i++) {
+        const x = gridX + i * gridW / 3, y = G.dozensY, cw = gridW / 3;
+        ctx.fillStyle = 'rgba(10,34,26,.6)'; ctx.fillRect(x, y, cw, G.dozensH);
+        ctx.strokeStyle = line; ctx.lineWidth = 2.2; ctx.strokeRect(x, y, cw, G.dozensH);
+        ctx.fillStyle = 'rgba(248,232,192,.94)'; ctx.font = '700 28px Georgia'; ctx.fillText(dozens[i], x + cw / 2, y + G.dozensH / 2 + 1);
+      }
+      // outside bets: 1-18, EVEN, RED, BLACK, ODD, 19-36
+      const outs = [['1 to 18', 'rgba(12,44,32,.62)'], ['EVEN', 'rgba(12,44,32,.62)'], ['RED', 'rgba(154,26,34,.94)'], ['BLACK', 'rgba(18,17,24,.94)'], ['ODD', 'rgba(12,44,32,.62)'], ['19 to 36', 'rgba(12,44,32,.62)']];
+      outs.forEach(([label, bg], i) => {
+        const x = gridX + i * gridW / 6, y = G.outsideY, cw = gridW / 6;
+        ctx.fillStyle = bg; ctx.fillRect(x, y, cw, G.outsideH);
+        ctx.strokeStyle = line; ctx.lineWidth = 2.2; ctx.strokeRect(x, y, cw, G.outsideH);
+        ctx.fillStyle = cream; ctx.font = '700 24px Georgia'; ctx.fillText(label, x + cw / 2, y + G.outsideH / 2 + 2);
+        // small red/black lozenge ornaments inside even-money boxes
+        ctx.save(); ctx.translate(x + cw / 2, y + G.outsideH / 2 + 36); ctx.rotate(Math.PI / 4); ctx.fillStyle = i === 2 ? '#111' : i === 3 ? '#9a1a22' : 'rgba(246,226,180,.55)'; ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+      });
+      // left column under zero — house monogram
+      ctx.fillStyle = 'rgba(8,32,24,.55)'; ctx.fillRect(G.zeroX, G.dozensY, G.zeroW, G.dozensH + G.outsideH);
+      ctx.strokeStyle = line; ctx.lineWidth = 2.2; ctx.strokeRect(G.zeroX, G.dozensY, G.zeroW, G.dozensH + G.outsideH);
+      ctx.fillStyle = 'rgba(246,226,180,.8)'; ctx.font = '600 22px Georgia';
+      ctx.save(); ctx.translate(G.zeroX + G.zeroW / 2, G.dozensY + 108); ctx.rotate(-Math.PI / 2); ctx.fillText('LA  R O U L E T T E', 0, 0); ctx.restore();
+      ctx.fillStyle = 'rgba(246,226,180,.5)'; ctx.font = '600 15px Georgia'; ctx.fillText('PLACE', G.zeroX + 108, G.dozensY + 22); ctx.fillText('BETS', G.zeroX + 108, G.dozensY + 42);
+    }, { repeat: false }),
+    toLocal(px, py) {
+      const z = (px / W - 0.5) * 3.1;
+      const lx = -1.42 - (py / H - 0.5) * 1.95;
+      return { x: lx, z };
+    },
+    cellLocal(n) {
+      const G = RL_GRID;
+      if (n === 0) return this.toLocal(G.zeroX + G.zeroW / 2, G.y0 + G.rows * G.rowH / 2);
+      const col = (n - 1) % 12, row = Math.floor((n - 1) / 12);
+      return this.toLocal(G.x0 + (col + 0.5) * G.colW, G.y0 + (row + 0.5) * G.rowH);
+    },
+    outsideLocal(key) {
+      const G = RL_GRID; const gridW = G.cols * G.colW;
+      const idx = { even: 1, red: 2, black: 3, odd: 4 }[key] ?? 2;
+      return this.toLocal(G.x0 + (idx + 0.5) * gridW / 6, G.outsideY + G.outsideH / 2 - 18);
     }
-    // dozens strip
-    const labels = ['1st 12', '2nd 12', '3rd 12'];
-    for (let i = 0; i < 3; i++) {
-      const x = 96 + i * (w - 96) / 3 + 3, y = 218, cw = (w - 96) / 3 - 6, ch = 61;
-      ctx.fillStyle = 'rgba(14,42,34,.55)'; roundRect(ctx, x, y, cw, ch, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(246,224,178,.9)'; ctx.font = '700 25px Georgia'; ctx.fillText(labels[i], x + cw / 2, y + ch / 2 + 1);
-    }
-    // outside boxes: RED BLACK ODD EVEN
-    const outs = [['RED', 'rgba(132,25,32,.92)'], ['BLACK', 'rgba(20,19,26,.9)'], ['ODD', 'rgba(32,46,76,.9)'], ['EVEN', 'rgba(32,46,76,.9)']];
-    outs.forEach(([label, bg], i) => {
-      const x = 96 + i * (w - 96) / 4 + 3, y = 288, cw = (w - 96) / 4 - 6, ch = 148;
-      ctx.fillStyle = bg; roundRect(ctx, x, y, cw, ch, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f6e3ba'; ctx.font = '700 32px Georgia'; ctx.fillText(label, x + cw / 2, y + ch / 2 + 2);
-    });
-    ctx.fillStyle = 'rgba(14,42,34,.55)'; roundRect(ctx, 8, 288, 80, 148, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(246,224,178,.82)'; ctx.font = '700 19px Georgia';
-    ctx.save(); ctx.translate(48, 362); ctx.rotate(-Math.PI / 2); ctx.fillText('EUROPEAN', 0, 0); ctx.restore();
-    // expose mapping helper values
-    cells.cellX = cellX; cells.cellY = cellY;
-  }, { repeat: false }), toLocal(x, y) {
-    // canvas (x,y) -> local table coords (x,z); felt layout is 2.8 units across Z × 1.25 units deep on X
-    const z = (x / 1024 - 0.5) * 2.8;
-    const lx = -1.04 - (y / 448 - 0.5) * 1.25;
-    return { x: lx, z };
-  }, cellLocal(n) {
-    const col = ((n - 1) % 12) + 1, row = Math.floor((n - 1) / 12);
-    const px = 96 + (col - 0.5) * (1024 - 96) / 12, py = 10 + (row + 0.5) * 67;
-    return this.toLocal(px, py);
-  }, outsideLocal(key) {
-    const idx = { red: 0, black: 1, odd: 2, even: 3 }[key];
-    const px = 96 + (idx + 0.5) * (1024 - 96) / 4, py = 362;
-    return this.toLocal(px, py);
-  } };
+  };
 }
 const rouletteLayout = makeRouletteLayoutTexture();
 
@@ -1007,8 +1132,8 @@ const cardFaceMat = new THREE.ShaderMaterial({
 });
 const cardBodyMat = new THREE.MeshStandardMaterial({ color: 0xf1eadc, roughness: 0.62, metalness: 0.0 });
 const CARD_GEOS = {
-  body: new THREE.BoxGeometry(0.32, 0.012, 0.46),
-  face: new THREE.PlaneGeometry(0.305, 0.445)
+  body: new THREE.BoxGeometry(0.36, 0.012, 0.52),
+  face: new THREE.PlaneGeometry(0.345, 0.505)
 };
 const Q_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
 
@@ -1018,21 +1143,23 @@ const Q_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2,
 // Materials carry a restrained emissive "baked fill" so the room reads richly under the Phase 1 light budget.
 // Per-material envMapIntensity keeps matte surfaces moody while brass, gold and lacquered wood catch the IBL reflections.
 const MAT = {
-  floor: new THREE.MeshStandardMaterial({ color: 0x2a1a0e, map: floorTex, roughness: 0.52, metalness: 0.05, emissive: 0x4a250f, emissiveIntensity: 0.56, envMapIntensity: 0.1 }),
-  wall: new THREE.MeshStandardMaterial({ color: 0x261824, roughness: 0.88, emissive: 0x130b15, emissiveIntensity: 0.45, envMapIntensity: 0.3 }),
-  wallPanel: new THREE.MeshStandardMaterial({ color: 0x4d1423, roughness: 0.86, emissive: 0x1e0710, emissiveIntensity: 0.42, envMapIntensity: 0.32 }),
-  ceiling: new THREE.MeshStandardMaterial({ color: 0x1b121f, roughness: 0.92, emissive: 0x0e0812, emissiveIntensity: 0.45, envMapIntensity: 0.25 }),
-  beam: new THREE.MeshStandardMaterial({ color: 0x4a2a17, map: woodTex, roughness: 0.52, metalness: 0.06, emissive: 0x1c0f07, emissiveIntensity: 0.5, envMapIntensity: 0.45 }),
-  wainscot: new THREE.MeshStandardMaterial({ color: 0x5c371f, map: woodTex, roughness: 0.48, metalness: 0.05, emissive: 0x211207, emissiveIntensity: 0.42, envMapIntensity: 0.5 }),
-  woodDark: new THREE.MeshStandardMaterial({ color: 0x3e2312, map: woodTex, roughness: 0.46, metalness: 0.07, emissive: 0x1b0d05, emissiveIntensity: 0.38, envMapIntensity: 0.55 }),
-  woodRail: new THREE.MeshStandardMaterial({ color: 0x703f21, map: woodTex, roughness: 0.3, metalness: 0.14, emissive: 0x2a1609, emissiveIntensity: 0.32, envMapIntensity: 0.85 }),
-  woodGloss: new THREE.MeshStandardMaterial({ color: 0x562a19, map: woodTex, roughness: 0.24, metalness: 0.24, emissive: 0x1e0d06, emissiveIntensity: 0.32, envMapIntensity: 1.0 }),
+  floor: new THREE.MeshStandardMaterial({ color: 0x2a1a0e, map: floorTex, roughness: 0.38, metalness: 0.08, emissive: 0x3f1f0d, emissiveIntensity: 0.5, envMapIntensity: 0.2 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0x3a1f1c, roughness: 0.88, emissive: 0x22100d, emissiveIntensity: 0.5, envMapIntensity: 0.34 }),
+  wallPanel: new THREE.MeshStandardMaterial({ color: 0x9a2f3c, map: damaskTex, roughness: 0.92, emissive: 0x26070e, emissiveIntensity: 0.34, envMapIntensity: 0.24 }),
+  ceiling: new THREE.MeshStandardMaterial({ color: 0xbea97f, map: ceilingTex, roughness: 0.94, emissive: 0x5b4930, emissiveIntensity: 0.42, envMapIntensity: 0.28 }),
+  cove: new THREE.MeshStandardMaterial({ color: 0xfff0cf, emissive: 0xffd28a, emissiveIntensity: 1.5, roughness: 0.5 }),
+  beam: new THREE.MeshStandardMaterial({ color: 0x4a2715, map: woodTex, roughness: 0.48, metalness: 0.08, emissive: 0x24120a, emissiveIntensity: 0.5, envMapIntensity: 0.55 }),
+  wainscot: new THREE.MeshStandardMaterial({ color: 0x6b3f21, map: woodTex, roughness: 0.45, metalness: 0.06, emissive: 0x2a1609, emissiveIntensity: 0.45, envMapIntensity: 0.55 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: 0x4a2a15, map: woodTex, roughness: 0.44, metalness: 0.08, emissive: 0x221107, emissiveIntensity: 0.42, envMapIntensity: 0.6 }),
+  woodRail: new THREE.MeshStandardMaterial({ color: 0x7a4623, map: woodTex, roughness: 0.28, metalness: 0.16, emissive: 0x32190a, emissiveIntensity: 0.36, envMapIntensity: 0.9 }),
+  woodGloss: new THREE.MeshStandardMaterial({ color: 0x5e2e1a, map: woodTex, roughness: 0.24, metalness: 0.24, emissive: 0x241008, emissiveIntensity: 0.34, envMapIntensity: 1.0 }),
   gold: new THREE.MeshStandardMaterial({ color: 0xcfa652, metalness: 0.82, roughness: 0.28, emissive: 0x3b2709, emissiveIntensity: 0.55, envMapIntensity: 1.35 }),
   goldBright: new THREE.MeshStandardMaterial({ color: 0xf3d27f, metalness: 0.72, roughness: 0.24, emissive: 0x5a3c0f, emissiveIntensity: 0.9, envMapIntensity: 1.35 }),
   brass: new THREE.MeshStandardMaterial({ color: 0xa88241, metalness: 0.85, roughness: 0.34, emissive: 0x281a06, emissiveIntensity: 0.45, envMapIntensity: 1.3 }),
-  feltGreen: new THREE.MeshStandardMaterial({ color: 0x0f6e44, map: feltTex, roughness: 0.93, emissive: 0x042316, emissiveIntensity: 0.6, envMapIntensity: 0.32 }),
-  feltRoulette: new THREE.MeshStandardMaterial({ color: 0x0e5d3e, map: feltTex, roughness: 0.93, emissive: 0x042016, emissiveIntensity: 0.55, envMapIntensity: 0.32 }),
-  feltPoker: new THREE.MeshStandardMaterial({ color: 0x761c33, map: feltTex, roughness: 0.93, emissive: 0x250813, emissiveIntensity: 0.6, envMapIntensity: 0.32 }),
+  feltGreen: new THREE.MeshStandardMaterial({ color: 0x0a4f34, map: feltTex, roughness: 0.96, emissive: 0x02140c, emissiveIntensity: 0.3, envMapIntensity: 0.2 }),
+  feltRoulette: new THREE.MeshStandardMaterial({ color: 0x094a35, map: feltTex, roughness: 0.96, emissive: 0x02130d, emissiveIntensity: 0.3, envMapIntensity: 0.2 }),
+  feltPoker: new THREE.MeshStandardMaterial({ color: 0x10335c, map: feltTex, roughness: 0.96, emissive: 0x030c1a, emissiveIntensity: 0.32, envMapIntensity: 0.24 }),
+  railLeather: new THREE.MeshStandardMaterial({ color: 0x360b14, roughness: 0.52, metalness: 0.04, emissive: 0x120406, emissiveIntensity: 0.2, envMapIntensity: 0.4 }),
   black: new THREE.MeshStandardMaterial({ color: 0x161219, roughness: 0.6, metalness: 0.2, emissive: 0x070509, emissiveIntensity: 0.3, envMapIntensity: 0.5 }),
   ivory: new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.6, emissive: 0x3a3226, emissiveIntensity: 0.35, envMapIntensity: 0.5 }),
   crystal: new THREE.MeshStandardMaterial({ color: 0xffe1a6, emissive: 0xffb74d, emissiveIntensity: 2.1, roughness: 0.18, metalness: 0.15, envMapIntensity: 1.2 }),
@@ -1083,13 +1210,6 @@ class StaticMerger {
   }
 }
 
-function dShape(xRight, arcCx, halfW) {
-  const s = new THREE.Shape();
-  s.moveTo(xRight, -halfW); s.lineTo(xRight, halfW);
-  s.absarc(arcCx, 0, halfW, Math.PI / 2, Math.PI * 1.5, false);
-  s.closePath();
-  return s;
-}
 function ellipseShape(rx, rz) {
   const s = new THREE.Shape();
   s.absellipse(0, 0, rx, rz, 0, Math.PI * 2, false, 0);
@@ -1490,22 +1610,11 @@ function buildArchitecture() {
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), MAT.ceiling);
   ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 8.4; ceiling.name = 'ceiling'; scene.add(ceiling);
 
-  // Carpet runner from entrance toward the bar
-  const runnerMat = new THREE.MeshStandardMaterial({ map: runnerTex, roughness: 0.97, emissive: 0x42202a, emissiveIntensity: 0.38, envMapIntensity: 0.32 });
-  const runner = flatPlane(3.7, 52.4, runnerMat, '+X');
-  runner.position.set(-3.0, 0.012, 0); runner.receiveShadow = true; scene.add(runner);
-
-  const addRug = (x, z, radius, tex) => {
-    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.98, emissive: 0x4a3a32, emissiveIntensity: 0.3, envMapIntensity: 0.3 });
-    const rug = new THREE.Mesh(new THREE.CircleGeometry(radius, 56), mat);
-    rug.rotation.x = -Math.PI / 2; rug.position.set(x, 0.02, z); rug.receiveShadow = true; scene.add(rug);
-  };
-  addRug(-12.5, -10.0, 4.3, rugTextures.emerald);
-  addRug(-12.5, 10.0, 4.3, rugTextures.emerald);
-  addRug(0, 0, 5.0, rugTextures.oxblood);
-  addRug(8.0, -10.0, 4.55, rugTextures.royal);
-  addRug(15.8, 12.7, 4.5, rugTextures.amber);
-  // Soft additive pools of warm light on the floor under the chandeliers, entrance and bar approach.
+  // Wall-to-wall patterned luxury carpet inset with a polished dark-wood border around the room.
+  const carpetMat = new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.16, emissive: 0x160609, emissiveIntensity: 0.24 });
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(56.4, 36.4), carpetMat);
+  carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.012; carpet.receiveShadow = true; carpet.name = 'casinoCarpet'; scene.add(carpet);
+  // Soft additive pools of warm light on the carpet under the chandeliers, entrance and bar approach.
   const glowTex = canvasTexture(128, 128, (ctx) => {
     const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
     g.addColorStop(0, 'rgba(255,214,150,.9)'); g.addColorStop(0.35, 'rgba(255,178,92,.45)'); g.addColorStop(0.72, 'rgba(255,150,64,.13)'); g.addColorStop(1, 'rgba(255,140,50,0)');
@@ -1513,9 +1622,9 @@ function buildArchitecture() {
   }, { repeat: false });
   const glowGeo = new THREE.PlaneGeometry(1, 1);
   for (const [gx, gz, gr, go] of [
-    [-21, -10, 8.2, 0.10], [-21, 10, 8.2, 0.10], [-7, -10, 8.2, 0.10], [-7, 10, 8.2, 0.10],
-    [7, -10, 8.2, 0.10], [7, 10, 8.2, 0.10], [21, -10, 8.2, 0.10], [21, 10, 8.2, 0.10],
-    [-26.6, 0, 8.0, 0.16], [22.8, 0, 7.2, 0.15]
+    [-21, -10, 8.2, 0.06], [-21, 10, 8.2, 0.06], [-7, -10, 8.2, 0.06], [-7, 10, 8.2, 0.06],
+    [7, -10, 8.2, 0.06], [7, 10, 8.2, 0.06], [21, -10, 8.2, 0.06], [21, 10, 8.2, 0.06],
+    [-26.2, 0, 8.0, 0.1], [22.8, 0, 7.2, 0.1]
   ]) {
     const mat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffb060, transparent: true, opacity: go, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
     const pool = new THREE.Mesh(glowGeo, mat); pool.rotation.x = -Math.PI / 2; pool.scale.set(gr, gr, 1); pool.position.set(gx, 0.036, gz); pool.renderOrder = 1; scene.add(pool);
@@ -1578,7 +1687,8 @@ function buildArchitecture() {
       arch.addBox(0.05, 6.85, 0.035, MAT.brass, px - 0.18, 4.2, at(0.16));
       arch.addBox(0.05, 6.85, 0.035, MAT.brass, px + 0.18, 4.2, at(0.16));
     }
-    // crown molding
+    // crown molding + glowing cove strip
+    arch.addBox(59.4, 0.06, 0.1, MAT.cove, 0, 7.79, at(0.1));
     arch.addBox(59.6, 0.38, 0.28, MAT.woodDark, 0, 8.18, at(0.16));
     arch.addBox(59.6, 0.055, 0.06, MAT.gold, 0, 7.98, at(0.31));
   }
@@ -1621,9 +1731,9 @@ function buildArchitecture() {
       arch.addBox(0.07, 0.045, 1.46, MAT.woodRail, at(0.108), 0.30, cz);
       arch.addBox(0.07, 0.045, 1.46, MAT.woodRail, at(0.108), 1.17, cz);
     }
-    const centers = xSign === -1 ? [-16.6, -10.6, 10.6, 16.6] : [-16.8, -10.4, -3.5, 3.5, 10.4, 16.8];
+    const centers = xSign === -1 ? [-16.6, -10.6, -5.35, 5.35, 10.6, 16.6] : [-16.8, -10.4, -3.5, 3.5, 10.4, 16.8];
     for (const cz of centers) {
-      const pw = xSign === -1 ? 4.8 : 4.45;
+      const pw = xSign === -1 ? (Math.abs(cz) < 6 ? 3.65 : 4.8) : 4.45;
       arch.addBox(0.085, 3.3, pw, MAT.velvet, at(0.042), 4.72, cz);
       arch.addBox(0.12, 0.09, pw + 0.18, MAT.gold, at(0.095), 6.42, cz);
       arch.addBox(0.12, 0.09, pw + 0.18, MAT.gold, at(0.095), 3.02, cz);
@@ -1643,6 +1753,7 @@ function buildArchitecture() {
       arch.addBox(0.24, 0.6, 0.84, MAT.woodRail, at(0.125), 0.3, pz);
       arch.addBox(0.25, 0.36, 0.84, MAT.gold, at(0.135), 7.62, pz);
     }
+    arch.addBox(0.1, 0.06, 39.4, MAT.cove, at(0.1), 7.79, 0);
     arch.addBox(0.28, 0.38, 39.6, MAT.woodDark, at(0.16), 8.18, 0);
     arch.addBox(0.06, 0.055, 39.6, MAT.gold, at(0.31), 7.98, 0);
   }
@@ -1698,12 +1809,12 @@ function buildArchitecture() {
 
   // ---------- Coffered ceiling beams + gold inlay ----------
   for (const bz of [-15, -10, -5, 0, 5, 10, 15]) {
-    arch.addBox(60, 0.32, 0.26, MAT.beam, 0, 8.24, bz);
-    arch.addBox(60, 0.04, 0.075, MAT.gold, 0, 8.065, bz);
+    arch.addBox(60, 0.36, 0.34, MAT.beam, 0, 8.22, bz);
+    arch.addBox(60, 0.045, 0.09, MAT.gold, 0, 8.03, bz);
   }
   for (const bx of [-24, -16, -8, 0, 8, 16, 24]) {
-    arch.addBox(0.26, 0.32, 40, MAT.beam, bx, 8.24, 0);
-    arch.addBox(0.075, 0.04, 40, MAT.gold, bx, 8.065, 0);
+    arch.addBox(0.34, 0.36, 40, MAT.beam, bx, 8.22, 0);
+    arch.addBox(0.09, 0.045, 40, MAT.gold, bx, 8.03, 0);
   }
   // Rosettes at beam intersections
   for (const bx of [-24, -16, -8, 0, 8, 16, 24]) for (const bz of [-15, -10, -5, 0, 5, 10, 15]) {
@@ -1910,10 +2021,10 @@ function addPalm(merger, x, z, scale = 1) {
   addStaticCollider(x - 0.42 * scale, x + 0.42 * scale, z - 0.42 * scale, z + 0.42 * scale);
 }
 function buildSignsAndPlants() {
-  addHangingSign('BLACKJACK', 'PAYS 3 TO 2  ·  TABLE 1', -12.5, 4.42, -9.2, 0.22, 2.7, 0.675, { titleFont: '600 108px Georgia' });
-  addHangingSign('BLACKJACK', 'PAYS 3 TO 2  ·  TABLE 2', -12.5, 4.42, 9.2, Math.PI - 0.22, 2.7, 0.675, { titleFont: '600 108px Georgia' });
-  addHangingSign('ROULETTE', 'SINGLE ZERO  ·  37 POCKETS', 0, 4.62, 0, -Math.PI / 2, 3.0, 0.75, { titleFont: '600 110px Georgia' });
-  addHangingSign("TEXAS HOLD'EM", 'FIXED LIMIT  ·  $5 / $10', 11.15, 4.48, -10.0, -Math.PI / 2, 2.6, 0.65, { titleFont: '600 92px Georgia' });
+  addHangingSign('BLACKJACK', 'PAYS 3 TO 2  ·  TABLE 1', -12.2, 4.62, -7.9, 0.28, 2.7, 0.675, { titleFont: '600 108px Georgia' });
+  addHangingSign('BLACKJACK', 'PAYS 3 TO 2  ·  TABLE 2', -12.2, 4.62, 7.9, Math.PI - 0.28, 2.7, 0.675, { titleFont: '600 108px Georgia' });
+  addHangingSign('ROULETTE', 'SINGLE ZERO  ·  37 POCKETS', 0, 4.9, 0, -Math.PI / 2, 3.0, 0.75, { titleFont: '600 110px Georgia' });
+  addHangingSign("TEXAS HOLD'EM", 'FIXED LIMIT  ·  $5 / $10', 12.7, 4.35, -10.0, -Math.PI / 2, 2.45, 0.61, { titleFont: '600 92px Georgia' });
   addHangingSign('LUCKY REELS', 'SLOTS  ·  JACKPOT ALLEY', 15.85, 5.15, 19.38, Math.PI, 4.7, 1.18, { titleFont: '600 104px Georgia', rods: false, doubleFaced: false });
   // Potted palms
   const plants = new StaticMerger();
@@ -1935,7 +2046,7 @@ function buildLights() {
   const ambient = new THREE.AmbientLight(0x1a1a2e, 0.3); scene.add(ambient);
 
   // 4 warm point lights above the tables
-  for (const [x, y, z] of [[-12.5, 5.3, -10], [-12.5, 5.3, 10], [8.0, 5.2, -10], [0.0, 5.15, 0]]) {
+  for (const [x, y, z] of [[-12.2, 5.3, -9.3], [-12.2, 5.3, 9.3], [8.0, 5.2, -10], [0.0, 5.15, 0]]) {
     const l = new THREE.PointLight(0xffaa44, 1.2, 12, 0); // decay 0: constant warm pool within 12u
     l.position.set(x, y, z); scene.add(l); warmLights.push(l);
   }
@@ -1947,7 +2058,7 @@ function buildLights() {
 
   // Spot on the roulette wheel (shadow caster 1 of 2)
   rouletteSpot = new THREE.SpotLight(0xffe0ae, 1.5, 15, Math.PI / 5.2, 0.55, 0);
-  rouletteSpot.position.set(0, 7.7, 0); rouletteSpot.target.position.set(0.55, 0.95, 0);
+  rouletteSpot.position.set(0, 7.7, 0); rouletteSpot.target.position.set(0.2, 0.95, 0);
   rouletteSpot.castShadow = true; rouletteSpot.shadow.mapSize.set(1024, 1024);
   rouletteSpot.shadow.camera.near = 1; rouletteSpot.shadow.camera.far = 14; rouletteSpot.shadow.bias = -0.0006;
   scene.add(rouletteSpot); scene.add(rouletteSpot.target);
@@ -2011,13 +2122,16 @@ const HUMAN_GEO = (() => {
     [new THREE.SphereGeometry(0.028, 8, 6), matrixAt(-0.101, 0.15, 0, 0, 0, 0, 0.42, 1, 0.78)],
     [new THREE.SphereGeometry(0.028, 8, 6), matrixAt(0.101, 0.15, 0, 0, 0, 0, 0.42, 1, 0.78)]
   ]);
-  const feats = [];
+  const feats = []; const whites = [];
   for (const sx of [-1, 1]) {
-    feats.push([new THREE.SphereGeometry(0.0135, 10, 8), matrixAt(sx * 0.038, 0.162, 0.102, 0, 0, 0, 1.1, 1.05, 0.55)]);
+    // dark pupil/iris sitting just in front of the white of each eye
+    feats.push([new THREE.SphereGeometry(0.013, 10, 8), matrixAt(sx * 0.038, 0.162, 0.108, 0, 0, 0, 0.76, 0.8, 0.36)]);
     feats.push([new THREE.BoxGeometry(0.034, 0.0065, 0.012), matrixAt(sx * 0.039, 0.19, 0.103, 0, 0, -sx * 0.08)]);
+    whites.push([new THREE.SphereGeometry(0.016, 12, 8), matrixAt(sx * 0.038, 0.162, 0.098, 0, 0, 0, 1.32, 1.0, 0.5)]);
   }
   feats.push([new THREE.BoxGeometry(0.038, 0.006, 0.012), matrixAt(0, 0.086, 0.099)]);
   G.features = mergeGeoParts(feats);
+  G.eyeWhites = mergeGeoParts(whites);
   // Short hair cap + back volume
   G.hair = mergeGeoParts([
     [new THREE.SphereGeometry(0.124, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), matrixAt(0, 0.155, -0.01, -0.34, 0, 0, 0.93, 1.03, 1.0)],
@@ -2056,8 +2170,8 @@ const HUMAN_GEO = (() => {
 })();
 
 const NPC_SPECS = [
-  { cx: -11.8, cz: -10.0, rx: 4.6, rz: 3.3, speed: 0.24, angle: 0.4 },
-  { cx: -11.8, cz: 10.0, rx: 4.6, rz: 3.3, speed: 0.22, angle: 2.5 },
+  { cx: -11.8, cz: -9.3, rx: 5.0, rz: 4.5, speed: 0.22, angle: 0.4 },
+  { cx: -11.8, cz: 9.3, rx: 5.0, rz: 4.5, speed: 0.21, angle: 2.5 },
   { cx: 0.0, cz: 0.0, rx: 5.2, rz: 4.8, speed: 0.20, angle: 0.9 },
   { cx: 0.0, cz: 0.0, rx: 5.0, rz: 4.5, speed: 0.18, angle: 3.9 },
   { cx: 8.2, cz: -10.0, rx: 5.34, rz: 5.2, speed: 0.23, angle: 1.6 },
@@ -2090,10 +2204,10 @@ class PeopleSystem {
     this.scene = sceneObj; this.max = max; this.actors = []; this.walkers = [];
     this.zero = new THREE.Matrix4().makeScale(0, 0, 0);
     const M = (rough, metal = 0.02, env = 0.5) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: metal, envMapIntensity: env });
-    this.mats = { cloth: M(0.76, 0.03, 0.42), trouser: M(0.82, 0.02, 0.38), skin: M(0.6, 0.0, 0.58), hair: M(0.82, 0.0, 0.32), shoe: M(0.32, 0.12, 0.85), shirt: M(0.66, 0.0, 0.5), tie: M(0.42, 0.08, 0.72), dark: M(0.55, 0.0, 0.4), hat: M(0.86, 0.0, 0.3) };
+    this.mats = { cloth: M(0.76, 0.03, 0.42), trouser: M(0.82, 0.02, 0.38), skin: M(0.64, 0.0, 0.46), hair: M(0.82, 0.0, 0.32), shoe: M(0.32, 0.12, 0.85), shirt: M(0.66, 0.0, 0.5), tie: M(0.42, 0.08, 0.72), dark: M(0.55, 0.0, 0.4), white: M(0.45, 0.0, 0.4), hat: M(0.86, 0.0, 0.3) };
     const defs = [
       ['torso', HUMAN_GEO.torso, this.mats.cloth], ['shirt', HUMAN_GEO.shirt, this.mats.shirt], ['tie', HUMAN_GEO.tie, this.mats.tie], ['bow', HUMAN_GEO.bow, this.mats.tie], ['pelvis', HUMAN_GEO.pelvis, this.mats.trouser],
-      ['head', HUMAN_GEO.head, this.mats.skin], ['features', HUMAN_GEO.features, this.mats.dark], ['hair', HUMAN_GEO.hair, this.mats.hair], ['hairLong', HUMAN_GEO.hairLong, this.mats.hair], ['hat', HUMAN_GEO.hat, this.mats.hat],
+      ['head', HUMAN_GEO.head, this.mats.skin], ['features', HUMAN_GEO.features, this.mats.dark], ['eyeWhites', HUMAN_GEO.eyeWhites, this.mats.white], ['hair', HUMAN_GEO.hair, this.mats.hair], ['hairLong', HUMAN_GEO.hairLong, this.mats.hair], ['hat', HUMAN_GEO.hat, this.mats.hat],
       ['upperArmL', HUMAN_GEO.upperArm, this.mats.cloth], ['upperArmR', HUMAN_GEO.upperArm, this.mats.cloth],
       ['lowerArmL', HUMAN_GEO.lowerArm, this.mats.cloth], ['lowerArmR', HUMAN_GEO.lowerArm, this.mats.cloth],
       ['handL', HUMAN_GEO.hand, this.mats.skin], ['handR', HUMAN_GEO.hand, this.mats.skin],
@@ -2112,7 +2226,7 @@ class PeopleSystem {
       sceneObj.add(mesh); this.parts.set(name, mesh);
     }
     this.partBone = {
-      torso: 'torso', shirt: 'torso', tie: 'torso', bow: 'torso', pelvis: 'visual', head: 'head', features: 'head', hair: 'head', hairLong: 'head', hat: 'head',
+      torso: 'torso', shirt: 'torso', tie: 'torso', bow: 'torso', pelvis: 'visual', head: 'head', features: 'head', eyeWhites: 'head', hair: 'head', hairLong: 'head', hat: 'head',
       upperArmL: 'armL', upperArmR: 'armR', lowerArmL: 'elbowL', lowerArmR: 'elbowR', handL: 'elbowL', handR: 'elbowR',
       thighL: 'legL', thighR: 'legR', calfL: 'kneeL', calfR: 'kneeR', shoeL: 'kneeL', shoeR: 'kneeR'
     };
@@ -2159,7 +2273,7 @@ class PeopleSystem {
     const colors = {
       torso: suit, upperArmL: suit, upperArmR: suit, lowerArmL: suit, lowerArmR: suit,
       pelvis: trousers, thighL: trousers, thighR: trousers, calfL: trousers, calfR: trousers,
-      shirt, tie, bow: tie, head: skin, handL: skin, handR: skin, features: 0x1f1614,
+      shirt, tie, bow: tie, head: skin, handL: skin, handR: skin, features: 0x1f1614, eyeWhites: 0xece5d8,
       hair, hairLong: hair, hat: hat ?? 0x1c1815, shoeL: shoes, shoeR: shoes
     };
     for (const [name, mesh] of this.parts) {
@@ -2271,87 +2385,187 @@ buildLights();
 buildDust();
 
 /* ============================================================
-   TABLE FURNITURE HELPERS
+   TABLE FURNITURE HELPERS — real half-moon / boat / oval casino tables
    ============================================================ */
-const SURF = TABLE_Y + 0.016;
-const CARD_Y = SURF + 0.011;
-const CHIP_BASE_Y = SURF + CHIP_HEIGHT / 2 + 0.004;
 const SEATS = [];
-let bjTableCounter = 0;
+const BJ_FELT_Y = TABLE_Y + 0.032;
+const RL_FELT_Y = TABLE_Y + 0.032;
+const PK_FELT_Y = TABLE_Y + 0.032;
+const RAIL_TOP_Y = TABLE_Y + 0.112;
+const BJ_TABLE_R = 2.12;            // felt radius of the blackjack half-disc
+const BJ_CHAIR_R = 3.02;            // arc radius for the player chairs
+const RL_X0 = -1.15, RL_X1 = 2.15, RL_BACK = 2.72, RL_R = 2.2; // roulette boat dimensions
 
-function buildDTableBase(feltMat, { xR = 2.74, acx = 0.30, hw = 1.51, pedX = 0.72 } = {}) {
-  const root = new THREE.Group();
-  const wood = new THREE.Mesh(extrudeTop(dShape(xR, acx, hw), 0.2, 0.028, 44), MAT.woodRail);
-  wood.position.y = TABLE_Y - 0.012; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
-  const gold = new THREE.Mesh(extrudeTop(dShape(xR - 0.095, acx, hw - 0.09), 0.02, 0.004, 44), MAT.gold);
-  gold.position.y = TABLE_Y - 0.004; root.add(gold);
-  const felt = new THREE.Mesh(extrudeTop(dShape(xR - 0.19, acx, hw - 0.17), 0.022, 0.004, 44), feltMat);
-  felt.position.y = TABLE_Y + 0.012; felt.receiveShadow = true; root.add(felt);
-  // Gold rail studs
-  for (let i = 0; i < 20; i++) {
-    const a = Math.PI / 2 + i / 19 * Math.PI;
-    const sx = acx + Math.cos(a) * (hw - 0.18), sz = Math.sin(a) * (hw - 0.18);
-    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), MAT.gold);
-    stud.position.set(sx, TABLE_Y - 0.012, -sz); root.add(stud);
+function halfDiscShape(R) {
+  const s = new THREE.Shape();
+  s.moveTo(0, R);
+  s.absarc(0, 0, R, Math.PI / 2, Math.PI * 1.5, false);
+  s.lineTo(0, R);
+  return s;
+}
+function rouletteShape(R, x1 = RL_X1, back = RL_BACK) {
+  const s = new THREE.Shape();
+  const cr = 0.78;
+  s.moveTo(x1, R);
+  s.lineTo(RL_X0, R);
+  s.absarc(RL_X0, 0, R, Math.PI / 2, Math.PI * 1.5, false);
+  s.lineTo(x1, -R);
+  s.quadraticCurveTo(back - 0.05, -R, back, -R + cr);
+  s.lineTo(back, R - cr);
+  s.quadraticCurveTo(back - 0.05, R, x1, R);
+  s.closePath();
+  return s;
+}
+function ringExtrude(outer, inner, depth = 0.02, bevel = 0.004) {
+  outer.holes.push(inner);
+  return extrudeTop(outer, depth, bevel, 56);
+}
+function addArcRod(merger, cx, cz, y, radius, a0, a1, segs, tube, material) {
+  let prev = null;
+  for (let i = 0; i <= segs; i++) {
+    const a = a0 + (a1 - a0) * i / segs;
+    const p = { x: cx + Math.cos(a) * radius, z: cz + Math.sin(a) * radius };
+    if (prev) {
+      const dx = p.x - prev.x, dz = p.z - prev.z, len = Math.hypot(dx, dz);
+      const geo = new THREE.CylinderGeometry(tube, tube, len + 0.012, 8);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 0, dz).normalize());
+      merger.add(geo, material, new THREE.Matrix4().compose(new THREE.Vector3((prev.x + p.x) / 2, y, (prev.z + p.z) / 2), q, new THREE.Vector3(1, 1, 1)));
+    }
+    prev = p;
   }
-  const ped = new StaticMerger();
-  ped.addCylinder(0.6, 0.7, 0.72, MAT.woodDark, pedX, 0.36, 0, 24);
-  ped.addCylinder(1.02, 1.22, 0.085, MAT.woodDark, pedX, 0.045, 0, 32);
-  ped.addCylinder(0.8, 0.9, 0.06, MAT.woodRail, pedX, 0.73, 0, 24);
-  ped.add(new THREE.TorusGeometry(0.86, 0.036, 8, 36), MAT.gold, matrixAt(pedX, 0.77, 0, Math.PI / 2));
-  ped.add(new THREE.TorusGeometry(0.95, 0.03, 8, 36), MAT.gold, matrixAt(pedX, 0.095, 0, Math.PI / 2));
-  ped.build(root, { castShadow: false, receiveShadow: true, name: 'tablePedestal' });
+}
+function addNailheads(root, points, y, material = MAT.gold, r = 0.024) {
+  if (!points.length) return;
+  const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 8, 6), material, points.length);
+  points.forEach((p, i) => inst.setMatrixAt(i, matrixAt(p[0], y, p[1])));
+  inst.instanceMatrix.needsUpdate = true; root.add(inst);
+}
+function outlineStudPoints(shape, count, ySign = -1) {
+  const raw = shape.getPoints(Math.max(72, count * 4));
+  const pts = []; const step = Math.max(1, Math.floor(raw.length / count));
+  for (let i = 0; i < raw.length; i += step) pts.push([raw[i].x, raw[i].y * ySign]);
+  return pts;
+}
+function bookFeltTexture() {
+  return canvasTexture(1024, 640, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Double oval betting line
+    ctx.strokeStyle = 'rgba(243,225,180,.62)'; ctx.lineWidth = 5;
+    for (const k of [1, 0.94]) { ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 392 * k, 205 * k, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(243,225,180,.26)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 355, 172, 0, 0, Math.PI * 2); ctx.stroke();
+    // Header / footer house lettering
+    ctx.fillStyle = 'rgba(247,231,190,.9)'; ctx.font = '700 68px Georgia'; ctx.fillText("TEXAS HOLD'EM", w / 2, 100);
+    ctx.fillStyle = 'rgba(247,231,190,.68)'; ctx.font = '600 24px Georgia'; ctx.fillText('FIXED LIMIT  ·  BLINDS $5 / $10  ·  BETS $10 / $20', w / 2, 154);
+    ctx.fillStyle = 'rgba(247,231,190,.45)'; ctx.font = '600 20px Georgia'; ctx.fillText('♦  FIVE CARD SHOWDOWN  ·  BEST FIVE OF SEVEN  ♦', w / 2, 570);
+    // four small suit rosettes near the betting line corners
+    ctx.fillStyle = 'rgba(247,231,190,.26)'; ctx.font = '46px Georgia';
+    for (const [sx, sy, ch] of [[176, 250, '♠'], [w - 176, 250, '♦'], [176, 420, '♣'], [w - 176, 420, '♥']]) ctx.fillText(ch, sx, sy);
+  }, { repeat: false });
+}
+
+function buildBlackjackBase(feltMat) {
+  const root = new THREE.Group();
+  const R = BJ_TABLE_R;
+  // wood base plate with rounded edge
+  const wood = new THREE.Mesh(extrudeTop(halfDiscShape(R + 0.4), 0.21, 0.03, 64), MAT.woodRail);
+  wood.position.y = TABLE_Y - 0.01; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
+  // felt playing surface
+  const felt = new THREE.Mesh(extrudeTop(halfDiscShape(R), 0.03, 0.005, 64), feltMat);
+  felt.position.y = BJ_FELT_Y; felt.receiveShadow = true; root.add(felt);
+  // gold pin-striping around the felt
+  const gold = new THREE.Mesh(ringExtrude(halfDiscShape(R + 0.058), halfDiscShape(R), 0.014, 0.004), MAT.gold);
+  gold.position.y = TABLE_Y + 0.04; root.add(gold);
+  // thick padded leather armrest rail
+  const rail = new THREE.Mesh(ringExtrude(halfDiscShape(R + 0.39), halfDiscShape(R + 0.065), 0.068, 0.024), MAT.railLeather);
+  rail.position.y = RAIL_TOP_Y; rail.castShadow = true; rail.receiveShadow = true; root.add(rail);
+  // inner brass piping on the rail
+  const piping = new THREE.Mesh(ringExtrude(halfDiscShape(R + 0.115), halfDiscShape(R + 0.065), 0.014, 0.005), MAT.gold);
+  piping.position.y = RAIL_TOP_Y + 0.014; root.add(piping);
+  // brass nailheads along the outer rail
+  const pts = []; for (let i = 0; i <= 24; i++) { const a = Math.PI / 2 + i / 24 * Math.PI; pts.push([Math.cos(a) * (R + 0.375), Math.sin(a) * (R + 0.375)]); }
+  addNailheads(root, pts, TABLE_Y + 0.062, MAT.gold, 0.024);
+  // substantial paneled cabinet underneath (replaces the old single column)
+  const cab = new StaticMerger();
+  cab.add(new THREE.CylinderGeometry(1, 1.04, 0.72, 48, 1, false), MAT.woodDark, matrixAt(-0.98, 0.36, 0, 0, 0, 0, 1.25, 1, 1.46));
+  cab.add(new THREE.CylinderGeometry(1.015, 1.03, 0.09, 48, 1, false), MAT.woodRail, matrixAt(-0.98, 0.705, 0, 0, 0, 0, 1.265, 1, 1.475));
+  cab.add(new THREE.CylinderGeometry(1.035, 1.095, 0.10, 48, 1, false), MAT.woodRail, matrixAt(-0.98, 0.05, 0, 0, 0, 0, 1.29, 1, 1.50));
+  cab.add(new THREE.CylinderGeometry(1.02, 1.02, 0.032, 48, 1, false), MAT.gold, matrixAt(-0.98, 0.648, 0, 0, 0, 0, 1.27, 1, 1.48));
+  cab.add(new THREE.CylinderGeometry(1.05, 1.05, 0.032, 48, 1, false), MAT.gold, matrixAt(-0.98, 0.125, 0, 0, 0, 0, 1.295, 1, 1.505));
+  // vertical raised panels around the cabinet front
+  for (const a of [Math.PI * 0.62, Math.PI * 0.76, Math.PI, Math.PI * 1.24, Math.PI * 1.38]) {
+    const px = -0.98 + Math.cos(a) * 1.21, pz = Math.sin(a) * 1.43;
+    cab.add(new THREE.BoxGeometry(0.06, 0.42, 0.42), MAT.wainscot, matrixAt(px, 0.39, pz, 0, -a + Math.PI / 2, 0));
+  }
+  // brass foot rail arc and brackets
+  addArcRod(cab, -0.15, 0, 0.175, 2.16, Math.PI / 2 + 0.12, Math.PI * 1.5 - 0.12, 28, 0.033, MAT.brass);
+  addRod(cab, -2.16, 0.175, 0, -2.315, 0.175, 0, 0.021, MAT.brass, 8);
+  addRod(cab, -2.11, 0.175, -0.58, -2.265, 0.175, -0.58, 0.021, MAT.brass, 8);
+  addRod(cab, -2.11, 0.175, 0.58, -2.265, 0.175, 0.58, 0.021, MAT.brass, 8);
+  cab.build(root, { castShadow: false, receiveShadow: true, name: 'blackjackCabinet' });
   return root;
 }
 
 function buildRouletteBase() {
   const root = new THREE.Group();
-  const xR = 2.78, acx = 0.16, hw = 2.64;
-  const wood = new THREE.Mesh(extrudeTop(dShape(xR, acx, hw), 0.21, 0.03, 56), MAT.woodRail);
-  wood.position.y = TABLE_Y - 0.012; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
-  const gold = new THREE.Mesh(extrudeTop(dShape(xR - 0.095, acx, hw - 0.09), 0.02, 0.004, 56), MAT.gold);
-  gold.position.y = TABLE_Y - 0.004; root.add(gold);
-  const felt = new THREE.Mesh(extrudeTop(dShape(xR - 0.2, acx, hw - 0.18), 0.022, 0.004, 56), MAT.feltRoulette);
-  felt.position.y = TABLE_Y + 0.012; felt.receiveShadow = true; root.add(felt);
-  const studGeo = new THREE.SphereGeometry(0.032, 8, 6);
-  const studs = new THREE.InstancedMesh(studGeo, MAT.gold, 32);
-  for (let i = 0; i < 32; i++) {
-    const a = Math.PI / 2 + i / 31 * Math.PI;
-    const sx = acx + Math.cos(a) * (hw - 0.2), sz = Math.sin(a) * (hw - 0.2);
-    studs.setMatrixAt(i, matrixAt(sx, TABLE_Y - 0.008, -sz)); // note shape +Y maps to -Z
+  const R = RL_R;
+  const wood = new THREE.Mesh(extrudeTop(rouletteShape(R + 0.17, RL_X1 + 0.17, RL_BACK + 0.17), 0.21, 0.03, 72), MAT.woodRail);
+  wood.position.y = TABLE_Y - 0.01; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
+  const felt = new THREE.Mesh(extrudeTop(rouletteShape(R), 0.03, 0.005, 72), MAT.feltRoulette);
+  felt.position.y = RL_FELT_Y; felt.receiveShadow = true; root.add(felt);
+  const gold = new THREE.Mesh(ringExtrude(rouletteShape(R + 0.06, RL_X1 + 0.06, RL_BACK + 0.06), rouletteShape(R), 0.014, 0.004), MAT.gold);
+  gold.position.y = TABLE_Y + 0.04; root.add(gold);
+  const rail = new THREE.Mesh(ringExtrude(rouletteShape(R + 0.155, RL_X1 + 0.155, RL_BACK + 0.155), rouletteShape(R + 0.025, RL_X1 + 0.025, RL_BACK + 0.025), 0.068, 0.024), MAT.railLeather);
+  rail.position.y = RAIL_TOP_Y; rail.castShadow = true; rail.receiveShadow = true; root.add(rail);
+  const piping = new THREE.Mesh(ringExtrude(rouletteShape(R + 0.075, RL_X1 + 0.075, RL_BACK + 0.075), rouletteShape(R + 0.025, RL_X1 + 0.025, RL_BACK + 0.025), 0.014, 0.005), MAT.gold);
+  piping.position.y = RAIL_TOP_Y + 0.014; root.add(piping);
+  addNailheads(root, outlineStudPoints(rouletteShape(R + 0.14, RL_X1 + 0.14, RL_BACK + 0.14), 34, -1), TABLE_Y + 0.062, MAT.gold, 0.024);
+  // large panelled cabinet base
+  const cab = new StaticMerger();
+  cab.add(new RoundedBoxGeometry(3.55, 0.74, 2.25, 4, 0.3), MAT.woodDark, matrixAt(-0.25, 0.37, 0));
+  cab.add(new RoundedBoxGeometry(3.66, 0.11, 2.36, 4, 0.3), MAT.woodRail, matrixAt(-0.25, 0.695, 0));
+  cab.add(new RoundedBoxGeometry(3.76, 0.10, 2.46, 4, 0.3), MAT.woodRail, matrixAt(-0.25, 0.05, 0));
+  cab.add(new RoundedBoxGeometry(3.60, 0.032, 2.30, 3, 0.3), MAT.gold, matrixAt(-0.25, 0.632, 0));
+  cab.add(new RoundedBoxGeometry(3.70, 0.032, 2.40, 3, 0.3), MAT.gold, matrixAt(-0.25, 0.115, 0));
+  // raised side panels
+  for (const sz of [-1, 1]) {
+    cab.add(new RoundedBoxGeometry(2.6, 0.42, 0.06, 3, 0.08), MAT.wainscot, matrixAt(-0.35, 0.39, sz * 1.13));
+    cab.add(new RoundedBoxGeometry(0.055, 0.045, 2.6, 3, 0.05), MAT.gold, matrixAt(-0.35, 0.39, sz * 1.13));
   }
-  studs.instanceMatrix.needsUpdate = true; root.add(studs);
-  const ped = new StaticMerger();
-  ped.addCylinder(0.9, 1.02, 0.72, MAT.woodDark, 0.2, 0.36, 0, 28);
-  ped.addCylinder(1.35, 1.55, 0.085, MAT.woodDark, 0.2, 0.045, 0, 36);
-  ped.addCylinder(1.08, 1.2, 0.06, MAT.woodRail, 0.2, 0.73, 0, 28);
-  ped.add(new THREE.TorusGeometry(1.16, 0.04, 8, 40), MAT.gold, matrixAt(0.2, 0.77, 0, Math.PI / 2));
-  ped.add(new THREE.TorusGeometry(1.28, 0.032, 8, 40), MAT.gold, matrixAt(0.2, 0.095, 0, Math.PI / 2));
-  ped.build(root, { castShadow: false, receiveShadow: true, name: 'roulettePedestal' });
+  // brass foot rail around the semicircular player edge
+  addArcRod(cab, RL_X0, 0, 0.18, R + 0.4, Math.PI / 2 + 0.2, Math.PI * 1.5 - 0.2, 30, 0.034, MAT.brass);
+  for (const a of [Math.PI * 0.66, Math.PI, Math.PI * 1.34]) {
+    const ix = RL_X0 + Math.cos(a) * (R + 0.02), iz = Math.sin(a) * (R + 0.02);
+    const ox = RL_X0 + Math.cos(a) * (R + 0.4), oz = Math.sin(a) * (R + 0.4);
+    addRod(cab, ix, 0.18, iz, ox, 0.18, oz, 0.022, MAT.brass, 8);
+  }
+  cab.build(root, { castShadow: false, receiveShadow: true, name: 'rouletteCabinet' });
   return root;
 }
 
 function buildPokerBase() {
   const root = new THREE.Group();
-  const wood = new THREE.Mesh(extrudeTop(ellipseShape(3.6, 2.3), 0.2, 0.03, 64), MAT.woodRail);
-  wood.position.y = TABLE_Y - 0.012; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
-  const gold = new THREE.Mesh(extrudeTop(ellipseShape(3.46, 2.16), 0.02, 0.004, 64), MAT.gold);
-  gold.position.y = TABLE_Y - 0.004; root.add(gold);
-  const felt = new THREE.Mesh(extrudeTop(ellipseShape(3.32, 2.02), 0.022, 0.004, 64), MAT.feltPoker);
-  felt.position.y = TABLE_Y + 0.012; felt.receiveShadow = true; root.add(felt);
-  // Rail studs
-  const studs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 6), MAT.gold, 40);
-  for (let i = 0; i < 40; i++) {
-    const a = i / 40 * Math.PI * 2;
-    studs.setMatrixAt(i, matrixAt(Math.cos(a) * 3.50, TABLE_Y - 0.008, Math.sin(a) * 2.2));
-  }
-  studs.instanceMatrix.needsUpdate = true; root.add(studs);
-  const ped = new StaticMerger();
-  ped.addCylinder(1.05, 1.2, 0.72, MAT.woodDark, 0.15, 0.36, 0, 28);
-  ped.addCylinder(1.7, 1.95, 0.085, MAT.woodDark, 0.15, 0.045, 0, 36);
-  ped.addCylinder(1.24, 1.42, 0.06, MAT.woodRail, 0.15, 0.73, 0, 28);
-  ped.add(new THREE.TorusGeometry(1.36, 0.04, 8, 40), MAT.gold, matrixAt(0.15, 0.77, 0, Math.PI / 2));
-  ped.build(root, { castShadow: false, receiveShadow: true, name: 'pokerPedestal' });
+  const rx = 2.25, rz = 1.42;
+  const wood = new THREE.Mesh(extrudeTop(ellipseShape(rx + 0.43, rz + 0.43), 0.21, 0.03, 80), MAT.woodRail);
+  wood.position.y = TABLE_Y - 0.01; wood.receiveShadow = true; wood.castShadow = true; root.add(wood);
+  const felt = new THREE.Mesh(extrudeTop(ellipseShape(rx, rz), 0.03, 0.005, 80), MAT.feltPoker);
+  felt.position.y = PK_FELT_Y; felt.receiveShadow = true; root.add(felt);
+  const gold = new THREE.Mesh(ringExtrude(ellipseShape(rx + 0.06, rz + 0.06), ellipseShape(rx, rz), 0.014, 0.004), MAT.gold);
+  gold.position.y = TABLE_Y + 0.04; root.add(gold);
+  const rail = new THREE.Mesh(ringExtrude(ellipseShape(rx + 0.4, rz + 0.4), ellipseShape(rx + 0.02, rz + 0.02), 0.068, 0.024), MAT.railLeather);
+  rail.position.y = RAIL_TOP_Y; rail.castShadow = true; rail.receiveShadow = true; root.add(rail);
+  const piping = new THREE.Mesh(ringExtrude(ellipseShape(rx + 0.075, rz + 0.075), ellipseShape(rx + 0.02, rz + 0.02), 0.014, 0.005), MAT.gold);
+  piping.position.y = RAIL_TOP_Y + 0.014; root.add(piping);
+  addNailheads(root, outlineStudPoints(ellipseShape(rx + 0.37, rz + 0.37), 40, -1), TABLE_Y + 0.062, MAT.gold, 0.024);
+  // heavy oval cabinet with brass foot rail
+  const cab = new StaticMerger();
+  cab.add(new THREE.CylinderGeometry(1, 1.04, 0.72, 48, 1, false), MAT.woodDark, matrixAt(0, 0.36, 0, 0, 0, 0, 1.58, 1, 0.99));
+  cab.add(new THREE.CylinderGeometry(1.015, 1.03, 0.09, 48, 1, false), MAT.woodRail, matrixAt(0, 0.705, 0, 0, 0, 0, 1.595, 1, 1.005));
+  cab.add(new THREE.CylinderGeometry(1.035, 1.10, 0.10, 48, 1, false), MAT.woodRail, matrixAt(0, 0.05, 0, 0, 0, 0, 1.63, 1, 1.04));
+  cab.add(new THREE.CylinderGeometry(1.02, 1.02, 0.032, 48, 1, false), MAT.gold, matrixAt(0, 0.648, 0, 0, 0, 0, 1.605, 1, 1.015));
+  cab.add(new THREE.CylinderGeometry(1.05, 1.05, 0.032, 48, 1, false), MAT.gold, matrixAt(0, 0.125, 0, 0, 0, 0, 1.635, 1, 1.045));
+  addArcRod(cab, 0, 0, 0.175, 1.93, Math.PI / 2 + 0.35, Math.PI * 1.5 - 0.35, 26, 0.032, MAT.brass);
+  addRod(cab, -1.60, 0.175, 0, -1.9, 0.175, 0, 0.021, MAT.brass, 8);
+  cab.build(root, { castShadow: false, receiveShadow: true, name: 'pokerCabinet' });
   return root;
 }
 
@@ -2430,50 +2644,58 @@ class BlackjackTable {
   constructor({ x, z, index }) {
     this.type = 'blackjack'; this.index = index; this.id = 'bj' + index; this.label = 'Blackjack · Table ' + index;
     this.x = x; this.z = z;
-    this.root = buildDTableBase(MAT.feltGreen);
+    this.fy = BJ_FELT_Y; this.cardY = BJ_FELT_Y + 0.014;
+    this.root = buildBlackjackBase(MAT.feltGreen);
     this.root.position.set(x, 0, z); scene.add(this.root); this.root.updateMatrixWorld(true);
-    // felt print
-    const print = flatPrint(1.95, 1.0, bjPrintTex, '+X');
-    print.position.set(0.52, SURF + 0.002, 0); this.root.add(print);
-    // chip tray (static box, chips are added to the shared pool)
+    // felt print (arc text + central betting ring)
+    const print = flatPrint(2.0, 1.0, bjPrintTex, '+X');
+    print.position.set(-0.95, BJ_FELT_Y + 0.004, 0); this.root.add(print);
+    // dealer chip tray, discard tray and card shoe along the flat dealer edge
     const trayMerger = new StaticMerger();
-    trayMerger.addBox(0.28, 0.1, 1.62, MAT.woodDark, 2.12, SURF + 0.05, 0);
-    trayMerger.addBox(0.3, 0.03, 1.66, MAT.gold, 2.12, SURF + 0.105, 0);
-    trayMerger.addBox(0.3, 0.04, 1.66, MAT.woodRail, 2.12, SURF + 0.005, 0);
-    // discard tray + shoe
-    trayMerger.addBox(0.36, 0.08, 0.28, MAT.woodDark, 2.22, SURF + 0.04, 0.98);
-    trayMerger.addBox(0.36, 0.22, 0.3, MAT.woodDark, 2.32, SURF + 0.12, -0.94, 0.25);
-    trayMerger.addBox(0.3, 0.035, 0.3, MAT.gold, 2.24, SURF + 0.245, -0.9, 0.25, 0, -0.18);
+    trayMerger.addBox(0.26, 0.108, 1.44, MAT.woodDark, -0.2, BJ_FELT_Y + 0.05, 0);
+    trayMerger.addBox(0.285, 0.028, 1.48, MAT.gold, -0.2, BJ_FELT_Y + 0.11, 0);
+    trayMerger.addBox(0.285, 0.034, 1.48, MAT.woodRail, -0.2, BJ_FELT_Y + 0.006, 0);
+    trayMerger.addBox(0.2, 0.02, 1.22, MAT.feltGreen, -0.2, BJ_FELT_Y + 0.107, 0);
+    // discard tray (dealer's left)
+    trayMerger.addBox(0.3, 0.07, 0.55, MAT.woodDark, -0.2, BJ_FELT_Y + 0.038, 1.22);
+    trayMerger.addBox(0.32, 0.035, 0.58, MAT.woodRail, -0.2, BJ_FELT_Y + 0.078, 1.22);
+    trayMerger.addBox(0.26, 0.045, 0.5, MAT.ivory, -0.2, BJ_FELT_Y + 0.098, 1.22);
+    // card shoe
+    trayMerger.addBox(0.32, 0.2, 0.3, MAT.woodDark, -0.2, BJ_FELT_Y + 0.12, -1.2, 0.22);
+    trayMerger.addBox(0.27, 0.035, 0.31, MAT.gold, -0.2, BJ_FELT_Y + 0.225, -1.2, 0.22, 0, -0.12);
+    trayMerger.addBox(0.23, 0.05, 0.25, MAT.ivory, -0.2, BJ_FELT_Y + 0.2, -1.19, 0.22);
     trayMerger.build(this.root, { castShadow: true, receiveShadow: true, name: 'bjTrayStatic' });
-    // static stacks in the tray
-    const trayBaseY = SURF + 0.142;
-    const stackCols = [1, 5, 25, 100, 500, 5, 25, 100];
-    for (let k = 0; k < 8; k++) {
-      const row = k < 4 ? -1 : 1;
-      const cols = stackCols[k];
-      chipPool.setStack(`tray-${this.id}-${k}`, new Array(5 + (k % 4) + (k > 3 ? 1 : 0)).fill(CHIP_COLORS[cols]),
-        new THREE.Vector3(x + 2.12 + row * 0.0, trayBaseY, z + (row * 0.31) + ((k % 4) - 1.5) * 0.29), { animate: false });
+    // static chip stacks racked in the tray
+    const trayBaseY = BJ_FELT_Y + 0.122 + CHIP_HEIGHT / 2;
+    const stackCols = [1, 5, 25, 100, 500, 5, 25, 100, 500, 25];
+    let sk = 0;
+    for (const zz of [-0.54, -0.27, 0, 0.27, 0.54]) for (const xx of [-0.255, -0.145]) {
+      const cols = stackCols[sk % stackCols.length];
+      chipPool.setStack(`tray-${this.id}-${sk}`, new Array(4 + (sk % 4)).fill(CHIP_COLORS[cols]), new THREE.Vector3(x + xx, trayBaseY, z + zz), { animate: false });
+      sk++;
     }
-    // chairs
-    const playerChair = buildChair(); playerChair.position.set(-3.02, 0, 0); playerChair.rotation.y = Math.PI / 2; this.root.add(playerChair);
-    for (const s of [-1, 1]) {
-      const ch = buildChair(); const cx = -2.1, cz = s * 1.34;
-      ch.position.set(cx, 0, cz); ch.rotation.y = Math.atan2(0.4 - cx, 0 - cz) + Math.PI; this.root.add(ch);
+    // five leather chairs placed evenly around the curved player side, ALL facing the table
+    const seatAngles = [Math.PI, Math.PI - 0.5, Math.PI + 0.5, Math.PI - 1.02, Math.PI + 1.02];
+    this.chairSpecs = [];
+    for (const a of seatAngles) {
+      const ch = buildChair(); const cx = Math.cos(a) * BJ_CHAIR_R, cz = Math.sin(a) * BJ_CHAIR_R; const ry = Math.atan2(-0.35 - cx, 0 - cz);
+      ch.position.set(cx, 0, cz); ch.rotation.y = ry; this.root.add(ch);
+      this.chairSpecs.push({ x: cx, z: cz, ry, tx: -0.35, tz: 0 });
     }
-    // dealer
-    people.addDealer(this.root, 2.95, 0, -Math.PI / 2, { skin: 0xe2b48a, hair: 0x241711, tie: 0x9e1d29, suit: 0x17161d });
+    // dealer behind the flat edge, facing the players
+    people.addDealer(this.root, 0.56, 0, -Math.PI / 2, { skin: 0xe2b48a, hair: 0x241711, tie: 0x9e1d29, suit: 0x17161d });
     // cards
-    this.stage = new CardStage(this.root, { max: 22, y: CARD_Y });
-    this.shoePos = new THREE.Vector3(2.1, SURF + 0.2, -0.88);
+    this.stage = new CardStage(this.root, { max: 22, y: this.cardY });
+    this.shoePos = new THREE.Vector3(-0.2, BJ_FELT_Y + 0.22, -1.15);
     this.stage.origin.copy(this.shoePos);
-    this.betLocal = new THREE.Vector3(0.32, 0, 0);
+    this.betLocal = new THREE.Vector3(-1.325, 0, 0);
     this.stackKey = this.id + '-bet';
-    this.betPos = new THREE.Vector3(x + 0.32, CHIP_BASE_Y, z);
-    // seat
-    const marker = seatMarkerWorld(this.root, -2.95, 0);
+    this.betPos = new THREE.Vector3(x - 1.325, BJ_FELT_Y + CHIP_HEIGHT / 2 + 0.005, z);
+    // seat — right at the padded rail so the cards and felt fill the view
+    const marker = seatMarkerWorld(this.root, -3.16, 0);
     this.seat = {
       id: this.id, type: 'blackjack', label: this.label, short: 'Blackjack ' + index,
-      marker, camPos: new THREE.Vector3(x - 2.95, 1.55, z), lookAt: new THREE.Vector3(x + 0.35, 0.94, z), table: this,
+      marker, camPos: new THREE.Vector3(x - 3.06, 1.62, z), lookAt: new THREE.Vector3(x - 0.85, 0.92, z), table: this,
       resetView: true
     };
     SEATS.push(this.seat);
@@ -2482,11 +2704,11 @@ class BlackjackTable {
     this.deck = []; this.playerCards = []; this.dealerCards = []; this.dealerHole = null; this.holeRevealed = false;
     this.pendingLeave = false; this.active = false; this.busy = false; this.result = null;
     this.deckFactory = freshDeck; // extension point: deterministic/test shoes can replace this
-    addStaticCollider(x - 1.5, x + 3.25, z - 1.62, z + 1.62);
+    addStaticCollider(x - 2.6, x + 1.08, z - 2.6, z + 2.6);
   }
   alive(rid) { return rid === this.roundId; }
-  pCardPos(i) { return { x: -0.44 - Math.floor(i / 2) * 0.125, z: (i % 2 === 0 ? -0.145 : 0.145) }; }
-  dCardPos(i) { return { x: 1.2 + Math.floor(i / 2) * 0.115, z: (i % 2 === 0 ? -0.145 : 0.145) }; }
+  pCardPos(i) { return { x: -1.64 - Math.floor(i / 2) * 0.08, z: (i % 2 === 0 ? -0.20 : 0.20) }; }
+  dCardPos(i) { return { x: -0.66 - Math.floor(i / 2) * 0.085, z: (i % 2 === 0 ? -0.20 : 0.20) }; }
   sit() {
     this.active = true; this.pendingLeave = false; ensureHouseMarker(1, 'House marker added for the blackjack table'); this.nextRound(true);
   }
@@ -2534,7 +2756,7 @@ class BlackjackTable {
     const jobs = defs.map((def) => {
       const card = this.deck.pop();
       gsap.delayedCall(def.delay, () => audio.card());
-      return this.stage.deal({ cell: cardCell(card), faceUp: def.up, x: def.pos.x, y: CARD_Y, z: def.pos.z, from: this.shoePos, delay: def.delay, duration: 0.4 }).then((view) => {
+      return this.stage.deal({ cell: cardCell(card), faceUp: def.up, x: def.pos.x, y: this.cardY, z: def.pos.z, from: this.shoePos, delay: def.delay, duration: 0.4 }).then((view) => {
         if (!view) return;
         if (def.who === 'player') this.playerCards.push({ card, view });
         else { this.dealerCards.push({ card, view }); if (!def.up) this.dealerHole = { card, view }; }
@@ -2571,7 +2793,7 @@ class BlackjackTable {
     this.busy = true; const rid = this.roundId;
     const card = this.deck.pop(), pos = this.pCardPos(this.playerCards.length);
     audio.card();
-    const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: CARD_Y, z: pos.z, from: this.shoePos, duration: 0.4 });
+    const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: this.cardY, z: pos.z, from: this.shoePos, duration: 0.4 });
     if (!this.alive(rid)) { this.busy = false; return; }
     if (view) this.playerCards.push({ card, view });
     this.busy = false; this.updatePanel(); updateActionBarStates();
@@ -2589,7 +2811,7 @@ class BlackjackTable {
     chipPool.setStack(this.stackKey, makeChipColors(this.wager), this.betPos, { animate: true, drop: 0.38 }); audio.chip();
     const card = this.deck.pop(), pos = this.pCardPos(this.playerCards.length);
     audio.card();
-    const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: CARD_Y, z: pos.z, from: this.shoePos, duration: 0.4 });
+    const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: this.cardY, z: pos.z, from: this.shoePos, duration: 0.4 });
     if (!this.alive(rid)) { this.busy = false; return; }
     if (view) this.playerCards.push({ card, view });
     this.busy = false; this.updatePanel(); updateActionBarStates();
@@ -2619,7 +2841,7 @@ class BlackjackTable {
         await sleep(0.32); if (!this.alive(rid)) return;
         const card = this.deck.pop(), pos = this.dCardPos(this.dealerCards.length);
         audio.card();
-        const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: CARD_Y, z: pos.z, from: this.shoePos, duration: 0.4 });
+        const view = await this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: this.cardY, z: pos.z, from: this.shoePos, duration: 0.4 });
         if (!this.alive(rid)) return;
         if (view) this.dealerCards.push({ card, view });
         this.updatePanel();
@@ -2730,19 +2952,20 @@ class RouletteTable {
   constructor() {
     this.type = 'roulette'; this.id = 'roulette'; this.label = 'Roulette'; this.short = 'Roulette';
     this.root = buildRouletteBase(); this.root.position.set(0, 0, 0); scene.add(this.root); this.root.updateMatrixWorld(true);
-    // felt layout
-    const layout = flatPrint(2.8, 1.25, rouletteLayout.tex, '+X');
-    layout.position.set(-1.04, SURF + 0.002, 0); this.root.add(layout);
-    // chairs
-    const playerChair = buildChair(); playerChair.position.set(-3.85, 0, 0); playerChair.rotation.y = Math.PI / 2; this.root.add(playerChair);
-    for (const s of [-1, 1]) {
-      const ch = buildChair(); const cx = -2.95, cz = s * 2.35;
-      ch.position.set(cx, 0, cz); ch.rotation.y = Math.atan2(0.15 - cx, 0 - cz) + Math.PI; this.root.add(ch);
+    // felt layout — large classic European grid occupying the whole straight/player section
+    const layout = flatPrint(3.1, 1.95, rouletteLayout.tex, '+X');
+    layout.position.set(-1.42, RL_FELT_Y + 0.004, 0); this.root.add(layout);
+    // five leather chairs arranged around the semicircular player end, all facing the wheel/dealer
+    this.chairSpecs = [];
+    for (const a of [Math.PI, Math.PI - 0.56, Math.PI + 0.56, Math.PI - 1.08, Math.PI + 1.08]) {
+      const ch = buildChair(); const cx = RL_X0 + Math.cos(a) * 2.98, cz = Math.sin(a) * 2.98; const ry = Math.atan2(-0.15 - cx, 0 - cz);
+      ch.position.set(cx, 0, cz); ch.rotation.y = ry; this.root.add(ch);
+      this.chairSpecs.push({ x: cx, z: cz, ry, tx: -0.15, tz: 0 });
     }
     // dealer behind the wheel
-    people.addDealer(this.root, 3.08, 0, -Math.PI / 2, { skin: 0xc98f66, hair: 0x18110f, tie: 0x242024, suit: 0x121218 });
+    people.addDealer(this.root, 2.98, 0, -Math.PI / 2, { skin: 0xc98f66, hair: 0x18110f, tie: 0x242024, suit: 0x121218 });
     // ---------------- wheel ----------------
-    this.wheel = new THREE.Group(); this.wheel.position.set(1.02, SURF + 0.004, 0); this.root.add(this.wheel);
+    this.wheel = new THREE.Group(); this.wheel.position.set(1.06, RL_FELT_Y - 0.004, 0); this.wheel.scale.setScalar(1.06); this.root.add(this.wheel);
     const bowlMat = new THREE.MeshStandardMaterial({ color: 0x3b1a10, roughness: 0.26, metalness: 0.35 });
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.06, 0.13, 56), bowlMat);
     bowl.position.y = 0.065; bowl.castShadow = true; bowl.receiveShadow = true; this.wheel.add(bowl);
@@ -2792,24 +3015,25 @@ class RouletteTable {
     this.dispCanvas = makeCanvas(512, 256, () => {}); this.dispCtx = this.dispCanvas.getContext('2d');
     this.dispTex = new THREE.CanvasTexture(this.dispCanvas); this.dispTex.colorSpace = THREE.SRGBColorSpace; this.dispTex.anisotropy = MAX_ANISO;
     this.dispMat = new THREE.MeshBasicMaterial({ map: this.dispTex, toneMapped: false });
-    this.display = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), this.dispMat);
-    this.display.rotation.y = -Math.PI / 2; this.display.position.set(2.44, 1.5, 0); this.root.add(this.display);
-    const dispFrame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.55, 1.02), MAT.woodDark); dispFrame.position.set(2.5, 1.5, 0); this.root.add(dispFrame);
+    this.display = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.4), this.dispMat);
+    this.display.rotation.y = -Math.PI / 2; this.display.position.set(2.42, 1.68, 0); this.root.add(this.display);
+    const dispFrame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.92), MAT.woodDark); dispFrame.position.set(2.47, 1.68, 0); this.root.add(dispFrame);
     const dispGold = new StaticMerger();
-    dispGold.addBox(0.055, 0.04, 1.04, MAT.gold, 2.45, 1.765, 0);
-    dispGold.addBox(0.055, 0.04, 1.04, MAT.gold, 2.45, 1.235, 0);
-    dispGold.addBox(0.055, 0.57, 0.04, MAT.gold, 2.45, 1.5, -0.5);
-    dispGold.addBox(0.055, 0.57, 0.04, MAT.gold, 2.45, 1.5, 0.5);
-    dispGold.addCylinder(0.045, 0.055, 0.45, MAT.woodDark, 2.53, 1.03, 0, 10);
+    dispGold.addBox(0.055, 0.036, 0.96, MAT.gold, 2.405, 1.68 + 0.215, 0);
+    dispGold.addBox(0.055, 0.036, 0.96, MAT.gold, 2.405, 1.68 - 0.215, 0);
+    dispGold.addBox(0.055, 0.47, 0.036, MAT.gold, 2.405, 1.68, -0.46);
+    dispGold.addBox(0.055, 0.47, 0.036, MAT.gold, 2.405, 1.68, 0.46);
+    dispGold.addCylinder(0.048, 0.06, 0.4, MAT.woodDark, 2.53, 1.25, 0, 10);
+    dispGold.addBox(0.2, 0.05, 0.3, MAT.woodRail, 2.53, 1.05, 0);
     dispGold.build(this.root, { castShadow: false, receiveShadow: false, name: 'rouletteDisplayFrame' });
-    // Seat
-    const marker = seatMarkerWorld(this.root, -3.78, 0);
+    // Seat — close to the padded rail so the entire layout and wheel read clearly
+    const marker = seatMarkerWorld(this.root, -4.12, 0);
     this.seat = {
       id: 'roulette', type: 'roulette', label: 'Roulette', short: 'Roulette', marker,
-      camPos: new THREE.Vector3(-3.78, 1.57, 0), lookAt: new THREE.Vector3(0.15, 0.93, 0), table: this, resetView: true
+      camPos: new THREE.Vector3(-4.04, 1.58, 0), lookAt: new THREE.Vector3(-1.15, 0.92, 0), table: this, resetView: true
     };
     SEATS.push(this.seat);
-    addStaticCollider(-2.55, 3.35, -2.78, 2.78);
+    addStaticCollider(-3.5, 3.15, -2.42, 2.42);
     // state
     this.phase = 'idle'; this.roundId = 0; this.active = false; this.bets = new Map(); this.selectedChip = 5;
     this.betStackKeys = new Set(); this.pendingLeave = false; this.lastBets = new Map(); this.resultData = null;
@@ -2847,8 +3071,8 @@ class RouletteTable {
   _refreshBetStack(key, animate) {
     const local = this._betLocal(key); const amt = this.bets.get(key) || 0; const sk = 'rl-' + key;
     if (amt <= 0) { chipPool.remove(sk, { sweep: true }); this.betStackKeys.delete(sk); return; }
-    const pos = new THREE.Vector3(local.x, SURF + CHIP_HEIGHT / 2 + 0.012, local.z);
-    // local == world: the wheel table sits at the origin
+    const pos = new THREE.Vector3(local.x, RL_FELT_Y + CHIP_HEIGHT / 2 + 0.012, local.z);
+    // local == world: the roulette table sits at the origin
     chipPool.setStack(sk, makeChipColors(amt), pos, { animate, drop: 0.4 });
     this.betStackKeys.add(sk);
   }
@@ -3040,65 +3264,60 @@ function evaluateBest(cards) {
   };
   rec(0, 0); return best;
 }
-const pokerPrintTex = canvasTexture(1024, 256, (ctx, w, h) => {
-  ctx.clearRect(0, 0, w, h); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
-  ctx.fillStyle = '#f3e2bc'; ctx.font = '700 108px Georgia'; ctx.fillText("TEXAS HOLD'EM", w / 2, 96);
-  ctx.fillStyle = '#dabb7d'; ctx.font = '600 32px Georgia'; ctx.fillText('FIXED LIMIT  ·  BLINDS $5 / $10  ·  BETS $10 / $20', w / 2, 194);
-  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-}, { repeat: false });
-
 const POKER_NAMES = ['You', 'Vera', 'Miles', 'Odette'];
 class PokerTable {
   constructor() {
     this.type = 'poker'; this.id = 'poker'; this.label = "Texas Hold'em"; this.short = "Hold'em";
     this.root = buildPokerBase(); this.root.position.set(8, 0, -10); scene.add(this.root); this.root.updateMatrixWorld(true);
-    // Felt print
-    const print = flatPrint(2.35, 0.59, pokerPrintTex, '+X'); print.position.set(2.05, SURF + 0.002, 0); this.root.add(print);
+    this.cardY = PK_FELT_Y + 0.015;
+    // Oval betting-line felt print
+    const print = flatPrint(4.25, 2.6, bookFeltTexture(), '+X'); print.position.set(0, PK_FELT_Y + 0.004, 0); this.root.add(print);
     // Community card slots
-    const slotMat = new THREE.MeshBasicMaterial({ map: cardSlotTex, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false });
+    const slotMat = new THREE.MeshBasicMaterial({ map: cardSlotTex, transparent: true, opacity: 0.78, depthWrite: false, toneMapped: false });
     this.slotPositions = [];
     for (let i = 0; i < 5; i++) {
-      const z = (i - 2) * 0.38; const slot = flatPlane(0.35, 0.49, slotMat, '-X');
-      slot.position.set(0.42, SURF + 0.004, z); this.root.add(slot); this.slotPositions.push({ x: 0.42, z });
+      const z = (i - 2) * 0.44; const slot = flatPlane(0.4, 0.56, slotMat, '-X');
+      slot.position.set(0.35, PK_FELT_Y + 0.006, z); this.root.add(slot); this.slotPositions.push({ x: 0.35, z });
     }
     // Pot display on the felt
     this.potCanvas = makeCanvas(512, 168, () => {}); this.potCtx = this.potCanvas.getContext('2d');
     this.potTex = new THREE.CanvasTexture(this.potCanvas); this.potTex.colorSpace = THREE.SRGBColorSpace; this.potTex.anisotropy = MAX_ANISO;
     this.potMat = new THREE.MeshBasicMaterial({ map: this.potTex, transparent: true, depthWrite: false, toneMapped: false });
-    // The plane is deliberately deep on X so it reads at a natural ~3:1 aspect from the low seat camera.
-    this.potPlane = flatPlane(0.74, 1.24, this.potMat, '+X'); this.potPlane.position.set(-0.8, SURF + 0.004, 0); this.root.add(this.potPlane);
-    // Seats & AI figures, drawn by the shared PeopleSystem rigs
-    this.seatLocal = [[-4.2, 0], [0.75, 2.66], [4.22, 0], [0.75, -2.66]];
+    this.potPlane = flatPlane(0.66, 0.84, this.potMat, '+X'); this.potPlane.position.set(-0.7, PK_FELT_Y + 0.005, 0); this.root.add(this.potPlane);
+    // Four leather chairs all around the oval, all facing the centre; AI rivals sit in theirs
+    this.seatLocal = [[-3.46, 0], [0.55, 2.18], [3.3, 0], [0.55, -2.18]];
     const aiSpecs = [
       { suit: 0x1f5a45, shirt: 0xf0ebe0, tie: 0, tieMode: 'none', skin: 0xf0c9a4, hair: 0x5b2d18, hairLong: true, scale: 0.965, shoes: 0x141012 },
       { suit: 0x222633, shirt: 0xece7dd, tie: 0x8e1d28, tieMode: 'tie', skin: 0x9c6b48, hair: 0x18120f, scale: 1.02, shoes: 0x0e0c0d },
       { suit: 0x4a2545, shirt: 0xeee7dc, tie: 0, tieMode: 'none', skin: 0xe2b48a, hair: 0xcfc3ae, hairLong: false, scale: 0.95, shoes: 0x181014 }
     ];
-    for (let i = 1; i <= 3; i++) {
+    this.chairSpecs = [];
+    for (let i = 0; i < 4; i++) {
       const [lx, lz] = this.seatLocal[i];
-      people.addSeated(this.root, lx, lz, Math.atan2(0.1 - lx, -lz), aiSpecs[i - 1]);
+      const faceCenter = Math.atan2(0.2 - lx, 0 - lz);
+      const ch = buildChair(); ch.position.set(lx, 0, lz); ch.rotation.y = faceCenter; this.root.add(ch);
+      this.chairSpecs.push({ x: lx, z: lz, ry: faceCenter, tx: 0.2, tz: 0 });
+      if (i > 0) people.addSeated(this.root, lx, lz, faceCenter, aiSpecs[i - 1]);
     }
-    const chair = buildChair(); chair.position.set(-4.2, 0, 0); chair.rotation.y = Math.PI / 2; this.root.add(chair);
     // Dealer button
     this.buttonGroup = new THREE.Group(); this.root.add(this.buttonGroup);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.024, 24), MAT.ivory); disc.position.y = SURF + 0.022; this.buttonGroup.add(disc);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 6, 24), MAT.gold); ring.rotation.x = Math.PI / 2; ring.position.y = SURF + 0.035; this.buttonGroup.add(ring);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.024, 24), MAT.ivory); disc.position.y = PK_FELT_Y + 0.024; this.buttonGroup.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 6, 24), MAT.gold); ring.rotation.x = Math.PI / 2; ring.position.y = PK_FELT_Y + 0.037; this.buttonGroup.add(ring);
     const dTex = canvasTexture(64, 64, (ctx, w, h) => { ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#21170b'; ctx.font = '700 48px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('D', w / 2, h / 2 + 3); }, { repeat: false });
     const dLabel = flatPlane(0.17, 0.17, new THREE.MeshBasicMaterial({ map: dTex, transparent: true, depthWrite: false, toneMapped: false }), '-X');
-    dLabel.position.y = SURF + 0.037; this.buttonGroup.add(dLabel);
+    dLabel.position.y = PK_FELT_Y + 0.039; this.buttonGroup.add(dLabel);
     // Card stage
-    this.stage = new CardStage(this.root, { max: 30, y: CARD_Y });
-    this.dealFrom = new THREE.Vector3(1.72, SURF + 0.2, 0.68); this.stage.origin.copy(this.dealFrom);
-    // Seat
-    const marker = seatMarkerWorld(this.root, -4.2, 0);
+    this.stage = new CardStage(this.root, { max: 30, y: this.cardY });
+    this.dealFrom = new THREE.Vector3(1.82, PK_FELT_Y + 0.2, 0.72); this.stage.origin.copy(this.dealFrom);
+    // Seat — tucked right up to the leather rail
+    const marker = seatMarkerWorld(this.root, -3.46, 0);
     this.seat = {
       id: 'poker', type: 'poker', label: this.label, short: 'Hold\'em', marker,
-      camPos: new THREE.Vector3(8 - 4.2, 1.55, -10), lookAt: new THREE.Vector3(8.06, 0.94, -10), table: this, resetView: true
+      camPos: new THREE.Vector3(8 - 3.36, 1.6, -10), lookAt: new THREE.Vector3(8 - 0.35, 0.93, -10), table: this, resetView: true
     };
     SEATS.push(this.seat);
-    addStaticCollider(4.22, 11.84, -12.68, -7.32);
-    this.buttonPositions = [[-1.85, 0.72], [0.98, 1.34], [1.9, 0], [0.98, -1.34]];
+    addStaticCollider(8 - 2.92, 8 + 3.52, -10 - 2.38, -10 + 2.38);
+    this.buttonPositions = [[-1.02, 0.78], [0.52, 0.98], [1.62, 0.3], [0.52, -0.98]];
     // State
     this.phase = 'idle'; this.roundId = 0; this.active = false; this.handNo = 0; this.button = 3;
     this.players = []; this.sbSeat = 0; this.bbSeat = 0;
@@ -3134,7 +3353,7 @@ class PokerTable {
   }
   _refreshPot(animate = true) {
     this.drawPot(this.pot);
-    const pos = new THREE.Vector3(this.root.position.x - 0.06, SURF + CHIP_HEIGHT / 2 + 0.016, this.root.position.z + 0.02);
+    const pos = new THREE.Vector3(this.root.position.x - 0.06, PK_FELT_Y + CHIP_HEIGHT / 2 + 0.016, this.root.position.z - 0.02);
     if (this.pot > 0) chipPool.setStack('poker-pot', makeChipColors(this.pot), pos, { animate, drop: 0.42 });
     else chipPool.remove('poker-pot');
   }
@@ -3143,10 +3362,10 @@ class PokerTable {
     this.buttonGroup.position.set(bx, 0, bz);
   }
   _holePos(idx, i) {
-    if (idx === 0) return { x: -1.68, z: i === 0 ? -0.17 : 0.17 };
-    if (idx === 1) return { x: 0.92 + (i === 0 ? -0.12 : 0.12), z: 1.52 };
-    if (idx === 2) return { x: 3.12, z: i === 0 ? -0.16 : 0.16 };
-    return { x: 0.92 + (i === 0 ? -0.12 : 0.12), z: -1.52 };
+    if (idx === 0) return { x: -1.47, z: i === 0 ? -0.20 : 0.20 };
+    if (idx === 1) return { x: 0.55 + (i === 0 ? -0.145 : 0.145), z: 1.16 };
+    if (idx === 2) return { x: 1.8, z: i === 0 ? -0.20 : 0.20 };
+    return { x: 0.55 + (i === 0 ? -0.145 : 0.145), z: -1.16 };
   }
   _holeLabel(hole) { return hole.filter(Boolean).map(cardLabel).join(' '); }
   _raiseSize() { return (this.street === 'preflop' || this.street === 'flop') ? 10 : 20; }
@@ -3186,7 +3405,7 @@ class PokerTable {
       for (let s = 1; s <= 4; s++) {
         const idx = (this.button + s) % 4; const card = this.deck.pop(); const pos = this._holePos(idx, round); const delay = n * 0.085;
         gsap.delayedCall(delay, () => audio.card());
-        jobs.push(this.stage.deal({ cell: cardCell(card), faceUp: idx === 0, x: pos.x, y: CARD_Y, z: pos.z, from: this.dealFrom, delay, duration: 0.4 }).then((view) => {
+        jobs.push(this.stage.deal({ cell: cardCell(card), faceUp: idx === 0, x: pos.x, y: this.cardY, z: pos.z, from: this.dealFrom, delay, duration: 0.4 }).then((view) => {
           if (!view) return;
           if (idx === 0) { this.players[0].hole[round] = card; this.holeViews[0][round] = view; }
           else { this.players[idx].hole[round] = card; this.holeViews[idx][round] = view; }
@@ -3330,7 +3549,7 @@ class PokerTable {
     for (let k = 0; k < count; k++) {
       const idx = startIdx + k; const card = this.deck.pop(); const pos = this.slotPositions[idx]; const delay = k * 0.2;
       gsap.delayedCall(delay, () => audio.card());
-      jobs.push(this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: CARD_Y, z: pos.z, from: this.dealFrom, delay, duration: 0.4 }).then((view) => {
+      jobs.push(this.stage.deal({ cell: cardCell(card), faceUp: true, x: pos.x, y: this.cardY, z: pos.z, from: this.dealFrom, delay, duration: 0.4 }).then((view) => {
         if (view) { this.community[idx] = card; this.communityViews[idx] = view; }
       }));
     }
@@ -3761,8 +3980,8 @@ class SlotMachine {
 /* ============================================================
    INSTANTIATE EVERYTHING ON THE FLOOR
    ============================================================ */
-const bj1 = new BlackjackTable({ x: -12.5, z: -10.0, index: 1 });
-const bj2 = new BlackjackTable({ x: -12.5, z: 10.0, index: 2 });
+const bj1 = new BlackjackTable({ x: -12.2, z: -9.3, index: 1 });
+const bj2 = new BlackjackTable({ x: -12.2, z: 9.3, index: 2 });
 const roulette = new RouletteTable();
 const poker = new PokerTable();
 const slots = [new SlotMachine(0, 13.5, 15.0), new SlotMachine(1, 15.8, 15.0), new SlotMachine(2, 18.1, 15.0)];
@@ -3928,6 +4147,7 @@ function updatePlayer(dt) {
    ============================================================ */
 function setMode(mode) { state.mode = mode; els.hud.dataset.mode = mode; }
 function tryLockPointer() {
+  if (TEST_NO_LOCK) return;
   try {
     const p = els.canvas.requestPointerLock();
     if (p && typeof p.catch === 'function') p.catch(() => { if (state.started && state.mode === 'walking') els.pauseOverlay.classList.remove('hidden'); });
@@ -4244,6 +4464,7 @@ animate();
 if (new URLSearchParams(location.search).has('test')) {
   window.__casino = {
     state, SEATS, TABLES, TABLES_LIST: [bj1, bj2, roulette, poker, ...slots], player, cam, camera, scene, renderer, npcs, playerColliders,
+    chandelierHalos, sconceSpots, rouletteLayout, MAT, isBlockedAt, THREE,
     enter: enterCasino, sitAt(id) { const s = SEATS.find((x) => x.id === id); if (s) { player.pos.set(s.marker.x, s.marker.z); cam.base.set(s.marker.x, EYE_HEIGHT, s.marker.z); sitAtSeat(s); } },
     stand() { requestStandUp(); }, leaveNow: () => { if (state.seated) leaveSeatNow(); }, teleport(x, z, yaw) {
       player.pos.set(x, z); cam.base.set(x, EYE_HEIGHT, z);
